@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "milestone": "M0",
+  "authentication": "disabled",
+  "payments": "disabled",
+  "hardware": "disabled",
+  "analytics": "disabled",
+  "forms": "disabled",
+  "publicAreas": ["STEM learning", "IoT & automation", "Stratum Studio"],
+  "cacheTags": ["courses", "plans", "portfolio", "settings", "team", "faqs"]
+}

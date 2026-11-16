@@ -1,0 +1,11 @@
+import { paymentPost, paymentMethodDenied } from "@/lib/payment-http";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const POST = paymentPost;
+export const GET = paymentMethodDenied;
+export const HEAD = paymentMethodDenied;
+export const OPTIONS = paymentMethodDenied;
+export const PUT = paymentMethodDenied;
+export const PATCH = paymentMethodDenied;
+export const DELETE = paymentMethodDenied;

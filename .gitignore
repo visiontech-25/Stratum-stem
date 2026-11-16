@@ -1,0 +1,47 @@
+# Installed dependencies and generated application output.
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.netlify/
+*.tsbuildinfo
+next-env.d.ts
+
+# Keep reviewed blank templates; never publish real environment settings.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.keystore
+client_secret*.json
+*service-account*.json
+signing_key*.json
+private-receipts*.json
+
+# Local CLI state, credentials, transcripts and verification artifacts.
+/.work/
+/.claude/
+/.codex/
+/.agents/
+/.aws/
+/handoff-history-2026-11-13/
+/supabase/.temp/
+/supabase/.branches/
+/HANDOFF.md
+/BUILD_PROGRESS.md
+/LANDING-REDESIGN-CHANGES.md
+/image.png
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.exe
+*.dll
+*.log
+.DS_Store
+Thumbs.db

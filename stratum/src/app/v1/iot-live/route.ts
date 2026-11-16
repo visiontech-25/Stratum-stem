@@ -1,0 +1,11 @@
+import { iotLivePost, iotLiveMethodDenied } from "@/lib/iot-live-http";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const POST = iotLivePost;
+export const GET = iotLiveMethodDenied;
+export const PUT = iotLiveMethodDenied;
+export const PATCH = iotLiveMethodDenied;
+export const DELETE = iotLiveMethodDenied;
+export const OPTIONS = iotLiveMethodDenied;
+export const HEAD = iotLiveMethodDenied;

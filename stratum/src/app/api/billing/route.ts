@@ -1,0 +1,11 @@
+import { billingPrepare, billingPost, billingMethodDenied } from "@/lib/billing-http";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const GET = billingPrepare;
+export const POST = billingPost;
+export const HEAD = billingMethodDenied;
+export const OPTIONS = billingMethodDenied;
+export const PUT = billingMethodDenied;
+export const PATCH = billingMethodDenied;
+export const DELETE = billingMethodDenied;

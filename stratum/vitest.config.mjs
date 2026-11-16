@@ -1,0 +1,12 @@
+import { defineConfig } from "vitest/config";
+import nextConfig from "./next.config.ts";
+
+export default defineConfig({
+  test: {
+    environment: "node",
+    // Match the installed NextRequest switch emitted by Next for this reviewed config option.
+    env: { __NEXT_NO_MIDDLEWARE_URL_NORMALIZE: nextConfig.skipProxyUrlNormalize ? "true" : "" },
+    include: ["src/**/*.test.ts", "scripts/**/*.test.mjs"],
+    coverage: { provider: "v8" },
+  },
+});

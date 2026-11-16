@@ -1,0 +1,11 @@
+import { iotPrepare, iotPost, iotMethodDenied } from "@/lib/iot-http";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const GET = iotPrepare;
+export const POST = iotPost;
+export const PUT = iotMethodDenied;
+export const PATCH = iotMethodDenied;
+export const DELETE = iotMethodDenied;
+export const OPTIONS = iotMethodDenied;
+export const HEAD = iotMethodDenied;

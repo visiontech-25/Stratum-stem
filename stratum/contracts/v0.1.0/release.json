@@ -1,0 +1,9 @@
+{
+  "version": "0.1.0",
+  "owner": "stratum-stem-public",
+  "scope": "public-safe-m0",
+  "files": {
+    "tokens.css": "39236983831dd8b30f1cc769c79de1d3e4566199b05773d8acd6090c07a6f6f9",
+    "foundation.json": "fafc9778bd551082dec77d52204a7f354334ecc11cfd4317c870803ae25c1aae"
+  }
+}

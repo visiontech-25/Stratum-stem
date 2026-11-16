@@ -1,0 +1,20 @@
+# This file belongs to this application alone. No deployment has been performed.
+[build]
+  command = "pnpm check && pnpm build && pnpm check:artifacts"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24.11.1"
+  PNPM_VERSION = "12.16.1"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# M0 builds need no live credentials. Review preview access and the current
+# Next.js adapter during authorized hosting setup; this file proves neither.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"

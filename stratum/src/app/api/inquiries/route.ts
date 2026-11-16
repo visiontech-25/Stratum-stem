@@ -1,0 +1,11 @@
+import { inquiryPrepare, inquiryPost, inquiryMethodDenied } from "@/lib/inquiry-http";
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const GET = inquiryPrepare;
+export const POST = inquiryPost;
+export const HEAD = inquiryMethodDenied;
+export const PUT = inquiryMethodDenied;
+export const PATCH = inquiryMethodDenied;
+export const DELETE = inquiryMethodDenied;
+export const OPTIONS = inquiryMethodDenied;
