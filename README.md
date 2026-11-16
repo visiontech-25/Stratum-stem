@@ -39,6 +39,9 @@ relative to their own base and use their own pinned dependencies and build comma
 Assign each site its own domain and environment settings. Private admin credentials
 belong only to the admin site. This repository does not introduce a third backend site.
 
+Follow the [step-by-step Netlify guide](docs/NETLIFY_TWO_SITES.md) to create both
+sites from `main`, configure each application's folder, and set up their domains.
+
 Live setup is still in progress. Google Pay uses the existing Paystack hosted card
 checkout path. Daraja Till confirmation and phone payment prompts require the actual
 merchant/API setup and implementation. Email delivery and MQTT configuration are
