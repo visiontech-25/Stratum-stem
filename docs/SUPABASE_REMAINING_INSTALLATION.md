@@ -1,10 +1,12 @@
 # Remaining Supabase source installation order
 
-Updated from the successful local PostgreSQL16.16 report `.work/sql-source-install-completed-refund-boundaries.json` on2026-11-15. All147 production SQL inputs installed; the unchanged first146 retain their earlier hashes. This is a reviewable source order; no hosted SQL was executed.
+Hosted installation completed on 2026-11-16. All 147 production SQL inputs are represented in the hosted database: the eight foundation files followed by the 139 inputs below. The resulting catalog matches the verified local reference; all source hashes below remain unchanged. See [the hosted status report](SUPABASE_HOSTED_STATUS.md).
 
-The owner reports eight files already applied: bootstrap0001, migrations0001–0004 and permissions0001–0003. They are excluded below. These139 files remain unconfirmed installed in Supabase. Synthetic fixtures and assertions are excluded. Numbering within migrations or permissions is not execution order.
+The eight previously applied files are bootstrap0001, migrations0001–0004 and permissions0001–0003. They are excluded below. This table records the installation order, not outstanding work. Synthetic fixtures and assertions are excluded. Numbering within migrations or permissions is not execution order. **Do not rerun this batch on the installed project.**
 
-Before operator installation, independently confirm the eight-file hosted history and current schema, review each file's prerequisite/operator-context instructions, and arrange the existing backup/restore procedure. This fresh synthetic installation does not establish managed Supabase operator privileges, actual Auth schema compatibility, restricted LOGIN/TLS configuration, or live workflows. Do not rerun an applied CREATE/bootstrap file; reconcile a partially installed database before continuing. Runtime reviews remain pending until their actual checks pass.
+For a separate fresh installation with exactly those eight foundation files, use `node tools/prepare-supabase-installation.mjs` after reviewing the source initialization/backfill statement hashes. It prepares ignored `.work` artifacts and never contacts Supabase or executes SQL. Managed `postgres` does not inherit `stratum_migrator`; the tool executes private grants and revocations as their existing owner, restores the operator, and splits mixed private/bridge revocations without changing their permissions. The real project's rollback rehearsal passed before the final transaction was committed.
+
+Independently confirm the target's foundation, review prerequisites and arrange its backup/restore procedure before another installation. Reconcile partial installations instead of rerunning CREATE/bootstrap files. Schema installation does not establish restricted runtime credentials, verified TLS connections, owner identity or working provider integrations. Runtime reviews remain pending until their actual checks pass.
 
 | Order | Source file | SHA256 at verification |
 | --- | --- | --- |

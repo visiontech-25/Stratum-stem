@@ -45,9 +45,12 @@ sites from `main`, configure each application's folder, and set up their domains
 Live setup is still in progress. Google Pay uses the existing Paystack hosted card
 checkout path. Daraja Till confirmation and phone payment prompts require the actual
 merchant/API setup and implementation. Email delivery and MQTT configuration are
-deferred by the owner. Supabase initialization is local; hosted SQL and permanent-owner
-establishment still require verified identity, current TOTP and genuine reviews.
+deferred by the owner. The hosted Supabase SQL and permissions are installed and
+match the local reference. Permanent-owner establishment and live sign-in still
+require verified identity, current TOTP, credentials and genuine runtime reviews.
 
 See [local workflows](docs/LOCAL_WORKFLOWS.md),
 [activation checks](docs/VERIFICATION_NEXT_STEPS.md) and
 [SQL installation order](docs/SUPABASE_REMAINING_INSTALLATION.md).
+See [hosted Supabase status and remaining setup](docs/SUPABASE_HOSTED_STATUS.md)
+and [the Upstash connection steps](stratum/redis-setup.md).

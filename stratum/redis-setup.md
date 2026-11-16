@@ -1,6 +1,6 @@
 # Private Redis operator setup
 
-Updated: 2026-11-07. **Source authored; all current regression definitions NOT RUN.** No Redis service, credential, environment configuration or production activation has been created by this work. This is an operator handoff, not permission to provision infrastructure or enable Auth.
+Updated: 2026-11-16. **75 local Redis/configuration regression tests passed.** The owner has supplied an existing free-plan Upstash endpoint. Its token has not been saved locally, and live connectivity, credential isolation and production activation remain unverified.
 
 ## Role alongside Supabase
 
@@ -18,6 +18,15 @@ A tombstone proves only that the application claimed a signed browser flow. It i
 
 ## Configuration contract
 
+### Connect your existing Upstash database
+
+1. In Upstash Console, open the Redis database and find its REST API URL and writable REST token. A read-only token cannot run the application's atomic scripts.
+2. Put the dashboard's `UPSTASH_REDIS_REST_URL` value under **`STAFF_RATE_LIMIT_REST_URL`** in the ignored `stratum/.env.local` file. The application reads the `STAFF_` name; setting only the dashboard's name has no effect.
+3. Put the dashboard's `UPSTASH_REDIS_REST_TOKEN` value under **`STAFF_RATE_LIMIT_REST_TOKEN`** in that same file. Paste it locally; do not send it through chat or commit it.
+4. Use a database dedicated to this admin environment. Keep production, staging and test credentials separate, including Netlify deploy previews.
+5. When deploying, add those two `STAFF_` variables in the **admin** Netlify site's environment settings. The public `stratum-stem` site does not use this Redis credential.
+6. Verify the actual atomic counters, consumed-flow markers, expiry and service isolation before enabling the abuse-control review gate. Supabase CLI login and an Upstash URL alone do not verify this connection.
+
 The private `.env.example` contains public-safe identifiers/defaults and blank operational values/review switches. Leave actual values untouched during local authoring.
 
 | Server-only field             | Required shape/purpose                                                                                                                                                                           |
@@ -28,13 +37,15 @@ The private `.env.example` contains public-safe identifiers/defaults and blank o
 
 The remaining foundation fields (`APP_ORIGIN`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `STAFF_DATABASE_URL`, `STAFF_DATABASE_CA_PEM`) and the restricted connection remain required; Redis does not replace them. Never use an owner/migrator/bootstrap/service-role database fallback or disable TLS/RLS.
 
-All six switches require exact `true` **after separately authorized review and evidence**:
+All eight switches require exact `true` **after separately authorized review and evidence**:
 
 | Switch                                 | Evidence required                                                                                                    |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `STAFF_AUTH_SCHEMA_REVIEWED`           | Actual managed-Auth schema and fixed-operation compatibility.                                                        |
 | `STAFF_AUTH_ISSUANCE_REVIEWED`         | Server-maintained original Auth-session issuance, unchanged by refresh.                                              |
 | `STAFF_SIGNED_MFA_PROVENANCE_REVIEWED` | Supported same-token signed/live identity and exact verified factor/challenge provenance.                            |
+| `STAFF_AUTH_DISPATCH_REVIEWED`         | Server-owned Auth dispatch and restricted operation compatibility.                                                   |
+| `STAFF_OAUTH_COMPLETION_REVIEWED`      | Supported Google callback completion, binding consumption and cookie behavior.                                       |
 | `STAFF_TLS_ISOLATION_REVIEWED`         | Actual CA/hostname TLS, restricted privileges and credential/process isolation.                                      |
 | `STAFF_ABUSE_CONTROLS_REVIEWED`        | Real atomic counters/claims, expiry, namespace/credential isolation, availability and reviewed limits/fairness/cost. |
 | `STAFF_AUTH_REVOCATION_REVIEWED`       | Actual supported local/global provider revocation behavior, not just cookie expiry.                                  |
