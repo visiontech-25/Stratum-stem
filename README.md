@@ -25,8 +25,19 @@ explicitly exclude application test files, test configurations and SQL test runn
 After building both applications, run `node tools/check-production-artifacts.mjs`
 to check server trace and artifact filenames for test material.
 
-Configure each hosting site's base directory as its own application folder and use
-its existing `netlify.toml`. This repository does not introduce a third backend site.
+Create two Netlify sites connected to this repository's `main` branch:
+
+| Site            | Base directory | Configuration file          |
+| --------------- | -------------- | --------------------------- |
+| Private admin   | `stratum`      | `stratum/netlify.toml`      |
+| Public/customer | `stratum-stem` | `stratum-stem/netlify.toml` |
+
+Each configuration also sets its base explicitly. Set the matching base directory
+in Netlify when connecting the site so it can locate that configuration; a separate
+package directory is unnecessary when it matches the base. Both publish `.next`
+relative to their own base and use their own pinned dependencies and build command.
+Assign each site its own domain and environment settings. Private admin credentials
+belong only to the admin site. This repository does not introduce a third backend site.
 
 Live setup is still in progress. Google Pay uses the existing Paystack hosted card
 checkout path. Daraja Till confirmation and phone payment prompts require the actual

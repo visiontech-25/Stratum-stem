@@ -1,5 +1,6 @@
 # This file belongs to this application alone. No deployment has been performed.
 [build]
+  base = "stratum"
   command = "pnpm check && pnpm build && pnpm check:artifacts"
   publish = ".next"
 
