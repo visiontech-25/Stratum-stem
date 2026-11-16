@@ -270,7 +270,7 @@ test("landing account links reach usable login and registration forms without au
     for (const name of [
       "Continue with Google",
       signup ? "Create account with email" : "Sign in with email",
-      "Resend signup confirmation email",
+      "Send confirmation email again",
     ]) {
       const button = page.getByRole("button", { name, exact: true });
       await expect(button).toBeVisible();

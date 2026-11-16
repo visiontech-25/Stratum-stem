@@ -4,16 +4,16 @@ Verified on 2026-11-16 for project `ualwfecuokvnwpshfudl`.
 
 The remaining 139 production SQL inputs were installed in one transaction after a successful local installation and a successful hosted rehearsal ending in `ROLLBACK`. Together with the original eight foundation inputs, the hosted database now contains all 147 production inputs. Synthetic Auth users, fixtures and test scripts were excluded from the hosted batch.
 
-| Check                              | Verified result                                                       |
-| ---------------------------------- | --------------------------------------------------------------------- |
-| Local source files                 | All 139 remaining files match their documented SHA256 hashes          |
-| Local SQL checks                   | Full platform/refund assertions and 48 staff transaction cases passed |
-| Hosted catalog comparison          | 12 sections match; no unresolved differences                          |
-| Private tables                     | 91, all owned by `stratum_migrator` with RLS enabled                  |
-| Private/Auth bridge functions      | 352, including matching bodies, signatures and permissions            |
-| Existing business and Auth records | Preserved; Auth users and owner/customer/staff records remain empty   |
-| Internal operation allowlist       | Increased from 15 to the intended 56 definitions                      |
-| Hosted final batch SHA256          | `3553827a82a6acd781d0e31be30b7163fce7e99e3adb8f7c5d533a73ad6f33af`    |
+| Check                              | Verified result                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------- |
+| Local source files                 | All 139 remaining files match their documented SHA256 hashes                  |
+| Local SQL checks                   | Full platform/refund assertions and 48 staff transaction cases passed         |
+| Hosted catalog comparison          | 12 sections match; no unresolved differences                                  |
+| Private tables                     | 91, all owned by `stratum_migrator` with RLS enabled                          |
+| Private/Auth bridge functions      | 352, including matching bodies, signatures and permissions                    |
+| Existing business and Auth records | Preserved; initial installation created no user/owner/customer/staff fixtures |
+| Internal operation allowlist       | Increased from 15 to the intended 56 definitions                              |
+| Hosted final batch SHA256          | `3553827a82a6acd781d0e31be30b7163fce7e99e3adb8f7c5d533a73ad6f33af`            |
 
 The comparison covers schemas, roles, relations and columns, functions, constraints, indexes, triggers, enums, RLS policies, default permissions and public-schema privileges. PostgreSQL 17 owner `MAINTAIN` permissions and the managed Auth projection types are recognized provider differences. The separately configured `stratum_admin_login` is a hosted runtime role, not an extra superuser.
 
@@ -27,10 +27,10 @@ Do not run `supabase db push` or replay the prepared batch on this project. This
 
 - **Redis:** the owner supplied an existing free-plan Upstash endpoint, but its token has not been saved locally. Follow [the admin Redis guide](../stratum/redis-setup.md). Use `STAFF_RATE_LIMIT_REST_URL` and `STAFF_RATE_LIMIT_REST_TOKEN`, only on the admin site. Live scripts, expiry, isolation and availability still need verification.
 - **Runtime database connections:** install the restricted connection credentials and Supabase CA certificate in each app's private environment, then verify its real hostname/TLS and fixed-operation access. Schema comparison does not test a runtime login or password. Use the variable names in each app's template; never use the migration operator or a service-role credential as a fallback.
-- **Owner identity:** Supabase Auth currently has zero users. CLI login authenticates the laptop for project management; it does not create an application account. `visiontech072025@gmail.com` must establish a verified Auth identity and current TOTP evidence before the permanent-owner ceremony can create the profile named `visiontech'org`. No account was marked verified artificially.
+- **Owner identity:** a later read-only check on 2026-11-16 confirms the existing `visiontech072025@gmail.com` Auth identity has verified email. It has no verified TOTP factor or current AAL2 session; the permanent owner is absent and bootstrap remains open. Current effective staff terms/privacy and that user's acknowledgements are also absent. CLI login is project management, not application login. The profile named `visiontech'org` still requires genuine first-owner MFA/policy/operator setup; see [the owner and TOTP steps](ENVIRONMENT_AND_OWNER_SETUP.md). No account was marked verified artificially.
 - **Domains and Google sign-in:** configure both sites' actual origins and supported callback URLs, then verify the real Google callback, session issuance, MFA and revocation. Keep review switches unset until their checks pass.
 - **Application records:** publish genuine staff/customer terms, notices and other required policy/content records. No legal acceptance, identity, customer eligibility or provider activation was invented by this installation.
-- **Other services:** live Paystack/Google Pay and M-Pesa Daraja require merchant credentials and provider verification; Daraja Till confirmation and phone prompts remain implementation work. Email and MQTT configuration remain deferred by the owner.
+- **Other services:** live Paystack/Google Pay and M-Pesa Daraja require merchant credentials and provider verification; Daraja Till confirmation and phone prompts remain implementation work. Brevo is the sole email provider: Auth SMTP settings belong in Supabase, while private transactional API keys/sender verification and live delivery remain pending. The current hosted SMTP credentials/provider host were not independently inspected during this update. MQTT still requires configuration and real-device verification.
 - **Recovery:** the project's backup listing reported no available backup and no PITR. Establish and verify an appropriate recovery procedure before storing real customer or payment data; no paid backup option was enabled.
 
 The schema installation is complete. The system's live sign-in and provider readiness remain unverified until the remaining setup above is complete.

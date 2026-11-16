@@ -43,7 +43,7 @@ export function SignInUnavailable() {
           disabled
           aria-describedby="auth-status"
         >
-          Resend signup confirmation email — unavailable
+          Send confirmation email again — unavailable
         </button>
       </fieldset>
       <p className="small-note">

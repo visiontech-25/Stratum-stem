@@ -70,7 +70,7 @@ export const accountInitiationMessages: Record<AccountInitiationView["state"], s
     "Choose an explicit sign-in or email-confirmation action. Signing in does not create a customer account or accept terms.",
   working: "Preparing the security challenge and account request. Do not submit another request.",
   invalid:
-    "Check the email address and the fields required for your chosen action. Sign-in and signup require a password; signup needs at least 12 characters. Resend and recovery use email only. No account request was sent. Any password must be re-entered before a new sign-in or signup attempt.",
+    "Check the email address and the fields required for your chosen action. Sign-in and signup require a password; signup needs at least 12 characters. Confirmation requests and password recovery use email only. No account request was sent. Any password must be re-entered before a new sign-in or signup attempt.",
   prepare_failed:
     "The account request could not be prepared. No account POST was attempted. You may explicitly try again with a new challenge. Re-enter a password only for sign-in or signup.",
   interrupted:

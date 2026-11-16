@@ -15,7 +15,8 @@ Use Node.js 24.11.1 or a supported Node 24 release and pnpm 12.16.1, as pinned i
 each application's manifest. From either application folder, install with
 `pnpm install --frozen-lockfile`, then run `pnpm check` and `pnpm build`.
 
-Both applications include a blank `.env.example`. Create real configuration
+Both applications include an `.env.example` with verified nonsecret local defaults,
+blank credentials and explicitly disabled review switches. Create real credentials
 locally or through the hosting provider's secret settings; real environment files,
 credentials, installed dependencies, build output and local history are ignored.
 
@@ -44,8 +45,10 @@ sites from `main`, configure each application's folder, and set up their domains
 
 Live setup is still in progress. Google Pay uses the existing Paystack hosted card
 checkout path. Daraja Till confirmation and phone payment prompts require the actual
-merchant/API setup and implementation. Email delivery and MQTT configuration are
-deferred by the owner. The hosted Supabase SQL and permissions are installed and
+merchant/API setup and implementation. Brevo is the sole email provider; Auth uses
+Brevo SMTP in Supabase, and private application notices use Brevo's transactional API.
+Email delivery and MQTT still require live setup/verification. The hosted Supabase
+SQL and permissions are installed and
 match the local reference. Permanent-owner establishment and live sign-in still
 require verified identity, current TOTP, credentials and genuine runtime reviews.
 
@@ -54,3 +57,4 @@ See [local workflows](docs/LOCAL_WORKFLOWS.md),
 [SQL installation order](docs/SUPABASE_REMAINING_INSTALLATION.md).
 See [hosted Supabase status and remaining setup](docs/SUPABASE_HOSTED_STATUS.md)
 and [the Upstash connection steps](stratum/redis-setup.md).
+See [credential sources, login destinations, Brevo SMTP and owner/TOTP steps](docs/ENVIRONMENT_AND_OWNER_SETUP.md).

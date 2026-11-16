@@ -50,13 +50,43 @@ export function validateManifest(manifest) {
   }
 }
 
+/** Exact nonsecret local setup defaults allowed in the versioned example; no credentials or approvals. */
+export const SAFE_EXAMPLE_DEFAULTS = Object.freeze({
+  NEXT_PUBLIC_APP_ORIGIN: "http://127.0.0.1:3000",
+  NEXT_PUBLIC_SUPABASE_URL: "https://ualwfecuokvnwpshfudl.supabase.co",
+  ACCOUNT_ABUSE_NAMESPACE: "stratum-public-local",
+  ACCOUNT_TRUSTED_NETWORK_HEADER: "x-real-ip",
+  INQUIRY_TRUSTED_NETWORK_HEADER: "x-real-ip",
+  INQUIRY_BACKEND_ORIGIN: "http://127.0.0.1:3001",
+  INQUIRY_ORGANISATION_CONTACT_EMAIL: "visiontech072025@gmail.com",
+  PUBLIC_CONTACT_EMAIL: "visiontech072025@gmail.com",
+  PUBLIC_WHATSAPP_ENABLED: "false",
+});
+
+/** Validate example text: unique fields with blanks, explicit false reviews or exact safe defaults.
+ * @param text UTF-8 dotenv template text; credentials, unknown values and true reviews are prohibited.
+ * @throws Error with no values when a template violates the allowlist. Returns undefined on success.
+ */
 export function validateBlankExample(text) {
   const names = new Set();
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
-    const match = /^([A-Z][A-Z0-9_]*)=$/.exec(line);
-    if (!match || names.has(match[1]) || privilegedNames.test(match[1]))
-      throw new Error("M0 environment examples must have unique, blank, nonprivileged fields.");
+    const match = /^([A-Z][A-Z0-9_]*)=(.*)$/.exec(line);
+    if (
+      !match ||
+      names.has(match[1]) ||
+      privilegedNames.test(match[1]) ||
+      /(?:^|_)RESEND_/.test(match[1]) ||
+      (match[2] !== "" &&
+        !(match[1].endsWith("_REVIEWED") && match[2] === "false") &&
+        !(
+          Object.hasOwn(SAFE_EXAMPLE_DEFAULTS, match[1]) &&
+          SAFE_EXAMPLE_DEFAULTS[match[1]] === match[2]
+        ))
+    )
+      throw new Error(
+        "Environment examples require unique, nonprivileged fields and allowlisted nonsecret defaults; credentials, obsolete Resend fields and true reviews are prohibited.",
+      );
     names.add(match[1]);
   }
   if (names.size === 0) throw new Error("Environment example is missing its configuration fields.");

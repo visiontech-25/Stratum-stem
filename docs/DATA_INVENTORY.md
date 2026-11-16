@@ -8,7 +8,7 @@ The public `stratum-stem` app serves approved publication projections and fixed 
 
 The permanent-owner registry preserves the established Auth UUID. Auth credentials belong to the supported Supabase Auth service, not an application password table. Recovering credentials must preserve that UUID and membership. Customer, staff, payment and audit records are not analytics identities.
 
-Completed incidents, legal decisions, guardian/safety evidence, credentials and processor agreements belong in their separately approved restricted custody. This repository must contain only source, blank templates and sanitized evidence.
+Completed incidents, legal decisions, guardian/safety evidence, credentials and processor agreements belong in their separately approved restricted custody. This repository must contain only source, templates with nonsecret defaults and blank credentials, and sanitized evidence.
 
 ## Source records and purposes
 

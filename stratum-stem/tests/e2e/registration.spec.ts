@@ -41,11 +41,31 @@ test("registration inputs, Google and email actions explain setup and clear draf
   await page.getByLabel("Email address", { exact: true }).fill("synthetic@example.invalid");
   await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
   await page.getByLabel("Confirm password", { exact: true }).fill("synthetic-password");
+  await page.getByRole("button", { name: "Show password", exact: true }).click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+  await expect(page.getByLabel("Confirm password", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
+  await page.getByRole("button", { name: "Show confirm password", exact: true }).click();
+  await expect(page.getByLabel("Confirm password", { exact: true })).toHaveAttribute(
+    "type",
+    "text",
+  );
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("synthetic-password");
+  await expect(page.getByLabel("Confirm password", { exact: true })).toHaveValue(
+    "synthetic-password",
+  );
   await page.getByRole("button", { name: "Create account with email", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Your entries were cleared");
   for (const label of ["Full name", "Email address", "Password", "Confirm password"]) {
     await expect(page.getByLabel(label, { exact: true })).toHaveValue("");
   }
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
+  await expect(page.getByLabel("Confirm password", { exact: true })).toHaveAttribute(
+    "type",
+    "password",
+  );
   await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Sign-in is not available yet");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(

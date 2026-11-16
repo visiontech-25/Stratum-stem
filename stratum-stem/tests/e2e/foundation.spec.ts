@@ -87,10 +87,15 @@ test("customer login accepts input and explains incomplete setup without sending
   ).toBe("rgba(0, 0, 0, 0)");
   await page.getByLabel("Email address").fill("synthetic@example.invalid");
   await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password", exact: true }).click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("synthetic-password");
   await page.getByRole("button", { name: "Sign in with email", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Your entries were cleared");
   await expect(page.getByLabel("Email address")).toHaveValue("");
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
   await expect(page.locator("form")).toHaveCount(1);
   expect(submissions).toEqual([]);

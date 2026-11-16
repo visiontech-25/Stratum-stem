@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   containsSecret,
   containsPrivateRuntimeText,
+  SAFE_EXAMPLE_DEFAULTS,
   validateBlankExample,
   validateLocalImports,
   validateManifest,
@@ -64,12 +65,36 @@ describe("independent source boundary", () => {
 });
 
 describe("sanitized configuration and secret scans", () => {
-  it("accepts only blank unique example values", () => {
+  it("accepts blank unique example values and rejects duplicates or unknown defaults", () => {
     expect(() =>
       validateBlankExample("# Operator fills a separate local file\nAPP_ORIGIN=\nSUPABASE_URL=\n"),
     ).not.toThrow();
     for (const text of ["APP_ORIGIN=https://example.invalid", "APP_ORIGIN=\nAPP_ORIGIN=", ""])
       expect(() => validateBlankExample(text)).toThrow();
+  });
+  it("accepts verified nonsecret defaults and explicit unreviewed switches", () => {
+    const defaults = Object.entries(SAFE_EXAMPLE_DEFAULTS)
+      .map(([name, value]) => `${name}=${value}`)
+      .join("\n");
+    expect(() =>
+      validateBlankExample(
+        `${defaults}\nSTAFF_AUTH_SCHEMA_REVIEWED=false\nSUPABASE_PUBLISHABLE_KEY=`,
+      ),
+    ).not.toThrow();
+  });
+  it("rejects credentials, enabled reviews and unapproved URLs even beside safe defaults", () => {
+    for (const value of [
+      "SUPABASE_PUBLISHABLE_KEY=example-key",
+      "STAFF_RATE_LIMIT_REST_TOKEN=example-token",
+      "STAFF_DATABASE_URL=postgresql://user:password@host/db",
+      "STAFF_AUTH_SCHEMA_REVIEWED=true",
+      "RESEND_API_KEY=",
+      "INQUIRY_RESEND_API_KEY=",
+      "INVITATION_RESEND_API_KEY=",
+      "SUPABASE_URL=https://ualwfecuokvnwpshfudl.supabase.co?token=example",
+      "SUPABASE_URL=https://user:password@ualwfecuokvnwpshfudl.supabase.co",
+    ])
+      expect(() => validateBlankExample(`APP_ORIGIN=http://127.0.0.1:3001\n${value}`)).toThrow();
   });
   it("recognizes sensitive key patterns without printing them", () => {
     expect(containsSecret("sb_" + "secret_" + "a".repeat(24))).toBe(true);

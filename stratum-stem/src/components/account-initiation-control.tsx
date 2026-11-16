@@ -10,6 +10,7 @@ import {
 } from "@/lib/account-initiation-controller";
 import type { AccountInitiation } from "@/lib/account-initiation-request";
 import { GoogleMark } from "./google-mark";
+import { PasswordToggle } from "./password-toggle";
 
 /** Email/Google identity form with explicit setup feedback and no automatic identity requests.
  * @param access Reviewed public-only presentation values; disabled access prevents transport.
@@ -28,6 +29,8 @@ export function AccountInitiationControl({
   const [view, setView] = useState<AccountInitiationView>({ state: "ready" });
   const [visible, setVisible] = useState(false);
   const [setupRequested, setSetupRequested] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmationVisible, setConfirmationVisible] = useState(false);
   const instance = `account-${useId().replace(/[^A-Za-z0-9_-]/g, "_")}`;
   const email = useRef<HTMLInputElement>(null);
   const password = useRef<HTMLInputElement>(null);
@@ -42,6 +45,8 @@ export function AccountInitiationControl({
   useEffect(() => {
     controller.activate();
     const clearFields = () => {
+      setPasswordVisible(false);
+      setConfirmationVisible(false);
       form.current?.reset();
       if (email.current) email.current.value = "";
       if (password.current) password.current.value = "";
@@ -93,6 +98,7 @@ export function AccountInitiationControl({
       form.current?.reset();
       confirmation.current?.setCustomValidity("");
       setSetupRequested(true);
+      status.current?.focus();
       return;
     }
     if (
@@ -118,6 +124,8 @@ export function AccountInitiationControl({
         ...(command === "signup" ? { fullName: fullName.current?.value ?? "" } : {}),
       }),
       clearPassword: () => {
+        setPasswordVisible(false);
+        setConfirmationVisible(false);
         if (password.current) password.current.value = "";
         if (confirmation.current) {
           confirmation.current.value = "";
@@ -149,12 +157,16 @@ export function AccountInitiationControl({
       >
         {!controller.available
           ? setupRequested
-            ? "Sign-in is not available yet. Your entries were cleared."
-            : "Sign-in is not available yet."
+            ? "Sign-in is not available yet. Account access setup is incomplete. Your entries were cleared; no account request was sent."
+            : "Sign-in is not available yet. Account access setup is incomplete."
           : accountInitiationMessages[view.state]}
       </p>
       <form
         ref={form}
+        onReset={() => {
+          setPasswordVisible(false);
+          setConfirmationVisible(false);
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           initiate(recoveryOnly ? "recover" : mode === "signup" ? "signup" : "password");
@@ -201,29 +213,44 @@ export function AccountInitiationControl({
           ) : (
             <>
               <label htmlFor={`${instance}-password`}>Password</label>
-              <input
-                ref={password}
-                id={`${instance}-password`}
-                type="password"
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                minLength={mode === "signup" ? 12 : undefined}
-                maxLength={1024}
-                required
-                onInput={() => confirmation.current?.setCustomValidity("")}
-              />
+              <div className="password-field">
+                <input
+                  ref={password}
+                  id={`${instance}-password`}
+                  type={passwordVisible ? "text" : "password"}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  minLength={mode === "signup" ? 12 : undefined}
+                  maxLength={1024}
+                  required
+                  onInput={() => confirmation.current?.setCustomValidity("")}
+                />
+                <PasswordToggle
+                  visible={passwordVisible}
+                  controls={`${instance}-password`}
+                  onToggle={() => setPasswordVisible((value) => !value)}
+                />
+              </div>
               {mode === "signup" && (
                 <>
                   <label htmlFor={`${instance}-confirmation`}>Confirm password</label>
-                  <input
-                    ref={confirmation}
-                    id={`${instance}-confirmation`}
-                    type="password"
-                    autoComplete="new-password"
-                    minLength={12}
-                    maxLength={1024}
-                    required
-                    onInput={() => confirmation.current?.setCustomValidity("")}
-                  />
+                  <div className="password-field">
+                    <input
+                      ref={confirmation}
+                      id={`${instance}-confirmation`}
+                      type={confirmationVisible ? "text" : "password"}
+                      autoComplete="new-password"
+                      minLength={12}
+                      maxLength={1024}
+                      required
+                      onInput={() => confirmation.current?.setCustomValidity("")}
+                    />
+                    <PasswordToggle
+                      visible={confirmationVisible}
+                      controls={`${instance}-confirmation`}
+                      label="confirm password"
+                      onToggle={() => setConfirmationVisible((value) => !value)}
+                    />
+                  </div>
                 </>
               )}
               <p className="small-note" id={`${instance}-limits`}>
@@ -251,7 +278,7 @@ export function AccountInitiationControl({
                 type="button"
                 onClick={() => initiate("resend")}
               >
-                Resend signup confirmation email
+                Send confirmation email again
               </button>
             </>
           )}

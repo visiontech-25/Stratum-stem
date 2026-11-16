@@ -113,7 +113,8 @@ a deploy for either project that needs the update. The branch stays `main` for b
 Tests remain in GitHub and run during `pnpm check`. Production publishing uses
 the app's `.next` output, with test files excluded by the existing Next.js tracing
 configuration and production-artifact checks. Real environment files remain ignored;
-the blank examples remain available in GitHub.
+the examples with nonsecret local defaults and blank credentials remain available in GitHub.
+Replace local origins and namespaces with the correct production values before deployment.
 
 See [activation checks](VERIFICATION_NEXT_STEPS.md) for the remaining live setup.
 Netlify documents [monorepo configuration](https://docs.netlify.com/build/configure-builds/monorepos/)

@@ -195,7 +195,7 @@ test("home denies private admission without granting a session", async ({ page }
 
 test("team login accepts input and explains incomplete setup without sending credentials", async ({
   page,
-}) => {
+}, testInfo) => {
   const submissions: string[] = [];
   page.on("request", (request) => {
     if (request.method() !== "GET") submissions.push(request.method());
@@ -223,12 +223,26 @@ test("team login accepts input and explains incomplete setup without sending cre
   ).toBe("rgba(0, 0, 0, 0)");
   await page.getByLabel("Email address").fill("synthetic@example.invalid");
   await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "text");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("synthetic-password");
+  await page.getByRole("button", { name: "Hide password", exact: true }).click();
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password", exact: true }).click();
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Your entries were cleared");
   await expect(page.getByLabel("Email address")).toHaveValue("");
   await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Password", { exact: true })).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Google sign-in is not available yet");
+  await page.screenshot({
+    path: testInfo.outputPath("admin-login.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
   await expect(page.locator("form")).toHaveCount(1);
   expect(submissions).toEqual([]);
   expect(await page.context().cookies()).toEqual([]);

@@ -1,19 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { navigateStaff, staffNavigationFailureMessage, useStaffRequest } from "./staff-request";
 import { useStaffDisplayLifecycle } from "./staff-display-lifecycle";
 import { GoogleMark } from "./google-mark";
+import { PasswordToggle } from "./password-toggle";
 
 /** Team identity form; an incomplete runtime explains setup without sending credentials.
  * @param enabled Server-inspected runtime availability; defaults to enabled for existing callers.
  */
 export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const request = useStaffRequest(enabled);
   const { panel, begin, owns } = useStaffDisplayLifecycle(request);
   async function password(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setPasswordVisible(false);
     const form = event.currentTarget;
     if (!enabled) {
       form.reset();
@@ -37,7 +40,9 @@ export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
   async function google() {
     if (!enabled) {
       panel.current?.querySelectorAll("form").forEach((form) => form.reset());
-      request.setMessage("Google sign-in is not available yet.");
+      request.setMessage(
+        "Google sign-in is not available yet. Account access setup is incomplete; Google was not opened.",
+      );
       return;
     }
     const current = begin();
@@ -70,7 +75,12 @@ export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
       <p id="login-status" className="auth-status" role="status" aria-live="polite">
         {request.message}
       </p>
-      <form action="/auth/password" method="post" onSubmit={password}>
+      <form
+        action="/auth/password"
+        method="post"
+        onSubmit={password}
+        onReset={() => setPasswordVisible(false)}
+      >
         <fieldset
           disabled={request.busy || (enabled && !request.ready)}
           aria-describedby="login-status"
@@ -86,14 +96,21 @@ export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
             required
           />
           <label htmlFor="staff-password">Password</label>
-          <input
-            id="staff-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            maxLength={1024}
-            required
-          />
+          <div className="password-field">
+            <input
+              id="staff-password"
+              name="password"
+              type={passwordVisible ? "text" : "password"}
+              autoComplete="current-password"
+              maxLength={1024}
+              required
+            />
+            <PasswordToggle
+              visible={passwordVisible}
+              controls="staff-password"
+              onToggle={() => setPasswordVisible((value) => !value)}
+            />
+          </div>
           <button className="button button-primary" type="submit">
             Sign in
           </button>
