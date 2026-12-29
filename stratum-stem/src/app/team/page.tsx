@@ -7,26 +7,26 @@ import { PublishedTeam, PublishedTeamSkills } from "@/components/published-team"
 import { readPublishedTeam } from "@/lib/public-team-reader";
 import { publicTeamConfiguration } from "@/lib/public-team-contract";
 
-export const metadata: Metadata = { title: "Team public profiles" };
+export const metadata: Metadata = { title: "Team — Stratum Stem" };
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-/** Reads the published-only team projection; page rendering cannot approve profiles or grant access. */
+/** Reads the published-only team projection; rendering never approves profiles or grants access. */
 export default async function TeamPage() {
   const team = await readPublishedTeam();
   const config = publicTeamConfiguration(runtimeEnvironment());
   return (
     <PublicPageShell
       current="/team"
-      eyebrow="People behind the direction"
-      title="Team public profiles"
-      description="The initial team has seven cofounders. Names, portraits, biographies and professional links are not published here without each person’s opted-in, reviewed public profile."
+      eyebrow="Our team"
+      title="People behind the builds."
+      description="Opted-in public profiles and technical skills across embedded systems, PCB design, automation, software, and STEM education."
     >
       <LandingSection
         id="team-publication"
-        eyebrow="Opt-in publication"
-        title="Reviewed public profiles"
-        description="Team size does not establish identities, individual qualifications or platform permissions."
+        eyebrow="Profiles"
+        title="Published team members"
+        description="Profiles appear only after each member opts in and approves publication."
       >
         <PublishedTeam
           result={team}
@@ -36,18 +36,18 @@ export default async function TeamPage() {
       </LandingSection>
       <LandingSection
         id="team-areas"
-        eyebrow="Opted-in profile skills"
-        title="Reviewed public skills"
-        description="Only skills in current active published profiles appear here; no sample capabilities or inferred qualifications."
+        eyebrow="Expertise"
+        title="Published skills"
+        description="Technical capabilities drawn directly from active published team profiles."
         tone="soft"
       >
         <PublishedTeamSkills result={team} />
         <div className="button-row public-actions">
-          <DocumentLink className="button button-outline" href="/services">
-            Explore the planned pathways
+          <DocumentLink className="button button-primary" href="/services">
+            Explore services <span className="btn-arrow" aria-hidden="true">↗</span>
           </DocumentLink>
           <DocumentLink className="text-link" href="/contact">
-            Contact availability
+            Contact us
           </DocumentLink>
         </div>
       </LandingSection>

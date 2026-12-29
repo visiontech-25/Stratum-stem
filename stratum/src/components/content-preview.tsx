@@ -13,7 +13,7 @@ export function ContentPreview({ content }: { content: ContentPublicFields }) {
     <article className="public-card">
       <h3>{content.title}</h3>
       <p>{content.summary}</p>
-      <p style={{ whiteSpace: "pre-wrap" }}>{content.body}</p>
+      <p className="inquiry-plain-text">{content.body}</p>
       {content.portal === "copy" && (
         <p>
           Fixed introduction: {content.details.key}. Title replaces the page heading; summary and

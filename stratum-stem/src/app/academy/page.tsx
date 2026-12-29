@@ -17,10 +17,11 @@ import {
   PublishedTestimonials,
 } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = { title: "Academy preview" };
+export const metadata: Metadata = { title: "Academy — Stratum Stem" };
 
 export default async function AcademyPage() {
   const [media, plans, faqs, copy, courses, testimonials] = await Promise.all([
@@ -34,19 +35,19 @@ export default async function AcademyPage() {
   return (
     <PublicPageShell
       current="/academy"
-      eyebrow="Learn by building"
-      title="Academy"
-      description="Explore our planned hands-on STEM learning direction. Request a session when intake is enabled; actual timing, suitability and enrollment require separate confirmation."
+      eyebrow="Academy"
+      title="Hands-on STEM, taught on real hardware."
+      description="Practical courses and workshops in electronics, embedded coding, connected devices, and automation—for learners, schools, and universities."
       introduction={
         <PublishedPageIntroduction
           result={copy}
           sectionKey="academy.intro"
           fallback={
             <>
-              <h1>Academy</h1>
+              <h1>Hands-on STEM, taught on real hardware.</h1>
               <p className="public-page-description">
-                Explore our planned hands-on STEM learning direction. Request a session when intake
-                is enabled; actual timing, suitability and enrollment require separate confirmation.
+                Practical courses and workshops in electronics, embedded coding, connected devices,
+                and automation—for learners, schools, and universities.
               </p>
             </>
           }
@@ -54,26 +55,10 @@ export default async function AcademyPage() {
       }
     >
       <LandingSection
-        id="academy-catalogue"
-        eyebrow="Published courses"
-        title="Explore the class catalogue"
-        description="Reviewed course descriptions do not reserve places or confirm schedules."
-      >
-        <PublishedContentCatalogue result={courses} portal="courses" />
-      </LandingSection>
-      <LandingSection
-        id="academy-testimonials"
-        eyebrow="Permissioned feedback"
-        title="Reviewed testimonials"
-        description="Only explicitly published testimonials, never private inquiry or student records."
-      >
-        <PublishedTestimonials result={testimonials} audience="academy" />
-      </LandingSection>
-      <LandingSection
         id="academy-areas"
-        eyebrow="Planned learning areas"
+        eyebrow="Tracks"
         title="Electronics and code, together"
-        description="These areas describe our direction; they are not bookable courses."
+        description="Four core learning tracks built around real microcontrollers, sensors, and circuits."
       >
         <ul className="tile-grid tile-grid-4">
           {academyAreas.map((area) => (
@@ -86,9 +71,9 @@ export default async function AcademyPage() {
       </LandingSection>
       <LandingSection
         id="academy-disclosures"
-        eyebrow="Before choosing a class"
-        title="What each course must explain"
-        description="Every future published course needs its own reviewed information rather than assumptions about age, ability or equipment."
+        eyebrow="Course transparency"
+        title="What every course shows"
+        description="Clear expectations before you sign up or book a cohort."
         tone="soft"
       >
         <ul className="public-list">
@@ -97,17 +82,51 @@ export default async function AcademyPage() {
           ))}
         </ul>
         <div className="public-actions">
-          <PublicationNotice title={kitPolicy.title}>
-            {kitPolicy.body} This is the intended policy, not a kit purchase or sourcing offer. A
-            future course must specify its actual requirements.
-          </PublicationNotice>
+          <PublicationNotice title={kitPolicy.title}>{kitPolicy.body}</PublicationNotice>
         </div>
       </LandingSection>
       <LandingSection
+        id="academy-catalogue"
+        eyebrow="Catalogue"
+        title="Published classes"
+        description="Browse published courses and request a session or cohort."
+      >
+        <PublishedContentCatalogue result={courses} portal="courses" />
+        <div className="button-row public-actions">
+          <DocumentLink className="button button-primary" href="/academy/classes">
+            Browse class catalogue <span className="btn-arrow" aria-hidden="true">↗</span>
+          </DocumentLink>
+          <DocumentLink className="button button-outline" href="/academy/book">
+            Request a session
+          </DocumentLink>
+        </div>
+      </LandingSection>
+      <LandingSection
+        id="academy-plans"
+        eyebrow="Pricing"
+        title="Academy plans"
+        description="Published plans separate tuition from optional hardware kits."
+        tone="soft"
+      >
+        <PublishedPlans result={plans} />
+        <DocumentLink className="text-link" href="/academy/plans">
+          View plan details <span className="btn-arrow" aria-hidden="true">↗</span>
+        </DocumentLink>
+      </LandingSection>
+      <LandingSection
+        id="academy-testimonials"
+        eyebrow="Feedback"
+        title="Learner & partner testimonials"
+        description="Permissioned public feedback from our community."
+      >
+        <PublishedTestimonials result={testimonials} audience="academy" />
+      </LandingSection>
+      <LandingSection
         id="academy-media"
-        eyebrow="Approved media"
-        title="Academy media"
-        description="Published learning media is separate from courses, enrollment and child-photo consent."
+        eyebrow="Media"
+        title="Academy in action"
+        description="Published photos and clips from workshops and labs."
+        tone="soft"
       >
         <PublishedMedia
           result={media}
@@ -115,43 +134,12 @@ export default async function AcademyPage() {
         />
       </LandingSection>
       <LandingSection
-        id="academy-plans"
-        eyebrow="Reviewed pricing"
-        title="Academy subscription plans"
-        description="Published plan prices and scope are separate from enrollment, payments and existing agreements."
-      >
-        <PublishedPlans result={plans} />
-        <p>
-          <DocumentLink className="text-link" href="/academy/plans">
-            Browse published plan details
-          </DocumentLink>
-        </p>
-      </LandingSection>
-      <LandingSection
         id="academy-faq"
-        eyebrow="Approved answers"
+        eyebrow="FAQ"
         title="Academy questions"
-        description="Published Academy answers only. Private inquiries are never automatically published."
+        description="Answers about sessions, age guidance, and kits."
       >
         <PublishedFaqs result={faqs} destination="academy.faq" />
-      </LandingSection>
-      <LandingSection
-        id="academy-next"
-        eyebrow="Explore further"
-        title="Classes and session requests"
-        description="Request a session through the existing inquiry workflow when enabled. Published plan display does not reserve a place or enroll anyone."
-      >
-        <div className="button-row">
-          <DocumentLink className="button button-outline" href="/academy/classes">
-            Class catalogue availability
-          </DocumentLink>
-          <DocumentLink className="text-link" href="/academy/book">
-            Request an Academy session
-          </DocumentLink>
-          <DocumentLink className="text-link" href="/contact#contact-inquiry">
-            Ask an Academy question
-          </DocumentLink>
-        </div>
       </LandingSection>
     </PublicPageShell>
   );

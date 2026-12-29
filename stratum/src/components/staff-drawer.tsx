@@ -82,13 +82,21 @@ export function StaffDrawer({
         id="workspace-menu"
         ref={panel}
         aria-label="Workspace navigation"
-        onClose={(event) => setExpanded(event.currentTarget.open)}
+        onClose={(event) => {
+          setExpanded(event.currentTarget.open);
+          if (!event.currentTarget.open && !window.matchMedia("(min-width: 64rem)").matches)
+            toggle.current?.focus();
+        }}
         onClick={(event) => {
-          if (
-            event.target === event.currentTarget &&
-            event.clientX > event.currentTarget.getBoundingClientRect().right
-          )
-            change(false);
+          if (event.target !== event.currentTarget) return;
+          if (event.clientX === 0 && event.clientY === 0) return;
+          const rect = event.currentTarget.getBoundingClientRect();
+          const outside =
+            event.clientX < rect.left ||
+            event.clientX > rect.right ||
+            event.clientY < rect.top ||
+            event.clientY > rect.bottom;
+          if (outside) change(false);
         }}
       >
         <div className="staff-mast">

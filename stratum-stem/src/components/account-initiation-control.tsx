@@ -157,8 +157,8 @@ export function AccountInitiationControl({
       >
         {!controller.available
           ? setupRequested
-            ? "Sign-in is not available yet. Account access setup is incomplete. Your entries were cleared; no account request was sent."
-            : "Sign-in is not available yet. Account access setup is incomplete."
+            ? "Sign-in is paused pending security review activation and matching app domain configuration. Your entries were cleared; no request was sent."
+            : "Sign-in is paused pending final review activation for this domain. You can browse all public pages without an account."
           : accountInitiationMessages[view.state]}
       </p>
       <form
@@ -284,9 +284,30 @@ export function AccountInitiationControl({
           )}
         </fieldset>
       </form>
-      <div className="account-challenges">
-        <div ref={application} id={`${instance}-application`} />
-        <div ref={hosted} id={`${instance}-hosted`} />
+      <div className="captcha-card" aria-label="Security verification">
+        <div className="captcha-card-head">
+          <svg
+            className="captcha-shield"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <div>
+            <strong>Security check</strong>
+            <span>Protected by Cloudflare Turnstile verification.</span>
+          </div>
+        </div>
+        <div className="account-challenges">
+          <div ref={application} id={`${instance}-application`} />
+          <div ref={hosted} id={`${instance}-hosted`} />
+        </div>
       </div>
       {visible && view.state === "provider_redirect" && (
         <a

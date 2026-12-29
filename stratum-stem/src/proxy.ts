@@ -44,6 +44,11 @@ export function proxy(request: NextRequest) {
   requestHeaders.delete(ACCOUNT_INITIATION_PATH_HEADER);
   requestHeaders.set(ACCOUNT_INITIATION_PATH_HEADER, new URL(request.url).pathname);
   if (loginDocument) requestHeaders.set(ACCOUNT_INITIATION_DOCUMENT_HEADER, nonce);
+  headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(
+    "frame-ancestors 'none'",
+    "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
+  );
+  delete headers["X-Frame-Options"];
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", headers["Content-Security-Policy"]);
   const response = NextResponse.next({ request: { headers: requestHeaders } });

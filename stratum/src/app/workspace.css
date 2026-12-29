@@ -87,6 +87,21 @@ main:has(.staff-chrome)
   max-width: 100%;
   font-size: 1rem;
   margin: 0.32rem 0;
+  transition: border-color 150ms ease;
+}
+main:has(.staff-chrome)
+  :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):hover:not(
+    :disabled
+  ) {
+  border-color: var(--color-primary-ink);
+}
+main:has(.staff-chrome)
+  :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea)[aria-invalid="true"] {
+  border-color: var(--color-danger-ink);
+}
+main:has(.staff-chrome) textarea {
+  min-height: 6.5rem;
+  resize: vertical;
 }
 main:has(.staff-chrome) :is(input[type="checkbox"], input[type="radio"]) {
   width: 1.1rem;
@@ -100,8 +115,6 @@ main:has(.staff-chrome) button:not(.staff-close, .staff-toggle, .password-toggle
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
-  justify-self: start;
   cursor: pointer;
   min-height: 2.75rem;
   max-width: 100%;
@@ -112,6 +125,7 @@ main:has(.staff-chrome) button:not(.staff-close, .staff-toggle, .password-toggle
   border-radius: 0.55rem;
   font-size: 0.9rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 main:has(.staff-chrome) button:not([class]),
 .staff-identity a {
@@ -129,6 +143,18 @@ main:has(.staff-chrome) button:disabled {
   color: var(--color-disabled-text);
   opacity: 1;
   cursor: not-allowed;
+}
+main:has(.staff-chrome) [aria-busy="true"] {
+  cursor: progress;
+}
+main:has(.staff-chrome) .auth-status,
+main:has(.staff-chrome) p[role="status"] {
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  background: var(--color-surface-soft);
+  color: var(--color-text);
+  font-size: 0.9rem;
 }
 main:has(.staff-chrome) .table-scroll {
   overflow: auto;
@@ -148,11 +174,17 @@ main:has(.staff-chrome) :is(th, td) {
   vertical-align: top;
 }
 main:has(.staff-chrome) th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   background: var(--color-surface-soft);
   font-weight: 650;
 }
 main:has(.staff-chrome) tbody tr:nth-child(even) {
   background: var(--color-bg);
+}
+main:has(.staff-chrome) tbody tr:hover {
+  background: color-mix(in srgb, var(--color-surface-soft) 70%, var(--color-surface));
 }
 .staff-chrome {
   position: fixed;
@@ -189,6 +221,10 @@ main:has(.staff-chrome) tbody tr:nth-child(even) {
   border: 1px solid var(--color-border);
   border-radius: 0.6rem;
   cursor: pointer;
+}
+.staff-toggle {
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 .staff-toggle:hover {
   background: var(--color-surface-soft);
@@ -235,6 +271,7 @@ html:has(#workspace-menu:modal) {
 }
 .staff-close {
   font-size: 1.5rem;
+  background: transparent;
   color: #d0eaee;
   border-color: #345561;
   line-height: 1;
@@ -362,3 +399,43 @@ html:has(#workspace-menu:modal) {
     padding: 0;
   }
 }
+
+/* Security check (Turnstile) card */
+.captcha-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  background: var(--color-surface-soft);
+}
+.captcha-card[data-captcha-state="verified"] {
+  border-color: var(--color-primary-ink);
+}
+.captcha-card[data-captcha-state="error"] {
+  border-color: var(--color-danger-ink);
+}
+.captcha-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+.captcha-card-head > div {
+  display: grid;
+  gap: 0.15rem;
+}
+.captcha-card-head strong {
+  font-size: 0.88rem;
+  color: var(--color-text);
+}
+.captcha-shield {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--color-primary-ink);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.captcha-mount:empty {
+  display: none;
+}
+

@@ -1,31 +1,31 @@
 export const servicePaths = [
   {
     id: "studio",
-    eyebrow: "From question to prototype",
+    eyebrow: "Idea to production",
     title: "Engineering Studio",
-    audience: "For individuals and organisations with an engineering idea or problem to explore.",
+    audience: "For founders, teams, and organisations building real hardware.",
     description:
-      "Bring us the problem or the idea. We help you shape a clear brief, check what is practical and build a working prototype, from electronics and firmware to connected and automated systems. Every project is scoped and agreed before work starts.",
-    topics: ["Electronics", "Firmware", "Connected systems"],
-    nextStep: "Check project inquiry availability",
+      "We turn engineering briefs into tested prototypes—covering custom PCBs, embedded firmware, secure IoT telemetry, and industrial automation—delivered with full technical documentation.",
+    topics: ["Electronics & PCB", "Firmware & IoT", "Automation"],
+    nextStep: "Explore Engineering Studio",
     href: "#inquiry",
-    note: "Send a project request when intake is enabled; scope and timing must be agreed separately.",
+    note: "Fixed scope and clear milestones agreed before work begins.",
   },
   {
     id: "academy",
     eyebrow: "Learn by building",
     title: "Academy",
-    audience: "For learners, families and educators interested in hands-on STEM.",
+    audience: "For students, families, schools, and universities.",
     description:
-      "Discover how electronics and code work together by learning through making. Courses are practical and taught on real hardware, and each one states who it suits, the level, how it runs and what you need to bring.",
-    topics: ["Hands-on STEM", "Coding", "Learning by making"],
-    nextStep: "Explore course availability",
+      "Practical STEM programs taught on real microcontrollers, sensors, and circuits. Every course lists its level, age guidance, schedule, and kit policy up front.",
+    topics: ["Hands-on STEM", "Embedded Coding", "Robotics & IoT"],
+    nextStep: "Explore Academy",
     href: "#courses",
-    note: "Request a learning session when intake is enabled; a request does not enroll you or reserve a place.",
+    note: "Request a cohort or workshop session directly—no account required.",
   },
 ] as const;
 
-/** Short statements shown under the hero. Descriptive, not evidence. */
+/** Short audience labels shown inside the landing hero band. */
 export const audiences = [
   "Individuals",
   "Students",
@@ -35,25 +35,37 @@ export const audiences = [
   "Organisations",
 ] as const;
 
+/** Continuous auto-scrolling capabilities marquee strip right beneath the hero. */
+export const techMarquee = [
+  "ESP32 & STM32",
+  "Custom KiCad PCB",
+  "MQTT over TLS",
+  "Modbus & OPC UA",
+  "PLC Automation",
+  "Signed OTA Firmware",
+  "Live IoT Telemetry",
+  "Hands-on STEM Labs",
+] as const;
+
 export const missionStatement = {
   eyebrow: "Who we are",
-  title: "Curiosity, turned into real-world solutions.",
-  body: "From electronics and coding to engineering design, prototyping and hands-on STEM learning, we turn curiosity into real-world solutions. Through our Engineering Studio and Academy, we inspire, equip and empower individuals, schools, universities and businesses to explore, create and innovate.",
+  title: "Curiosity, engineered into real-world impact.",
+  body: "Stratum Stem unites an applied Engineering Studio with a hands-on STEM Academy—equipping people, schools, and organisations to design, build, and understand connected technology.",
   pillars: [
     {
       icon: "spark",
       title: "Inspire",
-      text: "Show what is possible with real devices, not slides.",
+      text: "Demonstrate what is possible with working hardware, not slide decks.",
     },
     {
       icon: "layers",
       title: "Equip",
-      text: "Give people the skills, tools and guidance to build.",
+      text: "Deliver practical skills, clean schematics, and modern tooling.",
     },
     {
       icon: "people",
       title: "Empower",
-      text: "Help people and organisations create with confidence.",
+      text: "Help teams and learners deploy connected systems with confidence.",
     },
   ],
 } as const;
@@ -61,33 +73,33 @@ export const missionStatement = {
 export const studioCapabilities = [
   {
     icon: "chip",
-    title: "Electronics and PCB design",
-    text: "Schematics, board layout and prototype electronics for your idea.",
+    title: "Electronics & PCB design",
+    text: "Schematics, multi-layer layouts, BOM sourcing, and bring-up.",
   },
   {
     icon: "code",
-    title: "Firmware and embedded code",
-    text: "Software for microcontrollers such as ESP32 and Arduino boards.",
+    title: "Embedded firmware",
+    text: "Reliable C/C++ and RTOS firmware for ESP32, STM32, and Arduino.",
   },
   {
     icon: "signal",
-    title: "IoT and connected systems",
-    text: "Sensors, devices and data that connect to the web and to each other.",
+    title: "IoT & connected systems",
+    text: "Encrypted telemetry pipelines linking field sensors to web dashboards.",
   },
   {
     icon: "sliders",
-    title: "PLC and industrial automation",
-    text: "Control logic and automation for machines and processes.",
+    title: "PLC & automation",
+    text: "Control logic, sensor integration, and safe process automation.",
   },
   {
     icon: "network",
     title: "Industrial protocols",
-    text: "Modbus, OPC UA and MQTT with Sparkplug for industrial data.",
+    text: "Modbus, OPC UA, and MQTT Sparkplug B for plant-floor visibility.",
   },
   {
     icon: "doc",
-    title: "Prototyping and documentation",
-    text: "Working prototypes handed over with clear technical documentation.",
+    title: "Prototyping & handover",
+    text: "Bench-tested prototypes backed by clean CAD, code, and test notes.",
   },
 ] as const;
 
@@ -95,22 +107,22 @@ export const academyAreas = [
   {
     icon: "bolt",
     title: "Electronics foundations",
-    text: "How circuits, sensors and components really work.",
+    text: "Circuits, power, sensors, and safe soldering on real boards.",
   },
   {
     icon: "code",
-    title: "Coding with real hardware",
-    text: "Write code and watch it move, light up and sense the world.",
+    title: "Coding on hardware",
+    text: "Write code that moves motors, reads sensors, and drives displays.",
   },
   {
     icon: "signal",
     title: "Connected projects",
-    text: "Build devices that send and receive data over the internet.",
+    text: "Send live sensor telemetry securely from bench to browser.",
   },
   {
     icon: "sliders",
     title: "Automation basics",
-    text: "Learn how machines are controlled and automated.",
+    text: "Understand feedback loops, actuators, and machine control.",
   },
 ] as const;
 
@@ -118,117 +130,130 @@ export const howItWorks = [
   {
     step: "1",
     title: "Ask",
-    text: "Tell us what you want to build or learn. No account is needed to ask.",
+    text: "Share your goal or learning interest—no account required.",
   },
   {
     step: "2",
     title: "Shape",
-    text: "We clarify the goal, check what is practical and agree scope in writing.",
+    text: "We validate feasibility and confirm scope, schedule, and costs.",
   },
   {
     step: "3",
     title: "Build",
-    text: "We design, code and test, or learn by making, in clear stages.",
+    text: "We prototype, code, and test in transparent milestones.",
   },
   {
     step: "4",
-    title: "See it work",
-    text: "You see the result in a demonstration before you rely on it.",
+    title: "Verify",
+    text: "Review working hardware or live telemetry before handover.",
   },
 ] as const;
 
 export const showcaseSlots = [
   {
-    icon: "play",
-    title: "Prototype videos",
-    text: "Short clips of approved Engineering Studio prototypes.",
+    icon: "chip",
+    title: "Custom PCB & firmware lab",
+    tag: "Engineering Studio",
+    image: "/showcase/pcb-hardware.jpg",
+    alt: "Matte-black and teal STM32 printed circuit board with gold traces and oscilloscope probe on an engineering bench",
+    text: "Multi-layer board bring-up, signal probing, and embedded firmware verification.",
   },
   {
-    icon: "camera",
-    title: "Workshop photos",
-    text: "Approved photos of the workshop and equipment.",
+    icon: "signal",
+    title: "Industrial IoT sensor node",
+    tag: "Connected Systems",
+    image: "/showcase/iot-sensor.jpg",
+    alt: "Machined dark-slate anodized aluminum IoT environmental sensor enclosure with teal status indicator and copper wiring",
+    text: "Ruggedized field enclosures engineered for reliable encrypted telemetry.",
   },
   {
     icon: "book",
-    title: "Learning in action",
-    text: "Approved Academy media. Images of children need separate permission.",
+    title: "Hands-on STEM workbench",
+    tag: "Academy Lab",
+    image: "/showcase/stem-academy.jpg",
+    alt: "Modern robotics and electronics workbench with breadboards, ultrasonic sensor, aluminum chassis, and multimeter",
+    text: "Structured practical sessions on real microcontrollers, sensors, and chassis kits.",
   },
   {
-    icon: "chip",
-    title: "Simulations",
-    text: "Clearly labelled simulations of circuits and firmware.",
+    icon: "play",
+    title: "Live telemetry control desk",
+    tag: "Simulations & Demos",
+    image: "/showcase/telemetry-desk.jpg",
+    alt: "Engineering studio desk with curved monitor displaying teal and amber telemetry waveforms beside an ESP32 board",
+    text: "Real-time diagnostics, sensor waveforms, and labelled circuit simulations.",
   },
 ] as const;
 
 export const learningAreas = [
-  { icon: "bolt", title: "Electronics", text: "Circuits, sensors and components." },
-  { icon: "code", title: "Coding", text: "Programming real microcontrollers." },
+  { icon: "bolt", title: "Electronics", text: "Circuits, sensors, and power fundamentals." },
+  { icon: "code", title: "Coding", text: "Programming ESP32, STM32, and Arduino." },
   {
     icon: "signal",
     title: "Connected devices",
-    text: "Data, networks and the internet of things.",
+    text: "Telemetry, networks, and IoT workflows.",
   },
-  { icon: "sliders", title: "Automation", text: "Control systems and how machines are automated." },
+  { icon: "sliders", title: "Automation", text: "Control logic and applied robotics." },
 ] as const;
 
 export const courseDisclosure = [
-  "Who the course suits and the age guidance",
-  "What you will learn and build",
-  "Level, schedule and how it runs",
-  "What you need to bring, including hardware",
+  "Target audience and age guidance",
+  "Exact hardware and coding outcomes",
+  "Level, schedule, and delivery format",
+  "Kit policy and what to bring",
 ] as const;
 
 export const kitPolicy = {
-  title: "Your hardware, your choice",
-  body: "Courses are taught on hardware such as ESP32 and Arduino boards. Bring your own, or ask us to help you find one. Kits are separate from class fees, and each course states its own kit policy.",
+  title: "Bring your own kit, or source one",
+  body: "Sessions run on accessible hardware like ESP32 and Arduino boards. Bring your own gear or ask us to recommend a starter kit—hardware kits are listed separately from tuition.",
 } as const;
 
 export const standards = [
   {
     icon: "check",
-    title: "Practical first",
-    text: "We build and test real things, then explain what we learned.",
+    title: "Hardware first",
+    text: "We build, probe, and verify real circuits before making claims.",
   },
   {
     icon: "doc",
-    title: "Clear scope",
-    text: "Goals, stages and responsibilities are agreed before work begins.",
+    title: "Written scope",
+    text: "Goals, milestones, and deliverables are agreed clearly upfront.",
   },
   {
     icon: "shield",
     title: "Secure by design",
-    text: "Connected products use per-device credentials, encrypted connections and signed firmware updates.",
+    text: "Per-device credentials, TLS encryption, and signed firmware updates.",
   },
   {
     icon: "play",
-    title: "Honest demonstrations",
-    text: "Simulations are labelled as simulations. Real systems are shown working in person or live.",
+    title: "Honest demos",
+    text: "Simulations are always labelled; physical prototypes are tested live.",
   },
 ] as const;
 
 export const priceDisclosures = [
-  { title: "What is included", text: "The work, lessons and support covered by the price." },
-  { title: "What is separate", text: "Anything extra, such as hardware, kits or materials." },
+  { title: "Included work", text: "Design, instruction, and review covered by the fee." },
+  { title: "Separate items", text: "Optional hardware kits, fabrication, or shipping." },
   {
-    title: "Currency and payment options",
-    text: "Shown clearly with each plan before you commit.",
+    title: "Currency & payment",
+    text: "Clearly stated on every published plan before checkout.",
   },
-  { title: "Terms that apply", text: "The reviewed terms for that service, in plain language." },
+  { title: "Applicable terms", text: "Plain-language versioned terms linked alongside pricing." },
 ] as const;
 
 export const skillGroups = [
   {
-    title: "Embedded and IoT",
-    items: ["ESP32", "Arduino", "MQTT", "Sensors and actuators", "OTA updates"],
+    title: "Embedded & IoT",
+    items: ["ESP32", "STM32", "Arduino", "MQTT", "OTA updates"],
   },
-  { title: "Industrial", items: ["PLC programming", "Modbus", "OPC UA", "MQTT with Sparkplug"] },
-  { title: "Hardware design", items: ["Schematics", "PCB layout", "Prototyping"] },
-  { title: "Software", items: ["TypeScript", "Web dashboards", "Databases"] },
-  { title: "Teaching", items: ["Hands-on STEM", "Lesson design", "Child safety"] },
+  { title: "Industrial", items: ["PLC logic", "Modbus", "OPC UA", "Sparkplug B"] },
+  { title: "Hardware", items: ["Schematics", "PCB layout", "Enclosure CAD"] },
+  { title: "Software", items: ["TypeScript", "Next.js", "PostgreSQL", "Dashboards"] },
+  { title: "Education", items: ["Hands-on STEM", "Curriculum", "Child safety"] },
 ] as const;
 
 export const footerLinks = [
   { label: "Services", href: "#services" },
+  { label: "Showcase", href: "#showcase" },
   { label: "Courses", href: "#courses" },
   { label: "See it working", href: "#demo" },
   { label: "FAQ", href: "#faq" },
@@ -240,72 +265,65 @@ export const landingFaqs = [
     id: "difference",
     question: "What is the difference between Engineering Studio and Academy?",
     answer:
-      "Engineering Studio is for people and organisations with an engineering idea or problem: we help scope it, prototype it and document it. Academy is for people who want to learn: hands-on STEM, coding and electronics through making.",
+      "Engineering Studio partners with founders, businesses, and institutions to design, prototype, and document custom hardware and IoT systems. Academy delivers hands-on STEM courses and workshops for learners, schools, and universities.",
   },
   {
     id: "who",
-    question: "Who is this for?",
+    question: "Who do you work with?",
     answer:
-      "Individuals, students, families, schools, universities, businesses and organisations. Wherever there is an idea to explore or a problem to solve, we want to help.",
+      "Individuals, students, families, schools, universities, startups, and industrial teams looking to build real technology or learn practical engineering skills.",
   },
   {
     id: "kit",
-    question: "Do I need my own kit or hardware?",
+    question: "Do I need my own hardware kit?",
     answer:
-      "Courses are taught on hardware such as ESP32 and Arduino boards. You can bring your own, or ask us to help you find one. Kits are separate from class fees, and each course states its own kit policy. Do not assume a kit is included.",
+      "You can bring your own ESP32 or Arduino kit, or ask us to point you to a compatible set. Hardware kits are separate from class fees unless explicitly stated on a course page.",
   },
   {
     id: "browse",
-    question: "Do I need an account to explore?",
+    question: "Do I need an account to explore or ask a question?",
     answer:
-      "No. Browsing the public site is account-free. The planned inquiry workflow will also be account-free, but inquiry submission is not enabled in this preview.",
+      "No. Browsing the site and submitting an inquiry work without creating an account. Accounts are only needed for enrolled customer workflows.",
   },
   {
     id: "registration",
-    question: "How will registration and email confirmation work?",
+    question: "How does account sign-up work?",
     answer:
-      "Registration is not available yet. The planned email/password path requires email confirmation in the same browser, an explicit Continue action and server verification of the confirmed identity. Separate customer setup must then record the required details and applicable approved terms. Google sign-in also needs customer setup. Signing in alone does not enroll you in a course or create a customer account.",
+      "Sign up with email and password (plus email confirmation) or continue with Google when enabled. Signing in unlocks customer setup and support controls without automatically enrolling you in a paid plan.",
   },
   {
     id: "courses",
-    question: "Which courses, ages and kits are available?",
+    question: "How are courses and workshops scheduled?",
     answer:
-      "No approved course catalogue is published yet. Each future course needs its own reviewed age guidance, level, learning mode, schedule and kit policy. Do not assume a kit is included or that a course is suitable for a particular age.",
+      "Each published course states its level, age guidance, delivery mode, schedule, and kit policy. You can request a cohort or workshop session directly through the Academy booking page.",
   },
   {
-    id: "project",
-    question: "Can I send a project brief or book a visit?",
+    id: "demo",
+    question: "Are demonstrations real hardware or simulations?",
     answer:
-      "Not in this preview. Project inquiries, workshop visits and live sessions remain unavailable until their intake, location, safety and scheduling arrangements are reviewed and enabled. There is no booking or file-upload tool here.",
-  },
-  {
-    id: "pricing",
-    question: "Can I pay or reserve a place here?",
-    answer:
-      "No. Approved prices and payment workflows are not published or enabled. This page cannot accept payments, reserve places or confirm enrollment.",
+      "Both are clearly separated. In-person workshop visits showcase physical equipment; online circuit models are always labelled as simulations along with what they do and do not represent.",
   },
   {
     id: "privacy",
-    question: "Does this preview collect an inquiry or optional consent?",
+    question: "How is my inquiry data handled?",
     answer:
-      "No. There are no inquiry entry fields, submission, analytics trackers or third-party media embeds on this page. Future inquiries need a reviewed privacy notice; optional marketing, analytics and child-photo permissions must stay separate, default off and revocable.",
+      "Inquiries are protected by anti-abuse verification and used only to reply to your request. Optional marketing, analytics, and child-photo permissions remain separate and off by default.",
   },
 ] as const;
 
-// Descriptive copy only: this is not a form schema, persistence contract or legal approval.
 export const plannedInquiryFields = [
   { label: "Name", purpose: "How you would like to be addressed." },
-  { label: "Email", purpose: "Where a reply could be sent; typed email is not verified identity." },
+  { label: "Email", purpose: "Where we send our reply." },
   { label: "Interest", purpose: "Academy learning or an Engineering Studio project." },
   {
     label: "Message",
-    purpose: "A brief question, without passwords or sensitive personal details.",
+    purpose: "A brief summary—leave out passwords or sensitive records.",
   },
 ] as const;
 
 export const inquiryTips = [
-  "Say whether you are asking about Academy learning or an Engineering Studio project.",
-  "Describe the idea, problem or goal in a few sentences.",
-  "Mention any hardware you already own.",
-  "Leave out passwords and sensitive personal details.",
+  "Choose Academy learning or Engineering Studio project.",
+  "Share the problem, goal, or age group in a few sentences.",
+  "Note any boards or sensors you already own.",
+  "Exclude passwords and sensitive personal documents.",
 ] as const;

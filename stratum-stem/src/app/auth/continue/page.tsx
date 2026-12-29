@@ -35,7 +35,7 @@ export default function AccountContinuationPage() {
           </DocumentLink>
           <AccountSetupNavigation current="/auth/continue" />
           <div className="intro-copy">
-            <p className="eyebrow">Customer identity · Local preview</p>
+            <p className="eyebrow">Customer identity</p>
             <h1 id="continue-title">Continue in the browser where you started.</h1>
             <p>
               Returning from a provider or confirmation email does not automatically sign you in.

@@ -38,23 +38,32 @@ function PublicMediaCard({
       <p>{item.description}</p>
       {!loaded && !failed && (item.portal === "images" || source.embed) && (
         <>
+          <div className="slot-frame media-slot-placeholder" aria-hidden="true">
+            <span className="mono">{item.portal === "images" ? "IMAGE PREVIEW" : "VIDEO PLAYER"}</span>
+          </div>
           <p>
             Loading contacts {item.portal === "images" ? "the external image host" : item.portal};
             their privacy and availability rules apply.
           </p>
-          <button type="button" className="button button-outline" onClick={() => setLoaded(true)}>
-            {item.portal === "images" ? "Load image" : "Load video player"}
-          </button>
+          <div className="media-slot-actions">
+            <button
+              type="button"
+              className="button button-outline button-small"
+              onClick={() => setLoaded(true)}
+            >
+              {item.portal === "images" ? "Load image" : "Load video player"}
+            </button>
+          </div>
         </>
       )}
-      {/* Keep external image requests explicit and direct; the existing card reserves a 16:10 box. */}
+      {/* Keep external image requests explicit and direct; CSS reserves a 16:10 box without inline styles. */}
       {loaded && !failed && item.portal === "images" && (
         <Image
           src={source.url}
           alt={item.alt}
           width={800}
           height={500}
-          style={{ height: "auto" }}
+          className="media-slot-image"
           unoptimized
           loading="lazy"
           referrerPolicy="no-referrer"
@@ -79,22 +88,29 @@ function PublicMediaCard({
               setLoaded(false);
             }}
           />
-          <button
-            type="button"
-            onClick={() => {
-              setLoaded(false);
-              setFailed(true);
-            }}
-          >
-            Player unavailable? Use the external link
-          </button>
-          <button type="button" onClick={() => setLoaded(false)}>
-            Close player
-          </button>
+          <div className="media-slot-actions">
+            <button
+              type="button"
+              className="button button-outline button-small"
+              onClick={() => {
+                setLoaded(false);
+                setFailed(true);
+              }}
+            >
+              Player unavailable? Use the external link
+            </button>
+            <button
+              type="button"
+              className="button button-outline button-small"
+              onClick={() => setLoaded(false)}
+            >
+              Close player
+            </button>
+          </div>
         </>
       )}
       {failed && (
-        <p role="status">
+        <p className="inline-status" role="status">
           This published media could not be displayed. This is not an empty-content state; it may be
           private, removed, blocked or embedding-disabled.
         </p>

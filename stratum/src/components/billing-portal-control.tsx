@@ -842,10 +842,10 @@ export function BillingPortalControl({
               Download complete-filter CSV for Excel
             </button>
             <div
+              className="table-scroll"
               role="region"
               aria-label="Payment table, scroll horizontally"
               tabIndex={0}
-              style={{ overflowX: "auto" }}
             >
               <table>
                 <caption>

@@ -36,7 +36,7 @@ function TeamProfileCard({ profile }: { profile: PublicTeamProfile }) {
             photo loads until you choose.
           </p>
           {failed ? (
-            <p role="status">
+            <p className="inline-status" role="status">
               The published photo could not be displayed. The profile is still published; its photo
               is unavailable.
             </p>
@@ -47,7 +47,7 @@ function TeamProfileCard({ profile }: { profile: PublicTeamProfile }) {
                 alt={`Portrait of ${fields.fullName}`}
                 width={800}
                 height={500}
-                style={{ height: "auto" }}
+                className="media-slot-image"
                 unoptimized
                 referrerPolicy="no-referrer"
                 onError={() => {
@@ -55,16 +55,29 @@ function TeamProfileCard({ profile }: { profile: PublicTeamProfile }) {
                   setFailed(true);
                 }}
               />
-              <button type="button" onClick={() => setLoaded(false)}>
-                Close photo
-              </button>
+              <div className="media-slot-actions">
+                <button
+                  type="button"
+                  className="button button-outline button-small"
+                  onClick={() => setLoaded(false)}
+                >
+                  Close photo
+                </button>
+              </div>
             </>
           ) : (
-            <button type="button" onClick={() => setLoaded(true)}>
-              Load photo
-            </button>
+            <div className="media-slot-actions">
+              <button
+                type="button"
+                className="button button-outline button-small"
+                onClick={() => setLoaded(true)}
+              >
+                Load photo
+              </button>
+            </div>
           )}
           <a
+            className="text-link"
             href={fields.photoUrl}
             target="_blank"
             rel="noopener noreferrer"
@@ -77,7 +90,7 @@ function TeamProfileCard({ profile }: { profile: PublicTeamProfile }) {
       {fields.skills.length > 0 && (
         <>
           <h4>Reviewed public skills</h4>
-          <ul>
+          <ul className="public-list">
             {fields.skills.map((skill, index) => (
               <li key={index}>{skill}</li>
             ))}
@@ -85,10 +98,11 @@ function TeamProfileCard({ profile }: { profile: PublicTeamProfile }) {
         </>
       )}
       {fields.links.length > 0 && (
-        <ul>
+        <ul className="contact-list">
           {fields.links.map((link, index) => (
             <li key={index}>
               <a
+                className="text-link"
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"

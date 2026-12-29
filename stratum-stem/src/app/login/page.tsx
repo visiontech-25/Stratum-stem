@@ -53,12 +53,19 @@ export default async function LoginPage() {
         <section className="login-card" aria-labelledby="sign-in-title">
           <div className="login-card-heading">
             <span className="status-label">
-              {available ? "Welcome back" : "Sign-in unavailable"}
+              {available ? "Welcome back" : "Paused pending review"}
             </span>
             <h2 id="sign-in-title">Sign in</h2>
             <p>Enter your email and password, or continue with Google.</p>
           </div>
           <AccountInitiationControl access={access} />
+          <div className="admin-access-note">
+            <strong>Looking for the Team Admin workspace?</strong>
+            <p>
+              Team administration runs in a separate private app (<code>stratum</code> on port{" "}
+              <code>3001</code> locally, or its own private deployment) and requires MFA.
+            </p>
+          </div>
           <AccountDocumentLink href="/register">
             Don’t have an account? Create one
           </AccountDocumentLink>

@@ -1,36 +1,42 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { LandingSection } from "@/components/landing-section";
 import { PublishedContentCatalogue } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: "Published services" };
-/** Current reviewed service catalogue only. Browsing neither accepts scope nor confirms availability. */
+export const metadata: Metadata = { title: "Services — Stratum Stem" };
+
+/** Published services catalogue overview. */
 export default async function ServicesPage() {
   const result = await readPublishedContent("services");
   return (
     <PublicPageShell
       current="/services"
-      eyebrow="Build or learn"
-      title="Published services"
-      description="Reviewed service explanations and outcomes. Discuss scope, actual availability and applicable terms before work begins."
+      eyebrow="Services"
+      title="Engineering & STEM services."
+      description="Explore published offerings across our Engineering Studio and Academy, then start a brief or visit request."
     >
       <LandingSection
         id="service-availability"
-        eyebrow="Published catalogue"
-        title="Service explanations"
-        description="Only intentionally published records appear; drafts and private review evidence stay private."
+        eyebrow="Catalogue"
+        title="Published services"
+        description="Scope, schedule, and pricing are confirmed in writing before work begins."
       >
         <PublishedContentCatalogue result={result} portal="services" />
         <div className="button-row public-actions">
-          <a className="button button-outline" href="/studio/brief">
-            Discuss a project
-          </a>
-          <a className="text-link" href="/workshop-visit">
-            Request an accompanied visit
-          </a>
+          <Link className="button button-primary" href="/studio/brief" prefetch={false}>
+            Discuss a project <span className="btn-arrow" aria-hidden="true">↗</span>
+          </Link>
+          <Link className="button button-outline" href="/academy/classes" prefetch={false}>
+            Browse Academy classes
+          </Link>
+          <Link className="text-link" href="/workshop-visit" prefetch={false}>
+            Request a workshop visit
+          </Link>
         </div>
       </LandingSection>
     </PublicPageShell>

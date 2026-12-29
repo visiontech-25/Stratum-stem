@@ -124,18 +124,48 @@ export function StaffCaptcha({
     };
   }, [loaded, failed, valid, siteKey, resetVersion, onToken]);
 
+  const state =
+    failed || !valid
+      ? "error"
+      : message?.text === "Security check complete." && message.version === resetVersion
+        ? "verified"
+        : loaded
+          ? "ready"
+          : "loading";
   return (
-    <div aria-describedby="staff-captcha-status">
-      <div ref={container} />
-      <p id="staff-captcha-status" className="small-note" role="status" aria-live="polite">
-        {failed || !valid
-          ? "Security check unavailable. Reload after checking setup."
-          : message?.version === resetVersion
-            ? message.text
-            : loaded
-              ? "Complete the security check to enable Sign in."
-              : "Loading security check…"}
-      </p>
+    <div
+      className="captcha-card"
+      data-captcha-state={state}
+      aria-describedby="staff-captcha-status"
+    >
+      <div className="captcha-card-head">
+        <svg
+          className="captcha-shield"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+        <div>
+          <strong>Browser security check</strong>
+          <p id="staff-captcha-status" className="small-note" role="status" aria-live="polite">
+            {failed || !valid
+              ? "Security check unavailable. Reload after checking setup."
+              : message?.version === resetVersion
+                ? message.text
+                : loaded
+                  ? "Complete the security check to enable Sign in."
+                  : "Loading security check…"}
+          </p>
+        </div>
+      </div>
+      <div ref={container} className="captcha-mount" />
       {valid && !failed && (
         <Script
           id="staff-turnstile"

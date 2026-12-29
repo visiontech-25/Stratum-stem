@@ -20,30 +20,31 @@ export function LiveDashboardView({
   nowMs: number;
 }) {
   return (
-    <div>
+    <div className="live-dashboard">
       {dashboard.buckets.map((bucket) => (
-        <section key={bucket.key} aria-label={bucket.label}>
-          <h3>{bucket.label}</h3>
-          <div className="landing-grid landing-grid-three">
+        <section className="live-bucket" key={bucket.key} aria-label={bucket.label}>
+          <h4 className="live-bucket-title">{bucket.label}</h4>
+          <div className="landing-grid landing-grid-three live-telemetry-grid">
             {dashboard.widgets
               .filter((widget) => widget.bucket === bucket.key)
               .map((widget) => {
                 const value = liveWidgetValue(widget, sample, nowMs);
                 return (
-                  <article key={widget.key} className="public-card">
-                    <h4>{widget.label}</h4>
+                  <article key={widget.key} className="public-card live-widget">
+                    <h5 className="live-widget-label">{widget.label}</h5>
                     {value === null ? (
-                      <p>Reading unavailable</p>
+                      <p className="live-widget-unavailable">Reading unavailable</p>
                     ) : (
-                      <p>
+                      <p className="live-widget-value">
                         <strong>
                           {typeof value === "boolean" ? (value ? "On" : "Off") : String(value)}
                         </strong>
-                        {widget.unit && ` ${widget.unit}`}
+                        {widget.unit && <span className="live-widget-unit"> {widget.unit}</span>}
                       </p>
                     )}
                     {widget.display === "gauge" && typeof value === "number" && (
                       <meter
+                        className="live-meter"
                         aria-label={widget.label}
                         min={widget.minimum!}
                         max={widget.maximum!}
@@ -53,7 +54,7 @@ export function LiveDashboardView({
                       </meter>
                     )}
                     {widget.display === "gauge" && (
-                      <p>
+                      <p className="small-note live-range">
                         Range: {widget.minimum}–{widget.maximum} {widget.unit}
                       </p>
                     )}

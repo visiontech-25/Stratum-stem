@@ -155,20 +155,23 @@ a {
 }
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }
 a:focus-visible,
 main:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--color-focus);
-  outline-offset: 5px;
+  outline-offset: 4px;
 }
 button:disabled,
 input:disabled,
-select:disabled {
+select:disabled,
+textarea:disabled {
   cursor: not-allowed;
 }
 ::selection {
@@ -257,25 +260,32 @@ select:disabled {
   font-weight: 600;
   text-align: center;
   line-height: 1.4;
-  transition: background 150ms ease;
+  transition:
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
 }
-.button-primary {
-  background: #087e8b;
-  border-color: #8ecad1;
-  color: #ffffff;
-}
-.button-primary:hover:not(:disabled) {
-  background: #096976;
-}
-.button-outline,
+.button-primary,
 button:not([class]) {
-  background: #087e8b;
-  border-color: #8ecad1;
-  color: #ffffff;
+  background: var(--color-primary-action);
+  border-color: var(--color-primary-action);
+  color: var(--color-on-primary);
 }
-.button-outline:hover:not(:disabled),
+.button-primary:hover:not(:disabled),
 button:not([class]):hover:not(:disabled) {
-  background: #096976;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+.button-outline {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary-action);
+  color: var(--color-primary-ink);
+}
+.button-outline:hover:not(:disabled) {
+  background: var(--color-surface-soft);
+  border-color: var(--color-primary-hover);
+  color: var(--color-primary-hover);
 }
 .button:disabled,
 button:not([class]):disabled {
@@ -386,10 +396,11 @@ button:not([class]):disabled {
 .status-label {
   display: inline-flex;
   border: 1px solid var(--color-border);
-  border-radius: 5rem;
-  padding: 0.25rem 0.7rem;
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.65rem;
   font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--color-primary-hover);
   background: var(--color-surface-soft);
 }
@@ -426,7 +437,8 @@ fieldset label {
   font-weight: 600;
 }
 fieldset input,
-fieldset select {
+fieldset select,
+fieldset textarea {
   width: 100%;
   min-width: 0;
   border: 1px solid var(--color-border);
@@ -435,11 +447,14 @@ fieldset select {
   margin-bottom: 0.6rem;
   color: var(--color-text);
   background: var(--color-surface);
+  transition: border-color 150ms ease;
 }
 fieldset:disabled input,
 fieldset input:disabled,
 fieldset:disabled select,
-fieldset select:disabled {
+fieldset select:disabled,
+fieldset:disabled textarea,
+fieldset textarea:disabled {
   color: var(--color-disabled-text);
   background: var(--color-disabled-bg);
 }
@@ -600,12 +615,22 @@ fieldset input::placeholder {
   text-decoration-color: currentColor;
 }
 :where(.login-card, .foundation-notice, .admin-entry-card) .button-primary {
-  background: #087e8b;
-  border-color: #8ecad1;
-  color: #ffffff;
+  background: var(--color-surface);
+  border-color: transparent;
+  color: var(--color-panel);
 }
 :where(.login-card, .foundation-notice, .admin-entry-card) .button-primary:hover:not(:disabled) {
-  background: #096976;
+  background: var(--color-panel-muted);
+}
+:where(.login-card, .foundation-notice, .admin-entry-card) .button-outline {
+  background: color-mix(in srgb, var(--color-panel-text) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-panel-text) 65%, transparent);
+  color: var(--color-panel-text);
+}
+:where(.login-card, .foundation-notice, .admin-entry-card) .button-outline:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-panel-text) 20%, transparent);
+  border-color: var(--color-panel-text);
+  color: var(--color-panel-text);
 }
 ul {
   padding-left: 1.3rem;

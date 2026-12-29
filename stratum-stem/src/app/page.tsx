@@ -19,6 +19,8 @@ import { Icon } from "@/components/landing-icons";
 import { readPublishedContactSettings } from "@/lib/public-contact-settings-reader";
 import { presentedContact } from "@/lib/public-contact-settings-contract";
 import { LandingSection } from "@/components/landing-section";
+import { SiteMobileNav } from "@/components/site-mobile-nav";
+import { TermsScrollBox } from "@/components/terms-scroll-box";
 import {
   PublishedContentCatalogue,
   PublishedOrganisationLinks,
@@ -40,12 +42,21 @@ import {
   showcaseSlots,
   standards,
   studioCapabilities,
+  techMarquee,
 } from "@/lib/landing-content";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 type Tile = { readonly icon: string; readonly title: string; readonly text: string };
+
+const headerNavLinks = [
+  { href: "/services", label: "Services" },
+  { href: "/studio", label: "Studio" },
+  { href: "/academy/classes", label: "Academy" },
+  { href: "#demo", label: "Demo" },
+  { href: "/contact", label: "Contact" },
+] as const;
 
 function TileGrid({
   tiles,
@@ -71,7 +82,7 @@ function TileGrid({
   );
 }
 
-/** Renders published landing content, reserving showcase frames while media is absent or unavailable. */
+/** Public landing page pairing live CMS/catalogue feeds with studio visuals and auto-driving CSS animations. */
 export default async function HomePage() {
   const inquiryAccess = inquiryPresentation(await headers(), runtimeEnvironment(), "/");
   const [
@@ -104,6 +115,8 @@ export default async function HomePage() {
   const contact = presentedContact(contactPublication);
   const whatsappUrl = contact.whatsappEnabled ? contact.whatsappUrl : null;
   const hasContact = Boolean(whatsappUrl || contact.email || contact.phone || contact.location);
+  const hasPublishedMedia = media.state === "published" && media.items.length > 0;
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -114,23 +127,25 @@ export default async function HomePage() {
           <DocumentLink href="/" aria-label="Stratum Stem home">
             <Brand />
           </DocumentLink>
-          <nav aria-label="Main navigation">
+          <nav className="desktop-nav" aria-label="Main navigation">
             <DocumentLink href="/services">Services</DocumentLink>
-            <DocumentLink href="/academy/classes">Courses</DocumentLink>
+            <DocumentLink href="/studio">Studio</DocumentLink>
+            <DocumentLink href="/academy/classes">Academy</DocumentLink>
             <a href="#demo">Demo</a>
             <DocumentLink href="/contact">Contact</DocumentLink>
-            <a className="button button-small button-primary" href="#inquiry">
-              Inquiry availability
-            </a>
           </nav>
-          <div className="landing-account">
+          <div className="landing-account desktop-account">
             <AccountDocumentLink className="button button-small button-outline" href="/login">
               Login
             </AccountDocumentLink>
-            <AccountDocumentLink className="button button-small button-outline" href="/register">
-              Sign up
+            <AccountDocumentLink className="button button-small button-primary" href="/register">
+              Get started
             </AccountDocumentLink>
           </div>
+          <SiteMobileNav
+            links={headerNavLinks}
+            primaryAction={{ href: "#inquiry", label: "Start an inquiry" }}
+          />
         </div>
       </header>
       <main id="main" tabIndex={-1}>
@@ -142,7 +157,8 @@ export default async function HomePage() {
           <div className="hero-inner">
             <div className="hero-copy">
               <p className="eyebrow">
-                <span className="accent-dot" aria-hidden="true" /> Stratum Stem · Local preview
+                <span className="accent-dot" aria-hidden="true" /> Stratum Stem · Studio &amp;
+                Academy
               </p>
               <PublishedPageIntroduction
                 result={copy}
@@ -155,56 +171,89 @@ export default async function HomePage() {
                       <em>Building tomorrow.</em>
                     </h1>
                     <p className="hero-description">
-                      From electronics, coding and engineering design to prototyping, automation and
-                      technical solutions, we bring ideas to life. Through our Engineering Studio
-                      and Academy, we provide practical engineering services, innovative solutions
-                      and hands-on STEM learning for individuals, students, schools, universities,
-                      businesses and organisations. Wherever there is an idea to explore or a
-                      problem to solve, we help make it happen.
+                      Custom electronics, embedded firmware, connected IoT systems, and hands-on
+                      STEM learning—built and tested on real hardware for learners, schools, and
+                      engineering teams.
                     </p>
                   </>
                 }
               />
-              <div className="hero-context" aria-label="Our planned focus">
-                <span>Engineering services & technical solutions</span>
-                <span>Hands-on STEM learning</span>
+              <div className="hero-context" aria-label="Our focus">
+                <span>Custom PCB, Firmware &amp; IoT</span>
+                <span>Hands-on STEM Labs</span>
               </div>
               <div className="button-row">
                 <DocumentLink className="button button-primary" href="/studio">
-                  Engineering Studio <span aria-hidden="true">↗</span>
+                  Engineering Studio{" "}
+                  <span className="btn-arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </DocumentLink>
                 <DocumentLink className="button button-outline" href="/academy">
-                  Academy <span aria-hidden="true">↗</span>
+                  Explore Academy{" "}
+                  <span className="btn-arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </DocumentLink>
               </div>
-              <p className="small-note">
-                Explore our direction or send a request when intake is enabled. Requests do not
-                confirm work, visits, payments or enrollment.
-              </p>
             </div>
-            <div
-              className="material-panel landing-material"
-              aria-label="Our approach: learn, connect and make. Decorative typography, not project evidence."
-            >
-              <div className="panel-heading">
-                <span className="mono">THE STRATUM STEM APPROACH</span>
-                <span className="panel-mark" aria-hidden="true">
-                  S / S
-                </span>
-              </div>
-              <div className="material-word">
-                Learn.
-                <br />
-                <span>Connect.</span>
-                <br />
-                Make.
-              </div>
-              <div className="panel-footer">
-                <span>Two paths. A practical mindset.</span>
-                <span aria-hidden="true">↗</span>
+
+            <div className="hero-visual" aria-label="Hardware lab and live telemetry preview">
+              <div className="hero-visual-frame">
+                {/* Fixed local asset uses native picture markup to comply with strict CSP img-src 'self' and no inline styles. */}
+                <picture>
+                  <img
+                    src="/showcase/pcb-hardware.jpg"
+                    alt="Matte-black STM32 printed circuit board with gold traces and oscilloscope probe"
+                    className="hero-visual-img"
+                    width={1280}
+                    height={800}
+                    fetchPriority="high"
+                  />
+                </picture>
+                <div className="hero-scan-line" aria-hidden="true" />
+                <div className="hero-visual-scrim" aria-hidden="true" />
+                <div className="hero-visual-overlay">
+                  <div className="hero-wave" aria-hidden="true">
+                    <span className="wave-bar wave-bar-1" />
+                    <span className="wave-bar wave-bar-2" />
+                    <span className="wave-bar wave-bar-3" />
+                    <span className="wave-bar wave-bar-4" />
+                    <span className="wave-bar wave-bar-5" />
+                    <span className="wave-bar wave-bar-6" />
+                    <span className="wave-bar wave-bar-7" />
+                    <span className="wave-bar wave-bar-8" />
+                  </div>
+                  <div className="hero-visual-caption">
+                    <span className="mono">LEARN · CONNECT · MAKE</span>
+                    <strong>Hardware &amp; Firmware Prototyping</strong>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+
+          <div className="marquee-shell" aria-label="Engineering and learning capabilities">
+            <div className="marquee-track">
+              <ul className="marquee-list">
+                {techMarquee.map((item) => (
+                  <li key={item}>
+                    <span className="marquee-sep" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <ul className="marquee-list" aria-hidden="true">
+                {techMarquee.map((item) => (
+                  <li key={`dup-${item}`}>
+                    <span className="marquee-sep" aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
           <ul className="audience-strip" aria-label="Who we serve">
             {audiences.map((audience) => (
               <li key={audience}>{audience}</li>
@@ -214,9 +263,9 @@ export default async function HomePage() {
 
         <LandingSection
           id="services"
-          eyebrow="Choose your service"
-          title="What would you like to explore?"
-          description="An engineering idea to develop, or a new skill to discover? Choose a path below. Request a discussion when intake is enabled; scope, suitability and enrollment are agreed separately."
+          eyebrow="Two focused paths"
+          title="Built for makers, teams, and learners."
+          description="Bring a hardware problem to solve or a skill you want to master. Scope, schedule, and pricing are agreed clearly before any project begins."
           tone="soft"
         >
           <div className="mission-band">
@@ -249,13 +298,16 @@ export default async function HomePage() {
                 <h3 id={`${path.id}-title`}>{path.title}</h3>
                 <p className="service-audience">{path.audience}</p>
                 <p>{path.description}</p>
-                <ul className="service-topics" aria-label={`${path.title} planned focus`}>
+                <ul className="service-topics" aria-label={`${path.title} focus`}>
                   {path.topics.map((topic) => (
                     <li key={topic}>{topic}</li>
                   ))}
                 </ul>
                 <DocumentLink className="text-link service-link" href={`/${path.id}`}>
-                  Explore {path.title} <span aria-hidden="true">↗</span>
+                  Explore {path.title}{" "}
+                  <span className="btn-arrow" aria-hidden="true">
+                    ↗
+                  </span>
                 </DocumentLink>
                 <p className="card-detail">{path.note}</p>
               </article>
@@ -264,7 +316,7 @@ export default async function HomePage() {
           <PublishedContentCatalogue result={services} portal="services" />
           <div className="capability-columns">
             <div className="capability-group">
-              <h3>How Engineering Studio can help</h3>
+              <h3>Engineering Studio capabilities</h3>
               <TileGrid
                 tiles={studioCapabilities}
                 label="Engineering Studio areas of work"
@@ -272,13 +324,13 @@ export default async function HomePage() {
               />
             </div>
             <div className="capability-group">
-              <h3>What Academy learners explore</h3>
+              <h3>Academy learning tracks</h3>
               <TileGrid tiles={academyAreas} label="Academy learning areas" columns={4} />
             </div>
           </div>
           <div className="steps-block">
-            <h3>How working with us will go</h3>
-            <ol className="steps" aria-label="How working with us will go">
+            <h3>How we work</h3>
+            <ol className="steps" aria-label="How we work">
               {howItWorks.map((item) => (
                 <li className="step" key={item.step}>
                   <span className="step-number" aria-hidden="true">
@@ -289,52 +341,62 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
-            <p className="small-note">
-              These areas describe where we work. Availability of each service must be confirmed
-              separately from your request.
-            </p>
           </div>
         </LandingSection>
 
         <LandingSection
           id="showcase"
           eyebrow="Showcase"
-          title="Real work deserves a closer look."
-          description="This space is for approved project and learning media—not stock images presented as our work."
+          title="Inside the bench & lab."
+          description="Explore our focus areas across custom hardware, ruggedized IoT nodes, STEM teaching benches, and telemetry dashboards."
         >
-          <PublishedMedia result={media} imageHosts={imageHosts} />
-          {(media.state !== "published" || !media.items.length) && (
-            <div className="slot-grid" aria-label="Showcase media spaces">
-              {showcaseSlots.map((slot) => (
-                <article className="media-slot" key={slot.title} aria-label={slot.title}>
-                  <div className="slot-frame" aria-hidden="true">
-                    <Icon name={slot.icon} />
-                  </div>
-                  <h3>{slot.title}</h3>
-                  <p>{slot.text}</p>
-                  <span className="slot-status">
-                    {media.state === "unavailable"
-                      ? "Media temporarily unavailable"
-                      : "Awaiting media from our team"}
-                  </span>
-                </article>
-              ))}
-            </div>
+          {hasPublishedMedia ? (
+            <PublishedMedia result={media} imageHosts={imageHosts} />
+          ) : (
+            <>
+              <div className="gallery-grid" aria-label="Studio and Academy showcase gallery">
+                {showcaseSlots.map((slot) => (
+                  <article className="gallery-card" key={slot.title}>
+                    <div className="gallery-media">
+                      <picture>
+                        <img
+                          src={slot.image}
+                          alt={slot.alt}
+                          className="gallery-img"
+                          width={800}
+                          height={500}
+                          loading="lazy"
+                        />
+                      </picture>
+                      <div className="gallery-scrim" aria-hidden="true" />
+                      <div className="gallery-overlay">
+                        <span className="mono">{slot.tag}</span>
+                        <h3>{slot.title}</h3>
+                      </div>
+                    </div>
+                    <p className="gallery-caption">{slot.text}</p>
+                  </article>
+                ))}
+              </div>
+              <p className="small-note">
+                Studio concept visuals shown above. Published project videos and approved client
+                photos appear here automatically as they are added.
+              </p>
+            </>
           )}
         </LandingSection>
 
         <LandingSection
           id="courses"
-          eyebrow="Courses"
-          title="Find your next learning project."
-          description="A published course should make the choice clear: who it suits, what you’ll learn, how it runs and what you need to bring."
+          eyebrow="Academy"
+          title="Learn on real hardware."
+          description="Every course makes the expectations crystal clear: audience, skills, schedule, and kit policy."
           tone="soft"
         >
-          <h3 className="subhead">Learning areas we are building courses around</h3>
-          <TileGrid tiles={learningAreas} label="Planned learning areas" columns={4} />
+          <TileGrid tiles={learningAreas} label="Core learning areas" columns={4} />
           <div className="landing-grid landing-grid-two">
             <div className="checklist-card">
-              <h3>Every course page will tell you</h3>
+              <h3>Included on every course page</h3>
               <ul className="checklist">
                 {courseDisclosure.map((item) => (
                   <li key={item}>
@@ -355,111 +417,116 @@ export default async function HomePage() {
             </div>
           </div>
           <PublishedContentCatalogue result={courses} portal="courses" />
-          <p className="landing-note">
-            Kit inclusion and age suitability must be stated per course; neither is assumed.
-          </p>
-          <DocumentLink className="text-link" href="/academy/classes">
-            Explore class catalogue availability <span aria-hidden="true">↗</span>
-          </DocumentLink>
+          <div className="button-row">
+            <DocumentLink className="button button-primary" href="/academy/classes">
+              Browse course catalogue{" "}
+              <span className="btn-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </DocumentLink>
+            <DocumentLink className="text-link" href="/academy/book">
+              Request a cohort or session
+            </DocumentLink>
+          </div>
         </LandingSection>
 
         <LandingSection
           id="proof"
-          eyebrow="Proof, not promises"
-          title="Let the evidence do the talking."
-          description="Completed work, permissioned testimonials and properly sourced figures belong here once they are reviewed."
+          eyebrow="Standards"
+          title="Engineered for trust."
+          description="Practical hardware, clean documentation, and honest demonstrations at every stage."
         >
-          <h3 className="subhead">The standards we hold ourselves to</h3>
           <TileGrid tiles={standards} label="Our working standards" columns={4} />
           <PublishedContentCatalogue result={portfolio} portal="portfolio" />
           <PublishedTestimonials result={testimonials} audience="general" />
-          <p className="small-note">
-            Decorative artwork is not evidence of completed work, certification or measured
-            performance.
-          </p>
         </LandingSection>
 
         <LandingSection
           id="pricing"
-          eyebrow="Pricing summary"
-          title="Clear scope. Clear costs."
-          description="Future published prices need to explain what is included, what is separate and which reviewed terms apply."
+          eyebrow="Pricing"
+          title="Transparent scope and costs."
+          description="Published plans separate tuition or engineering fees from optional hardware kits and fabrication."
           tone="soft"
         >
-          <ul className="disclosure-grid" aria-label="What every published price will show">
+          <ul className="disclosure-grid" aria-label="What every published price shows">
             {priceDisclosures.map((item) => (
               <li key={item.title}>
-                <span className="disclosure-mark" aria-hidden="true" />
                 <h4>{item.title}</h4>
                 <p>{item.text}</p>
               </li>
             ))}
           </ul>
           <PublishedPlans result={plans} />
-          <DocumentLink className="text-link" href="/academy/plans">
-            Browse published plan details <span aria-hidden="true">↗</span>
-          </DocumentLink>
-          <p>
+          <div className="button-row">
+            <DocumentLink className="button button-outline" href="/academy/plans">
+              View published plans{" "}
+              <span className="btn-arrow" aria-hidden="true">
+                ↗
+              </span>
+            </DocumentLink>
             <a className="text-link" href="#inquiry">
               Ask a pricing question
             </a>
-          </p>
+          </div>
         </LandingSection>
 
         <LandingSection
           id="demo"
-          eyebrow="See it working"
-          title="A closer look, without the guesswork."
-          description="Workshop visits, live sessions and simulations are different experiences. Availability, safety and any simulation limits must be stated plainly."
+          eyebrow="Demonstrations"
+          title="See systems working live."
+          description="Choose an in-person workshop visit, an online session discussion, or a clearly labelled circuit simulation."
         >
           <div className="landing-grid landing-grid-three">
-            <article className="focus-card">
+            <article className="focus-card demo-card">
               <p className="eyebrow">In person</p>
               <h3>Workshop visit</h3>
               <p>
-                Request an accompanied visit when intake is enabled. A host, location, timing and
-                safety arrangements must be confirmed before you travel.
+                Tour the bench and discuss your prototype or curriculum goals with our team in
+                person.
               </p>
-            </article>
-            <article className="focus-card">
-              <p className="eyebrow">Together online</p>
-              <h3>Live session</h3>
-              <p>
-                Discuss a learning session through the Academy request form. No webcam or meeting
-                embed loads here, and a request does not confirm a session.
-              </p>
-            </article>
-            <article className="focus-card">
-              <p className="eyebrow">Clearly labelled</p>
-              <h3>Simulation</h3>
-              <p>
-                Explore the simulation links published with our services, courses and projects,
-                including what each model can and cannot demonstrate.
-              </p>
-              <DocumentLink className="text-link" href="/demo">
-                Browse simulations and demonstrations
+              <DocumentLink className="text-link" href="/workshop-visit">
+                Request a visit{" "}
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
               </DocumentLink>
             </article>
-          </div>
-          <p className="landing-note">
-            We will not ask you to trust hardware you have not seen working. Where a demonstration
-            is offered, it will say whether it is real hardware, a live session or a simulation.
-          </p>
-          <div className="button-row">
-            <DocumentLink className="button button-outline" href="/workshop-visit">
-              Request a workshop visit
-            </DocumentLink>
-            <DocumentLink className="text-link" href="/academy/book">
-              Request an Academy session
-            </DocumentLink>
+            <article className="focus-card demo-card">
+              <p className="eyebrow">Online</p>
+              <h3>Live session</h3>
+              <p>
+                Coordinate a tailored Academy walkthrough or engineering scoping call for your team
+                or school.
+              </p>
+              <DocumentLink className="text-link" href="/academy/book">
+                Request a session{" "}
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </DocumentLink>
+            </article>
+            <article className="focus-card demo-card">
+              <p className="eyebrow">Interactive</p>
+              <h3>Simulations</h3>
+              <p>
+                Explore published circuit and firmware simulations—always labelled with model
+                boundaries.
+              </p>
+              <DocumentLink className="text-link" href="/demo">
+                Browse simulations{" "}
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </DocumentLink>
+            </article>
           </div>
         </LandingSection>
 
         <LandingSection
           id="faq"
           eyebrow="FAQ"
-          title="A few things worth knowing."
-          description="Straight answers about our services and about the workflows still being built."
+          title="Common questions."
+          description="Quick answers about our Studio projects, Academy sessions, hardware kits, and privacy."
           tone="soft"
         >
           <PublishedFaqs result={faqs} destination="home.faq" />
@@ -467,28 +534,38 @@ export default async function HomePage() {
 
         <LandingSection
           id="inquiry"
-          eyebrow="Account-free inquiry"
+          eyebrow="Get in touch"
           title="Start with a question."
-          description="Ask about learning or a project without membership. Entry is available only after privacy, abuse controls and durable intake are reviewed."
+          description="Tell us what you want to build or learn—no account needed to reach out."
         >
-          <InquiryForm access={inquiryAccess} source="home" />
+          <div className="inquiry-split">
+            <div className="inquiry-split-main">
+              <InquiryForm access={inquiryAccess} source="home" />
+            </div>
+            <div className="inquiry-split-aside">
+              <TermsScrollBox compact id="home-terms" />
+            </div>
+          </div>
         </LandingSection>
 
         <LandingSection
           id="team"
-          eyebrow="Our team and technical skills"
-          title="People behind the ideas."
-          description="Stratum Stem is starting with seven cofounders. Public profiles and skills need each person’s approval; titles describe responsibilities, not access rights."
+          eyebrow="Team"
+          title="People behind the builds."
+          description="Founded by a multidisciplinary team spanning embedded systems, PCB layout, industrial automation, software, and STEM education."
+          tone="soft"
         >
           <PublishedTeam
             result={team}
             imageHosts={teamConfig?.imageHosts ?? []}
             linkHosts={teamConfig?.linkHosts ?? []}
           />
-          <h3 className="subhead">Reviewed public skills</h3>
           <PublishedTeamSkills result={team} />
           <DocumentLink className="text-link" href="/team">
-            Team publication availability
+            View team page{" "}
+            <span className="btn-arrow" aria-hidden="true">
+              ↗
+            </span>
           </DocumentLink>
         </LandingSection>
       </main>
@@ -500,18 +577,51 @@ export default async function HomePage() {
         data-landing-section="footer"
       >
         <div className="section-inner">
-          <div className="landing-footer-grid">
+          <div className="site-footer-grid">
             <div className="landing-footer-brand">
               <Brand />
               <p>
-                Engineering services.
-                <br />
-                Hands-on STEM learning.
+                Applied hardware engineering, secure IoT systems, and hands-on STEM education for
+                individuals, schools, and organisations.
               </p>
-              <p className="small-note">Local preview · Not launch-ready</p>
+              <PublishedOrganisationLinks result={links} />
             </div>
             <div>
-              <h2 id="contact-title">Contact and updates</h2>
+              <h2>Engineering Studio</h2>
+              <ul className="footer-col-list">
+                <li>
+                  <DocumentLink href="/services">Services overview</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/studio">Prototyping &amp; firmware</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/demo">Live demos &amp; simulations</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/workshop-visit">Workshop visits</DocumentLink>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h2>Academy</h2>
+              <ul className="footer-col-list">
+                <li>
+                  <DocumentLink href="/academy">Academy overview</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/academy/classes">Course catalogue</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/academy/plans">Published plans</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/academy/book">Request a session</DocumentLink>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h2 id="contact-title">Contact &amp; Legal</h2>
               {hasContact ? (
                 <ul className="contact-list">
                   {whatsappUrl ? (
@@ -528,7 +638,7 @@ export default async function HomePage() {
                   ) : null}
                   {contact.email ? (
                     <li>
-                      <a className="text-link" href={`mailto:${contact.email}`}>
+                      <a className="text-link" href={`mailto:${encodeURIComponent(contact.email)}`}>
                         {contact.email}
                       </a>
                     </li>
@@ -543,37 +653,29 @@ export default async function HomePage() {
                   {contact.location ? <li>{contact.location}</li> : null}
                 </ul>
               ) : (
-                <p>
+                <p className="footer-muted-note">
                   {contactPublication.state === "unavailable"
-                    ? "Published contact snapshot could not be read; no configured fallback is substituted. This is not proof of withdrawal."
-                    : contactPublication.state === "disabled"
-                      ? "Reviewed published-contact presentation is disabled."
-                      : "No usable enabled organization contact channels are in the current public snapshot."}
+                    ? "Published contact details are temporarily unavailable."
+                    : "Direct channels appear here once published."}
                 </p>
               )}
-              <PublishedOrganisationLinks result={links} />
-              <DocumentLink className="text-link" href="/contact">
-                Contact and inquiry availability
-              </DocumentLink>
-            </div>
-            <div id="legal">
-              <h3>Privacy and terms</h3>
-              <p>
-                Read the currently published privacy notice and terms at the links below. Browsing
-                does not record agreement acceptance or optional consent; inquiry handling is
-                explained separately beside the form.
-              </p>
-              <nav aria-label="Legal document availability">
-                <DocumentLink className="text-link" href="/terms">
-                  Terms availability
-                </DocumentLink>
-                <DocumentLink className="text-link" href="/privacy">
-                  Privacy notice availability
-                </DocumentLink>
-              </nav>
-              <DocumentLink className="text-link" href="/account">
-                Account setup status
-              </DocumentLink>
+              <ul className="footer-col-list">
+                <li>
+                  <DocumentLink href="/contact">Contact page</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/team">Team</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/terms">Customer terms</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/privacy">Privacy notice</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/account">Customer account</DocumentLink>
+                </li>
+              </ul>
             </div>
           </div>
           <ul className="footer-links" aria-label="Page sections">
@@ -584,7 +686,7 @@ export default async function HomePage() {
             ))}
           </ul>
           <div className="landing-footer-bottom">
-            <p>Stratum Stem · Engineering Studio &amp; Academy</p>
+            <p>© {new Date().getFullYear()} Stratum Stem · Engineering Studio &amp; Academy</p>
             <a className="text-link" href="#main">
               Back to top <span aria-hidden="true">↑</span>
             </a>

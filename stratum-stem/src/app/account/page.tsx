@@ -72,71 +72,59 @@ export default function AccountPage() {
           </DocumentLink>
           <AccountSetupNavigation current="/account" />
           <div className="intro-copy">
-            <p className="eyebrow">Customer account · Explicit requests</p>
-            <h1 id="account-title">Your account, on request.</h1>
+            <p className="eyebrow">Customer account</p>
+            <h1 id="account-title">Your account dashboard.</h1>
             <p>
-              Opening or restoring this page does not check your identity or load customer records.
-              Use a configured control below to make an explicit request.
+              Manage your session, profile, billing, support requests, and privacy preferences in
+              one place. Nothing loads automatically until you ask.
             </p>
           </div>
           <DocumentLink className="text-link" href="/">
             ← Back to Stratum Stem
           </DocumentLink>
         </section>
-        <section className="login-card" aria-labelledby="account-status-heading">
+        <section className="login-card account-dashboard-card" aria-labelledby="account-status-heading">
           <div className="login-card-heading">
-            <span className="status-label">Explicit requests · Source unverified</span>
-            <h2 id="account-status-heading">Read only when you request it.</h2>
+            <span className="status-label">
+              {sessionOperationsEnabled ? "Connected" : "Paused pending review"}
+            </span>
+            <h2 id="account-status-heading">Account &amp; controls</h2>
             <p>
-              Session, customer and credential workflows have separate configuration prerequisites.
-              This source has not completed current-code, hosted-provider or browser verification. A
-              session check reports only identity assurance and token expiry; an owned account read
-              separately requests a display snapshot.
+              Choose a section below to check your active session, update details, review payments,
+              or manage privacy permissions.
             </p>
+          </div>
+          <div className="account-quick-grid" aria-label="Account quick links">
+            <a className="account-quick-tile" href="#customer-operations">
+              <strong>Profile &amp; support</strong>
+              <span>Onboarding, permissions, and data-rights requests</span>
+            </a>
+            <DocumentLink className="account-quick-tile" href="/academy/plans">
+              <strong>Plans &amp; billing</strong>
+              <span>Browse published Academy plans and fees</span>
+            </DocumentLink>
+            <DocumentLink className="account-quick-tile" href="/contact#contact-inquiry">
+              <strong>Direct inquiry</strong>
+              <span>Send a question without needing an account</span>
+            </DocumentLink>
           </div>
           <div className="login-policy">
             <p>
-              Customer onboarding submits necessary details and explicit applicable versioned terms
-              to a separate idempotent server operation. Authentication alone is not completed
-              onboarding; independent reviewed eligibility and an approved policy are still
-              required.
-            </p>
-            <p>
-              Privacy notice acknowledgment and contractual acceptance are distinct. Marketing,
-              analytics, child-photo and team-publication permissions remain separate, default off
-              and withdrawable; this workspace cannot grant child-photo or team-publication
-              permission.
-            </p>
-            <p>
-              Signing in never grants staff access, enrollment, payment confirmation or ownership of
-              earlier inquiries. Every customer operation independently verifies current identity,
-              session denial, ownership and applicable policy. A display snapshot does not authorize
-              a later request.
-            </p>
-            <p>
-              For support or data-rights requests, use the owned customer controls below: read the
-              current account explicitly, then choose its request form or a separately reviewed
-              history control. Opening this page never files a request or links earlier inquiries.
+              Optional marketing, analytics, and youth media permissions remain separate, off by
+              default, and revocable at any time. Signing in never grants staff access or
+              automatically enrolls you in a course.
             </p>
             <div className="button-row public-actions">
-              <a className="text-link" href="#customer-operations">
-                Owned support, permissions and data rights
-              </a>
               <DocumentLink className="text-link" href="/login">
-                Sign in separately
+                Sign in
               </DocumentLink>
-              <DocumentLink className="text-link" href="/contact#contact-inquiry">
-                Ask without an account
-              </DocumentLink>
-            </div>
-            <nav aria-label="Legal document availability">
               <DocumentLink className="text-link" href="/terms">
-                Terms availability
+                Terms
               </DocumentLink>
               <DocumentLink className="text-link" href="/privacy">
-                Privacy notice availability
+                Privacy notice
               </DocumentLink>
-            </nav>
+            </div>
           </div>
           <OwnedPaymentControl
             enabled={paymentOperationsEnabled}

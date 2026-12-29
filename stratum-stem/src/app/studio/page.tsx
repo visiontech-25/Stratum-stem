@@ -13,10 +13,11 @@ import {
   PublishedTestimonials,
 } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = { title: "Engineering Studio preview" };
+export const metadata: Metadata = { title: "Engineering Studio — Stratum Stem" };
 
 export default async function StudioPage() {
   const [media, copy, services, portfolio, testimonials] = await Promise.all([
@@ -38,20 +39,19 @@ export default async function StudioPage() {
   return (
     <PublicPageShell
       current="/studio"
-      eyebrow="From question to prototype"
-      title="Engineering Studio"
-      description="Explore our intended engineering focus, from electronics and firmware to connected and automated systems. Send a project request when intake is enabled; scope must be agreed before commissioned work begins."
+      eyebrow="Engineering Studio"
+      title="From brief to tested hardware."
+      description="Custom PCBs, embedded firmware, secure IoT telemetry, and industrial automation—scoped clearly and handed over with full technical documentation."
       introduction={
         <PublishedPageIntroduction
           result={copy}
           sectionKey="studio.intro"
           fallback={
             <>
-              <h1>Engineering Studio</h1>
+              <h1>From brief to tested hardware.</h1>
               <p className="public-page-description">
-                Explore our intended engineering focus, from electronics and firmware to connected
-                and automated systems. Send a project request when intake is enabled; scope must be
-                agreed before commissioned work begins.
+                Custom PCBs, embedded firmware, secure IoT telemetry, and industrial
+                automation—scoped clearly and handed over with full technical documentation.
               </p>
             </>
           }
@@ -59,27 +59,10 @@ export default async function StudioPage() {
       }
     >
       <LandingSection
-        id="studio-services"
-        eyebrow="Published services"
-        title="Studio services"
-        description="Availability and project scope require separate agreement."
-      >
-        <PublishedContentCatalogue result={studioServices} portal="services" />
-      </LandingSection>
-      <LandingSection
-        id="studio-portfolio"
-        eyebrow="Reviewed evidence"
-        title="Published case studies"
-        description="Approved public claims only; private client evidence stays private."
-      >
-        <PublishedContentCatalogue result={portfolio} portal="portfolio" />
-        <PublishedTestimonials result={testimonials} audience="studio" />
-      </LandingSection>
-      <LandingSection
         id="studio-areas"
-        eyebrow="Our intended focus"
-        title="Technical areas"
-        description="These are descriptive areas, not published service records or proof of delivered projects."
+        eyebrow="Capabilities"
+        title="What we engineer"
+        description="End-to-end hardware, firmware, and connected-system delivery."
       >
         <ul className="tile-grid tile-grid-3">
           {studioCapabilities.map((area) => (
@@ -92,9 +75,9 @@ export default async function StudioPage() {
       </LandingSection>
       <LandingSection
         id="studio-process"
-        eyebrow="Planned approach"
-        title="Clear stages, agreed scope"
-        description="This describes the intended process once an approved project inquiry and service workflow is available."
+        eyebrow="Process"
+        title="Four clear stages"
+        description="Transparent milestones from initial question to working demonstration."
         tone="soft"
       >
         <ol className="tile-grid tile-grid-4">
@@ -108,10 +91,28 @@ export default async function StudioPage() {
         </ol>
       </LandingSection>
       <LandingSection
+        id="studio-services"
+        eyebrow="Services"
+        title="Published Studio services"
+        description="Current service catalogue entries published by our team."
+      >
+        <PublishedContentCatalogue result={studioServices} portal="services" />
+      </LandingSection>
+      <LandingSection
+        id="studio-portfolio"
+        eyebrow="Case studies"
+        title="Published work & feedback"
+        description="Reviewed public case studies and permissioned client testimonials."
+        tone="soft"
+      >
+        <PublishedContentCatalogue result={portfolio} portal="portfolio" />
+        <PublishedTestimonials result={testimonials} audience="studio" />
+      </LandingSection>
+      <LandingSection
         id="studio-media"
-        eyebrow="Approved media"
-        title="Studio media"
-        description="Only records approved and published to this exact destination appear here."
+        eyebrow="Media"
+        title="Studio photos & videos"
+        description="Published clips and workbench photos from the team."
       >
         <PublishedMedia
           result={media}
@@ -120,27 +121,23 @@ export default async function StudioPage() {
       </LandingSection>
       <LandingSection
         id="studio-next"
-        eyebrow="Explore further"
-        title="Evidence and requests"
-        description="Use a short inquiry, project brief or accompanied-visit request when intake is enabled. No project scope or visit is confirmed merely by sending a request."
+        eyebrow="Start a project"
+        title="Ready to scope an idea?"
+        description="Share your goal, hardware constraints, or timeline—no account needed to reach out."
+        tone="soft"
       >
-        <PublicationNotice title="Agree scope before work">
-          Service scope, demonstrated evidence and applicable terms must be agreed before work
-          begins. Descriptive technical areas do not establish industrial deployment or security
-          assurance.
+        <PublicationNotice title="Written scope before work starts">
+          Deliverables, timelines, and pricing are confirmed in writing after reviewing your brief.
         </PublicationNotice>
         <div className="button-row public-actions">
-          <DocumentLink className="button button-outline" href="/contact#contact-inquiry">
-            Ask a Studio question
+          <DocumentLink className="button button-primary" href="/studio/brief">
+            Discuss a project <span className="btn-arrow" aria-hidden="true">↗</span>
+          </DocumentLink>
+          <DocumentLink className="button button-outline" href="/workshop-visit">
+            Request a visit
           </DocumentLink>
           <DocumentLink className="text-link" href="/studio/portfolio">
-            Portfolio availability
-          </DocumentLink>
-          <DocumentLink className="text-link" href="/studio/brief">
-            Discuss a project
-          </DocumentLink>
-          <DocumentLink className="text-link" href="/workshop-visit">
-            Request an accompanied visit
+            Browse portfolio
           </DocumentLink>
         </div>
       </LandingSection>

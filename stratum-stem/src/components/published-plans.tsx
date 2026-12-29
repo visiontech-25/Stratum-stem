@@ -8,20 +8,20 @@ import { PublishedPlanDetails } from "@/components/published-plan-details";
 export function PublishedPlans({ result }: { result: PublicPlanResult }) {
   if (result.state === "disabled")
     return (
-      <p role="status">
+      <p className="inline-status" role="status">
         Plan publication is not enabled. Prices are unconfirmed; checkout and subscriptions are
         unavailable.
       </p>
     );
   if (result.state === "unavailable")
     return (
-      <p role="status">
+      <p className="inline-status" role="status">
         The published pricing feed is unavailable. This does not establish that no plans exist.
       </p>
     );
   if (!result.plans.length)
     return (
-      <p role="status">
+      <p className="inline-status" role="status">
         No approved plans with current customer terms are published. No price or payment method is
         invented.
       </p>

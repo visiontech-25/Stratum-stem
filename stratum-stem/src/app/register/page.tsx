@@ -6,6 +6,7 @@ import { Brand } from "@/components/brand";
 import { AccountDocumentLink } from "@/components/account-document-link";
 import { AccountInitiationControl } from "@/components/account-initiation-control";
 import { AccountSetupNavigation } from "@/components/account-setup-navigation";
+import { TermsScrollBox } from "@/components/terms-scroll-box";
 import { accountInitiationPresentation } from "@/lib/account-initiation-presentation";
 
 export const runtime = "nodejs";
@@ -47,11 +48,12 @@ export default async function RegisterPage() {
         </section>
         <section className="login-card" aria-labelledby="create-account-title">
           <div className="login-card-heading">
-            <span className="status-label">{available ? "Welcome" : "Sign-in unavailable"}</span>
+            <span className="status-label">{available ? "Get started" : "Sign-in paused"}</span>
             <h2 id="create-account-title">Create an account</h2>
             <p>Enter your details below to get started.</p>
           </div>
           <AccountInitiationControl access={access} mode="signup" />
+          <TermsScrollBox compact id="register-terms" />
           <AccountDocumentLink href="/login">Already registered? Sign in</AccountDocumentLink>
           <div className="login-policy">
             <nav aria-label="Legal documents">

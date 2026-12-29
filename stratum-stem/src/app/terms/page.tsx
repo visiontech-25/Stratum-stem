@@ -2,37 +2,35 @@ import type { Metadata } from "next";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { LandingSection } from "@/components/landing-section";
 import { PublishedLegal } from "@/components/published-legal";
+import { TermsScrollBox } from "@/components/terms-scroll-box";
 import { readPublishedLegal } from "@/lib/public-legal-reader";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: "Customer terms" };
+export const metadata: Metadata = { title: "Customer terms — Stratum Stem" };
 
-/** Current published customer terms only; rendering never creates an acceptance or customer account. */
+/** Current published customer terms and quick scrollable overview; rendering never records acceptance. */
 export default async function TermsPage() {
   const result = await readPublishedLegal();
   return (
     <PublicPageShell
       current="/terms"
-      eyebrow="Customer legal documents"
+      eyebrow="Legal documents"
       title="Customer terms"
-      description="Current approved document availability, separate from account acceptance and staff policy."
+      description="Review our current published customer terms and plain-language summary below."
     >
       <LandingSection
         id="terms-publication"
         eyebrow="Published document"
         title="Current customer terms"
-        description="No contractual wording, effective date or version is fabricated when the published projection is unavailable."
+        description="Approved versioned wording appears here whenever published; reading this page never records acceptance."
       >
         <PublishedLegal result={result} kind="terms" />
-        <p className="public-actions">
-          There is no acceptance checkbox or optional consent control here. Approved eligibility and
-          customer-policy references remain separate onboarding prerequisites. Published immutable
-          version history is available through its separately reviewed read-only workflow.
-        </p>
+        <TermsScrollBox id="terms-page-summary" />
         <div className="button-row public-actions">
           <a className="button button-outline" href="/privacy">
-            Customer privacy notice
+            Read privacy notice
           </a>
           <a className="text-link" href="/account">
             Account setup status

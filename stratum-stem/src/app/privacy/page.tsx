@@ -3,67 +3,51 @@ import { PublicPageShell } from "@/components/public-page-shell";
 import { LandingSection } from "@/components/landing-section";
 import { PublishedLegal } from "@/components/published-legal";
 import { readPublishedLegal } from "@/lib/public-legal-reader";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: "Customer privacy notice" };
+export const metadata: Metadata = { title: "Privacy notice — Stratum Stem" };
 
-/** Current published customer privacy text only; no consent, acknowledgement or identity mutation. */
+/** Current published customer privacy notice; no consent or identity mutation occurs on render. */
 export default async function PrivacyPage() {
   const result = await readPublishedLegal();
   return (
     <PublicPageShell
       current="/privacy"
-      eyebrow="Customer legal documents"
-      title="Customer privacy notice"
-      description="Current approved notice availability; reading is not optional consent or a compliance certification."
+      eyebrow="Legal documents"
+      title="Privacy notice"
+      description="How we handle customer data, inquiries, and optional permissions."
     >
       <LandingSection
         id="privacy-publication"
         eyebrow="Published document"
-        title="Current customer privacy notice"
-        description="Actual approved document fields are shown only when the fixed projection is available and valid."
+        title="Current privacy notice"
+        description="Approved notice text is shown here when published. Optional marketing, analytics, and youth media permissions stay separate and off by default."
       >
         <PublishedLegal result={result} kind="privacy" />
-        <p className="public-actions">
-          No marketing, analytics or child-photo permission is collected here. Optional permissions
-          remain separate, default off and withdrawable. Reading does not assert that browsing has
-          no technical processing or approve external providers. Published immutable version history
-          is available through its separately reviewed read-only workflow.
-        </p>
         <div className="button-row public-actions">
           <a className="button button-outline" href="/terms">
-            Customer terms
+            Read customer terms
           </a>
           <a className="text-link" href="/contact">
-            Contact availability
+            Contact us
           </a>
         </div>
       </LandingSection>
       <LandingSection
         id="privacy-requests"
-        eyebrow="Existing customer workflows"
-        title="Review permissions or request help"
-        description="Use the owned account controls for recorded optional permissions, support and data-rights requests. This public page does not submit or fulfill them."
+        eyebrow="Your controls"
+        title="Permissions & data requests"
+        description="Signed-in customers can review permissions, withdraw consent, or submit access, export, and deletion requests from their account page."
         tone="soft"
       >
-        <p>
-          Read your current owned account explicitly to review consent, withdraw a recorded grant,
-          or submit an access, correction, export or deletion request. Native ownership, reviewed
-          policy and lawful retention/holds still apply; a request status is not proof of
-          fulfillment.
-        </p>
-        <p>
-          If you do not have a usable customer account, use the account-free inquiry for a question
-          when enabled. A typed reply address is not verified identity or permission to release
-          private records.
-        </p>
         <div className="button-row public-actions">
-          <a className="button button-outline" href="/account#customer-operations">
-            Owned permissions and data-rights controls
+          <a className="button button-primary" href="/account#customer-operations">
+            Open account controls
           </a>
           <a className="text-link" href="/contact#contact-inquiry">
-            Ask an account-free privacy question
+            Ask a privacy question
           </a>
         </div>
       </LandingSection>

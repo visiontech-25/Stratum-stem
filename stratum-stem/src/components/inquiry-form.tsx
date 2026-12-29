@@ -377,16 +377,21 @@ export function InquiryForm({
   }
   if (access.state !== "ready")
     return (
-      <p>
-        Inquiry submission unavailable until reviewed privacy, abuse controls, durable storage and
-        reply prerequisites are configured. No details are collected here.
-      </p>
+      <div className="inquiry-paused-card" role="status">
+        <p className="eyebrow">Direct inquiries</p>
+        <h3>Online form paused</h3>
+        <p>
+          Direct inquiry intake is awaiting final privacy and verification setup. Use the contact
+          links below or check back soon to send a message without an account.
+        </p>
+      </div>
     );
   return (
     <form
       ref={form}
       onSubmit={submit}
       className="inquiry-request-form"
+      aria-busy={busy}
       aria-label={
         confirmation
           ? "Confirm reply address"
@@ -532,6 +537,7 @@ export function InquiryForm({
           <p>This is a request only. No slot, payment, project or enrollment is confirmed.</p>
           <button
             type="button"
+            className="button button-outline button-small"
             disabled={busy || locked}
             onClick={() => {
               reviewed.current = null;
@@ -547,17 +553,48 @@ export function InquiryForm({
         Leave this empty
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      <div id={id} />
-      <button type="submit" disabled={busy || locked || (confirmation && !staged)}>
-        {confirmation
-          ? "Confirm reply address explicitly"
-          : requiresReview
-            ? review
-              ? "Send reviewed request"
-              : "Review request — not send"
-            : "Send inquiry without an account"}
-      </button>
-      <p role="status" aria-live="polite">
+      <div className="captcha-card" aria-label="Security verification">
+        <div className="captcha-card-head">
+          <svg
+            className="captcha-shield"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <div>
+            <strong>Security check</strong>
+            <span>Runs automatically when you submit to prevent automated abuse.</span>
+          </div>
+        </div>
+        <div id={id} className="captcha-mount" />
+      </div>
+      <div className="inquiry-actions">
+        <button
+          type="submit"
+          className="button button-primary"
+          disabled={busy || locked || (confirmation && !staged)}
+        >
+          {busy
+            ? confirmation
+              ? "Confirming…"
+              : "Preparing & sending…"
+            : confirmation
+              ? "Confirm reply address explicitly"
+              : requiresReview
+                ? review
+                  ? "Send reviewed request"
+                  : "Review request — not send"
+                : "Send inquiry without an account"}
+        </button>
+      </div>
+      <p className="inline-status" role="status" aria-live="polite">
         {message}
       </p>
     </form>

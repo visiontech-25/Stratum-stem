@@ -47,46 +47,50 @@ export default async function ClassesPage({
         title="Course explanations"
         description="Only the current intentionally published course snapshots appear."
       >
-        <form action="/academy/classes" method="get" className="public-card">
-          <label>
-            Skill{" "}
-            <select name="skill" defaultValue={values.skill ?? ""}>
-              <option value="">All skills</option>
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
-            </select>
-          </label>
-          <label>
-            Mode{" "}
-            <select name="mode" defaultValue={values.mode ?? ""}>
-              <option value="">All modes</option>
-              <option value="online">Online</option>
-              <option value="in_person">In person</option>
-              <option value="hybrid">Hybrid</option>
-            </select>
-          </label>
-          <label>
-            Age guidance (optional, 0–120){" "}
-            <input
-              name="age"
-              type="number"
-              min={0}
-              max={120}
-              step={1}
-              defaultValue={values.age ?? ""}
-            />
-          </label>
-          <p>
+        <form action="/academy/classes" method="get" className="public-card catalogue-filter-form">
+          <div className="filter-grid">
+            <label>
+              <span>Skill</span>
+              <select name="skill" defaultValue={values.skill ?? ""}>
+                <option value="">All skills</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </label>
+            <label>
+              <span>Mode</span>
+              <select name="mode" defaultValue={values.mode ?? ""}>
+                <option value="">All modes</option>
+                <option value="online">Online</option>
+                <option value="in_person">In person</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </label>
+            <label>
+              <span>Age guidance (optional, 0–120)</span>
+              <input
+                name="age"
+                type="number"
+                min={0}
+                max={120}
+                step={1}
+                defaultValue={values.age ?? ""}
+              />
+            </label>
+          </div>
+          <p className="small-note">
             Filters match public course guidance only. Do not enter a name, date of birth or other
             personal details.
           </p>
-          <button type="submit" className="button button-outline">
-            Filter published courses
-          </button>{" "}
-          <DocumentLink className="text-link" href="/academy/classes">
-            Clear filters
-          </DocumentLink>
+          <div className="button-row filter-actions">
+            <button type="submit" className="button button-primary button-small">
+              Filter published courses
+            </button>
+            <DocumentLink className="text-link" href="/academy/classes">
+              Clear filters
+            </DocumentLink>
+          </div>
         </form>
         {!filters.success ? (
           <p role="status">

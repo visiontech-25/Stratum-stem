@@ -243,18 +243,7 @@ export function PublishedPageIntroduction({
           (row) => row.fields.portal === "copy" && row.fields.details.key === sectionKey,
         )
       : null;
-  if (!record)
-    return (
-      <>
-        {fallback}
-        <p className="small-note">
-          Local preview copy, not a published version.{" "}
-          {result.state === "published"
-            ? "No reviewed introduction is currently published for this section."
-            : `The reviewed copy feed is ${result.state}; an earlier publication's withdrawal is not inferred.`}
-        </p>
-      </>
-    );
+  if (!record) return <>{fallback}</>;
   return (
     <>
       <h1 id={headingId}>

@@ -130,7 +130,7 @@ export function LiveProjects({ projects }: { projects: PublicLiveProject[] }) {
   }, [project]);
   if (!projects.length)
     return (
-      <p role="status">
+      <p className="inline-status" role="status">
         Waiting for upload. An approved project dashboard will appear here when it is ready.
       </p>
     );
@@ -139,10 +139,19 @@ export function LiveProjects({ projects }: { projects: PublicLiveProject[] }) {
     current?.state === "live" &&
     now >= Date.parse(current.sample.observedAt) &&
     now - Date.parse(current.sample.observedAt) < 30000;
+  const statusKind = live
+    ? "live"
+    : loading && !current
+      ? "loading"
+      : current?.state === "offline" || current?.state === "live"
+        ? "offline"
+        : current?.state === "unavailable"
+          ? "unavailable"
+          : "waiting";
   return (
-    <div>
-      <label>
-        Choose a project{" "}
+    <div className="live-projects">
+      <label className="live-project-picker">
+        <span>Choose a project</span>
         <select
           value={selected}
           onChange={(event) => {
@@ -160,20 +169,22 @@ export function LiveProjects({ projects }: { projects: PublicLiveProject[] }) {
         </select>
       </label>
       {project && (
-        <article>
-          <h3>{project.title}</h3>
+        <article className="public-card live-project-card" aria-busy={loading && !current}>
+          <div className="live-project-header">
+            <h3>{project.title}</h3>
+            <p className="live-status" data-state={statusKind} role="status" aria-live="polite">
+              {live
+                ? "Live · verified project dashboard"
+                : loading && !current
+                  ? "Checking live availability…"
+                  : current?.state === "offline" || current?.state === "live"
+                    ? "Offline · waiting for a fresh upload."
+                    : current?.state === "unavailable"
+                      ? "Live dashboard unavailable. Please try again later."
+                      : "Waiting for upload. This dashboard needs a verified connection and approved publication."}
+            </p>
+          </div>
           <p>{project.summary}</p>
-          <p role="status" aria-live="polite">
-            {live
-              ? "Live · verified project dashboard"
-              : loading && !current
-                ? "Checking live availability…"
-                : current?.state === "offline" || current?.state === "live"
-                  ? "Offline · waiting for a fresh upload."
-                  : current?.state === "unavailable"
-                    ? "Live dashboard unavailable. Please try again later."
-                    : "Waiting for upload. This dashboard needs a verified connection and approved publication."}
-          </p>
           {live && current?.state === "live" && (
             <>
               <LiveDashboardView
@@ -181,7 +192,7 @@ export function LiveProjects({ projects }: { projects: PublicLiveProject[] }) {
                 sample={current.sample}
                 nowMs={now}
               />
-              <p>
+              <p className="small-note live-observed">
                 Observed{" "}
                 <time dateTime={current.sample.observedAt}>
                   {new Date(current.sample.observedAt).toLocaleString()}
@@ -190,7 +201,7 @@ export function LiveProjects({ projects }: { projects: PublicLiveProject[] }) {
               </p>
             </>
           )}
-          <p>{project.limitations}</p>
+          <p className="small-note live-limitations">{project.limitations}</p>
         </article>
       )}
     </div>

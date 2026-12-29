@@ -10,13 +10,13 @@ import { presentedContact } from "@/lib/public-contact-settings-contract";
 import { PublishedOrganisationLinks } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
 
-export const metadata: Metadata = { title: "Contact availability" };
+export const metadata: Metadata = { title: "Contact — Stratum Stem" };
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-/** Account-free contact page; entry fields require reviewed intake presentation and guarded APIs. */
+/** Account-free contact page with published channels and protected inquiry intake. */
 export default async function ContactPage() {
   const access = inquiryPresentation(await headers(), runtimeEnvironment(), "/contact");
   const [publication, links] = await Promise.all([
@@ -29,15 +29,15 @@ export default async function ContactPage() {
   return (
     <PublicPageShell
       current="/contact"
-      eyebrow="Questions without an account"
-      title="Contact"
-      description="Send an inquiry without membership when reviewed intake is available. A reply email and message are required; no files or account credentials are requested."
+      eyebrow="Contact"
+      title="Talk to our team."
+      description="Ask about Engineering Studio projects, Academy workshops, or visits—no account required."
     >
       <LandingSection
         id="contact-details"
-        eyebrow="Reviewed public contact information"
-        title="Contact channels"
-        description="Only the separately approved and published organization contact snapshot appears here. No legacy environment fallback is used; publication alone does not prove channel ownership or response availability."
+        eyebrow="Channels"
+        title="Direct contact"
+        description="Published organization email, phone, location, and WhatsApp channels."
       >
         {hasContact ? (
           <div className="public-card">
@@ -51,7 +51,7 @@ export default async function ContactPage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Open WhatsApp (external service, new tab)
+                    Chat on WhatsApp <span aria-hidden="true">↗</span>
                   </a>
                 </li>
               )}
@@ -64,82 +64,66 @@ export default async function ContactPage() {
               )}
               {contact.phone && (
                 <li>
-                  <a className="text-link" href={`tel:${contact.phone.replace(/[ ()-]/g, "")}`}>
+                  <a className="text-link" href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}>
                     {contact.phone}
                   </a>
                 </li>
               )}
-              {contact.location && <li>Supplied location: {contact.location}</li>}
+              {contact.location && <li>{contact.location}</li>}
             </ul>
             <p className="small-note">
-              External messaging, email and telephone links leave this preview or open another
-              application. Opening a link is not evidence of delivery, an inquiry receipt or a
-              booked visit. Do not send passwords, sensitive documents or children’s details.
+              Please exclude passwords, payment details, and sensitive personal documents.
             </p>
           </div>
         ) : (
           <PublicationNotice
             title={
               publication.state === "unavailable"
-                ? "Contact publication could not be read"
-                : "Contact details are not available"
+                ? "Contact details temporarily unavailable"
+                : "Published channels appear here"
             }
           >
             {publication.state === "unavailable"
-              ? "The published contact snapshot is unavailable. No legacy configured value is substituted; read failure does not prove withdrawal."
-              : publication.state === "disabled"
-                ? "Reviewed published-contact presentation is disabled. No email address, phone number, location or messaging destination is invented."
-                : "The current published snapshot has no usable enabled contact channels or location. No organization contact value is invented."}
+              ? "The published contact snapshot could not be read right now."
+              : "Approved phone, email, WhatsApp, and location details will appear once published in the admin portal."}
           </PublicationNotice>
         )}
         <PublishedOrganisationLinks result={links} />
       </LandingSection>
       <LandingSection
         id="contact-inquiry"
-        eyebrow="Account-free inquiry"
-        title="Send a question"
-        description="Your typed email is a reply contact, not verified identity or ownership of historical messages."
+        eyebrow="Inquiry"
+        title="Send a message"
+        description="Protected by Turnstile verification. Used only to reply to your request."
         tone="soft"
       >
         <InquiryForm access={access} source="contact" />
         <div className="button-row public-actions">
-          <a className="button button-outline" href="/studio/brief">
-            Discuss a project
+          <a className="button button-primary" href="/studio/brief">
+            Discuss a project <span className="btn-arrow" aria-hidden="true">↗</span>
           </a>
-          <a className="text-link" href="/academy/book">
+          <a className="button button-outline" href="/academy/book">
             Request an Academy session
           </a>
           <a className="text-link" href="/privacy">
-            Privacy notice availability
+            Privacy notice
           </a>
         </div>
       </LandingSection>
       <LandingSection
         id="owned-support"
-        eyebrow="Existing customer account"
-        title="Support and account records"
-        description="Owned support threads and data-rights requests already have separate account controls; a general inquiry cannot access those records."
+        eyebrow="Existing customers"
+        title="Account support & data requests"
+        description="Signed-in customers can manage support threads, permissions, and export/deletion requests directly from their dashboard."
       >
-        <p>
-          Open your account and choose its explicit current-account read before submitting an owned
-          support or data-rights request. Separate history controls show only your records when
-          configured. Signing in does not attach earlier account-free inquiries by matching email.
-        </p>
         <div className="button-row public-actions">
           <a className="button button-outline" href="/account#customer-operations">
-            Open owned customer controls
+            Open account dashboard
           </a>
           <a className="text-link" href="/login">
-            Sign in separately
-          </a>
-          <a className="text-link" href="#contact-inquiry">
-            Ask without an account
+            Sign in
           </a>
         </div>
-        <p>
-          Support submission is not email delivery, payment confirmation, export or deletion
-          completion. Opening these links makes no account request.
-        </p>
       </LandingSection>
     </PublicPageShell>
   );
