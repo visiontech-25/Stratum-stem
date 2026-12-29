@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { z } from "zod";
 import { readFoundationConfiguration } from "./configuration";
@@ -16,9 +17,9 @@ import {
  */
 export async function readPublishedContent(portal: ContentPortal): Promise<PublicContentResult> {
   if (
-    process.env.PUBLIC_CONTENT_READ_REVIEWED !== "true" ||
-    process.env.PUBLIC_CONTENT_SQL_REVIEWED !== "true" ||
-    process.env.PUBLIC_PORTFOLIO_MEDIA_SQL_REVIEWED !== "true"
+    runtimeEnvironment().PUBLIC_CONTENT_READ_REVIEWED !== "true" ||
+    runtimeEnvironment().PUBLIC_CONTENT_SQL_REVIEWED !== "true" ||
+    runtimeEnvironment().PUBLIC_PORTFOLIO_MEDIA_SQL_REVIEWED !== "true"
   )
     return { state: "disabled" };
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined, response: Response | undefined;
@@ -36,7 +37,7 @@ export async function readPublishedContent(portal: ContentPortal): Promise<Publi
   const wait = <T>(work: Promise<T>): Promise<T> => Promise.race([work, cancelled]);
   try {
     const selected = contentPortal.parse(portal),
-      foundation = readFoundationConfiguration(process.env);
+      foundation = readFoundationConfiguration(runtimeEnvironment());
     if (foundation.state !== "configured") return { state: "disabled" };
     const pending = fetch(`${foundation.supabaseUrl}/rest/v1/rpc/read_published_content`, {
       method: "POST",
@@ -104,7 +105,7 @@ export async function readPublishedContent(portal: ContentPortal): Promise<Publi
       throw new Error("Invalid published content.");
     // Older native installations cannot prove IoT verification; never serialize their dashboard definitions.
     const visible =
-      selected === "portfolio" && process.env.IOT_PUBLIC_SQL_REVIEWED !== "true"
+      selected === "portfolio" && runtimeEnvironment().IOT_PUBLIC_SQL_REVIEWED !== "true"
         ? records.filter(
             (record) => record.fields.portal !== "portfolio" || !record.fields.details.dashboard,
           )

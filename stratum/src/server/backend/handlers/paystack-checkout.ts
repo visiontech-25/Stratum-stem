@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
@@ -26,7 +27,7 @@ export async function handlePaystackCheckout(request: Request): Promise<Response
   let operation: "paystack_initialize" | "paystack_recover" | "paystack_verify" =
     "paystack_initialize";
   try {
-    const config = paystackCheckoutConfiguration(process.env);
+    const config = paystackCheckoutConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied();
     const url = new URL(request.url),
       supplied = Buffer.from(request.headers.get("x-stratum-ingress") ?? ""),

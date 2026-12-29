@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { notFound } from "next/navigation";
 import { OwnedPaymentControl } from "@/components/owned-payment-control";
 import { paymentReference } from "@/lib/payment-contract";
@@ -26,17 +27,17 @@ export default async function PayPage({
     checkoutEnabled = false,
     reminderEnabled = false;
   try {
-    const account = readAccountRuntimeConfiguration(process.env);
+    const account = readAccountRuntimeConfiguration(runtimeEnvironment());
     if (account.state === "enabled") {
       try {
-        const forwarding = paymentForwardingConfiguration(process.env, account);
+        const forwarding = paymentForwardingConfiguration(runtimeEnvironment(), account);
         enabled = true;
         reminderEnabled = forwarding.remindersReviewed;
       } catch {
         /* Independent default-off owned reader. */
       }
       try {
-        checkoutForwardingConfiguration(process.env, account);
+        checkoutForwardingConfiguration(runtimeEnvironment(), account);
         checkoutEnabled = true;
       } catch {
         /* Independent default-off checkout. */
@@ -63,7 +64,7 @@ export default async function PayPage({
           enabled={enabled}
           checkoutEnabled={checkoutEnabled}
           googlePayEnabled={
-            checkoutEnabled && process.env.ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED === "true"
+            checkoutEnabled && runtimeEnvironment().ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED === "true"
           }
           reminderEnabled={reminderEnabled}
           reference={parsed.data}

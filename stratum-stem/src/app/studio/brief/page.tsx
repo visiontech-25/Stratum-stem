@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { PublicPageShell } from "@/components/public-page-shell";
@@ -12,7 +13,7 @@ export const revalidate = 0;
 
 /** Account-free bounded project request using existing inquiry storage; no project acceptance or uploads. */
 export default async function ProjectBriefPage() {
-  const access = inquiryPresentation(await headers(), process.env, "/studio/brief");
+  const access = inquiryPresentation(await headers(), runtimeEnvironment(), "/studio/brief");
   return (
     <PublicPageShell
       current="/studio/brief"

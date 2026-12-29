@@ -1,17 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { navigateStaff, staffNavigationFailureMessage, useStaffRequest } from "./staff-request";
 import { useStaffDisplayLifecycle } from "./staff-display-lifecycle";
 import { GoogleMark } from "./google-mark";
 import { PasswordToggle } from "./password-toggle";
+import { StaffCaptcha } from "./staff-captcha";
 
 /** Team identity form; an incomplete runtime explains setup without sending credentials.
  * @param enabled Server-inspected runtime availability; defaults to enabled for existing callers.
+ * @param captcha Public Turnstile widget key and request nonce; password submission waits for a fresh check.
  */
-export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
+export function StaffLogin({
+  enabled = true,
+  captcha,
+}: {
+  enabled?: boolean;
+  captcha?: { siteKey: string; nonce: string };
+}) {
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const captchaToken = useRef<string | null>(null);
+  const [captchaReady, setCaptchaReady] = useState(false);
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const receiveCaptcha = useCallback((token: string | null) => {
+    captchaToken.current = token;
+    setCaptchaReady(token !== null);
+  }, []);
   const request = useStaffRequest(enabled);
   const { panel, begin, owns } = useStaffDisplayLifecycle(request);
   async function password(event: FormEvent<HTMLFormElement>) {
@@ -27,13 +42,19 @@ export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
     const email = values.get("email");
     const password = values.get("password");
     if (typeof email !== "string" || typeof password !== "string") return;
+    const token = captchaToken.current;
+    if (!token) {
+      request.setMessage("Complete the security check before signing in.");
+      return;
+    }
+    receiveCaptcha(null);
     // Capture only this request's values; clear the visible form before awaiting transport.
     const current = begin();
     if (current === null) {
       form.reset();
       return;
     }
-    const result = await request.submit("password", { email, password });
+    const result = await request.submit("password", { email, password, captcha_token: token });
     if (result && owns(current) && !navigateStaff(result.next))
       request.setMessage(staffNavigationFailureMessage);
   }
@@ -79,7 +100,11 @@ export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
         action="/auth/password"
         method="post"
         onSubmit={password}
-        onReset={() => setPasswordVisible(false)}
+        onReset={() => {
+          setPasswordVisible(false);
+          receiveCaptcha(null);
+          setCaptchaReset((version) => version + 1);
+        }}
       >
         <fieldset
           disabled={request.busy || (enabled && !request.ready)}
@@ -111,7 +136,19 @@ export function StaffLogin({ enabled = true }: { enabled?: boolean }) {
               onToggle={() => setPasswordVisible((value) => !value)}
             />
           </div>
-          <button className="button button-primary" type="submit">
+          {enabled && captcha && request.ready && !request.busy && (
+            <StaffCaptcha
+              siteKey={captcha.siteKey}
+              nonce={captcha.nonce}
+              resetVersion={captchaReset}
+              onToken={receiveCaptcha}
+            />
+          )}
+          <button
+            className="button button-primary"
+            type="submit"
+            disabled={enabled && !captchaReady}
+          >
             Sign in
           </button>
         </fieldset>

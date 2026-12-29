@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -19,7 +20,7 @@ const event = z.object({
  */
 export async function handlePaystackWebhook(request: Request): Promise<Response> {
   try {
-    const config = paystackWebhookConfiguration(process.env);
+    const config = paystackWebhookConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied();
     const url = new URL(request.url);
     if (

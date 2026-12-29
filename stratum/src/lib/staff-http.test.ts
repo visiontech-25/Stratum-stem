@@ -144,7 +144,11 @@ const getSession = vi.fn(async () => ({
   error: null as Error | null,
 }));
 const password = vi.fn<
-  (input: { email: string; password: string }) => Promise<ReturnType<typeof initiatedReply>>
+  (input: {
+    email: string;
+    password: string;
+    options: { captchaToken: string };
+  }) => Promise<ReturnType<typeof initiatedReply>>
 >(async () => initiatedReply(passwordToken));
 // Deliberately permit malformed SDK URL replies at this synthetic boundary.
 const google = vi.fn<
@@ -200,7 +204,15 @@ function postRequest(
     duplex: "half",
     ...(method === "GET"
       ? {}
-      : { body: options.raw ?? new URLSearchParams({ csrf, ...fields }).toString() }),
+      : {
+          body:
+            options.raw ??
+            new URLSearchParams({
+              csrf,
+              ...(action === "password" ? { captcha_token: "synthetic-token" } : {}),
+              ...fields,
+            }).toString(),
+        }),
   });
 }
 function post(
@@ -829,6 +841,7 @@ describe("private HTTP orchestration (synthetic external seams; execution deferr
     expect(password).toHaveBeenCalledExactlyOnceWith({
       email: "Synthetic@Example.invalid",
       password: " synthetic-only ",
+      options: { captchaToken: "synthetic-token" },
     });
     expect(seams.tokenIdentity).toHaveBeenCalledExactlyOnceWith(auth, passwordToken);
     expect(seams.identity).not.toHaveBeenCalled();
@@ -838,6 +851,35 @@ describe("private HTTP orchestration (synthetic external seams; execution deferr
     expect(seams.admit).not.toHaveBeenCalled();
     expect(seams.discard).not.toHaveBeenCalled();
     expect(clearAuth).not.toHaveBeenCalled();
+  });
+
+  it("rejects absent or malformed CAPTCHA tokens before password sign-in", async () => {
+    for (const captcha_token of ["", "invalid token", "x".repeat(2049)]) {
+      await denied(
+        post("password", {
+          email: "synthetic@example.invalid",
+          password: "synthetic-only",
+          captcha_token,
+        }).result,
+        400,
+      );
+    }
+    await denied(
+      post(
+        "password",
+        {},
+        {
+          raw: new URLSearchParams({
+            csrf,
+            email: "synthetic@example.invalid",
+            password: "synthetic-only",
+          }).toString(),
+        },
+      ).result,
+      400,
+    );
+    expect(password).not.toHaveBeenCalled();
+    expect(seams.admit).not.toHaveBeenCalled();
   });
 
   it.each(["password", "google"] as const)(
@@ -1027,6 +1069,7 @@ describe("private HTTP orchestration (synthetic external seams; execution deferr
           expect(password).toHaveBeenCalledExactlyOnceWith({
             email: "Synthetic@Example.invalid",
             password: fields.password,
+            options: { captchaToken: "synthetic-token" },
           });
           expect(seams.tokenIdentity).toHaveBeenCalledExactlyOnceWith(auth, passwordToken);
           expect(seams.identity).not.toHaveBeenCalled();
@@ -1265,6 +1308,7 @@ describe("private HTTP orchestration (synthetic external seams; execution deferr
         expect(password).toHaveBeenCalledExactlyOnceWith({
           email: "Synthetic@Example.invalid",
           password: fields.password,
+          options: { captchaToken: "synthetic-token" },
         });
       else expect(password).not.toHaveBeenCalled();
       if (kind === "google")
@@ -1639,6 +1683,7 @@ describe("private HTTP orchestration (synthetic external seams; execution deferr
         expect(password).toHaveBeenCalledExactlyOnceWith({
           email: "synthetic@example.invalid",
           password: "synthetic-only",
+          options: { captchaToken: "synthetic-token" },
         });
         expect(exchange).not.toHaveBeenCalled();
         expect(seams.consume).not.toHaveBeenCalled();

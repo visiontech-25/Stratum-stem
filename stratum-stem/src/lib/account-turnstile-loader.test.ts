@@ -11,7 +11,7 @@ const policy = { reviewed: true, nonce: "n".repeat(32) };
 function fixture() {
   const script = Object.assign(new EventTarget(), {
     src: "",
-    async: false,
+    async: true, // Dynamically created scripts default to async in browsers.
     defer: false,
     nonce: "",
     referrerPolicy: "",
@@ -101,8 +101,8 @@ describe("explicit account Turnstile loader (synthetic DOM/provider; execution d
     expect(f.append).toHaveBeenCalledWith(f.script);
     expect(f.script).toMatchObject({
       src: ACCOUNT_TURNSTILE_SCRIPT,
-      async: true,
-      defer: true,
+      async: false,
+      defer: false,
       nonce: policy.nonce,
       referrerPolicy: "no-referrer",
     });

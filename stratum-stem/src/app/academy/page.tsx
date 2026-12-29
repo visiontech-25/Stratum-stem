@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import { PublishedFaqs } from "@/components/published-faqs";
 import { readPublishedFaqs } from "@/lib/public-faq-reader";
@@ -110,7 +111,7 @@ export default async function AcademyPage() {
       >
         <PublishedMedia
           result={media}
-          imageHosts={publicMediaConfiguration(process.env)?.imageHosts ?? []}
+          imageHosts={publicMediaConfiguration(runtimeEnvironment())?.imageHosts ?? []}
         />
       </LandingSection>
       <LandingSection

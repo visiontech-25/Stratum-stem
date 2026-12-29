@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -29,7 +30,7 @@ export default async function InvitationsPage() {
         customer or activate staff membership; someone already registered should use their existing
         identity.
       </p>
-      <InvitationControl enabled={readInvitationConfiguration(process.env) !== null} />
+      <InvitationControl enabled={readInvitationConfiguration(runtimeEnvironment()) !== null} />
       <p>
         Sealed one-use link delivery requires a separate explicit authorization and isolated sender;
         recipient acceptance is independent. This lifecycle editor never claims inbox delivery,

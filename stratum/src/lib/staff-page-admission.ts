@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { headers } from "next/headers";
@@ -24,8 +25,8 @@ export async function requireStaffPageAdmission(): Promise<boolean> {
   let admitted = false;
   let auth: StaffAuthRequest | undefined;
   try {
-    if (process.env.STAFF_PAGE_ADMISSION_REVIEWED !== "true") return false;
-    const configuration = readStaffRuntimeConfiguration(process.env);
+    if (runtimeEnvironment().STAFF_PAGE_ADMISSION_REVIEWED !== "true") return false;
+    const configuration = readStaffRuntimeConfiguration(runtimeEnvironment());
     if (configuration.state !== "enabled") return false;
     const incoming = await headers();
     const copied = new Headers(incoming);

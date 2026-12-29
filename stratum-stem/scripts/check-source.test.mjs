@@ -65,6 +65,16 @@ describe("independent source boundary", () => {
 });
 
 describe("sanitized configuration and secret scans", () => {
+  it("accepts a public widget key by format without allowing a server secret default", () => {
+    const key = "0x" + "a".repeat(20);
+    expect(() =>
+      validateBlankExample(`NEXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY=${key}`),
+    ).not.toThrow();
+    expect(() => validateBlankExample(`ACCOUNT_TURNSTILE_SECRET=${key}`)).toThrow();
+    expect(() =>
+      validateBlankExample("NEXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY=not-a-widget-key"),
+    ).toThrow();
+  });
   it("accepts blank unique example values and rejects duplicates or unknown defaults", () => {
     expect(() =>
       validateBlankExample("# Operator fills a separate local file\nAPP_ORIGIN=\nSUPABASE_URL=\n"),

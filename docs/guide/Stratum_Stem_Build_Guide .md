@@ -1,5 +1,20 @@
 # Stratum Stem: Build Guide (Public Site + Admin Site)
 
+**2026-11-18 owner setup amendment:** the owner explicitly exempts the permanent
+owner from staff terms/privacy acknowledgement. New forward0068 preserves all
+identity/TOTP/revocation and singleton-owner guards while retaining policy
+requirements for other staff/customers. The completed private operator ceremony
+set the Stratum password through supported Supabase Auth, verified current own
+TOTP/AAL2 and established the existing verified UUID as the active permanent owner.
+An independent read-only check confirms the owner is present, one application
+authenticator is verified, the owner exemption is installed and bootstrap is closed.
+The one-time creation wizard was removed after success at the owner's request.
+This replaces the owner-assent prerequisites and pending-owner status in earlier
+dated notes. Landing Showcase media frames
+are restored; admin-published hosted links remain the current section5.8 model,
+with direct uploads and dedicated hero-media placement still unimplemented.
+See [the focused setup checklist](../OWNER_SIGNIN_MEDIA_CHECKLIST.md).
+
 **2026-11-15 workflow checkpoint:** completed full refunds are recorded only after money returns through the merchant/provider account, with original paid evidence retained and net collections reduced by actual refunds. The private audit portal now exposes bounded consented aggregates. An18-location privacy evidence validator checks completeness, released page chains, retention and holds; it performs no erasure or status-only fulfillment. Partial/multiple refunds, automatic refund feeds, complete whole-account erasure/fulfillment automation and reviewed retention schedules remain unfinished. See [LOCAL_WORKFLOWS.md](../LOCAL_WORKFLOWS.md) and [VERIFICATION_NEXT_STEPS.md](../VERIFICATION_NEXT_STEPS.md) for exact source/evidence limits. Current production SQL count is147;139 remain unconfirmed installed in Supabase after excluding the owner's eight applied files. Older dated counts and source-only claims below are historical. The preserved original guide is unchanged; semantic requirements remain pending.
 
 **2026-11-14 owner-approved runtime amendment:** the admin application may run as one trusted private backend with the public application deployed separately. This explicitly replaces per-handler process/credential isolation for the selected shared deployment; isolated mode remains the default. `ADMIN_RUNTIME_MODEL=shared-private` requires genuine `ADMIN_SHARED_RUNTIME_REVIEWED`, `ADMIN_DATABASE_TLS_REVIEWED` and `ADMIN_PUBLIC_BOUNDARY_REVIEWED` evidence, without switching old isolation flags on. Each operation keeps its own restricted native grants, SQL/identity/MFA/CSRF/abuse/privacy/provider reviews and bounded projections. A compromised shared handler could reach other admin-held credentials. Source implementation and synthetic boundary tests exist; actual hosting, secret scope/TLS, public separation and live operation remain unverified. See `docs/IOT_SETUP.md`. All146 production SQL files now installed locally with exercised customer/IoT ACL/waiting assertions and48 staff transaction cases; no hosted SQL was executed. The owner-reported eight applied hosted files are excluded from `docs/SUPABASE_REMAINING_INSTALLATION.md`.

@@ -114,7 +114,16 @@ export async function submitAccountInitiation(
       signal,
       30_000,
     );
-    return validateAccountReply(command, reply.status, reply.body, origins);
+    const result = validateAccountReply(command, reply.status, reply.body, origins);
+    // Google initiation runs before the provider identifies anyone. Surface only
+    // validated request-level failures, never provider text or account existence.
+    if (command === "google" && result.state === "denied") {
+      if (reply.status === 409) return { state: "session_conflict" } as const;
+      if (reply.status === 429) return { state: "rate_limited" } as const;
+      if (reply.status === 503) return { state: "google_unavailable" } as const;
+      return { state: "google_denied" } as const;
+    }
+    return result;
   } catch {
     throw new AccountInitiationFailed(mutationAttempted);
   }

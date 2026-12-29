@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { PublicPageShell } from "@/components/public-page-shell";
@@ -114,7 +115,7 @@ export default async function StudioPage() {
       >
         <PublishedMedia
           result={media}
-          imageHosts={publicMediaConfiguration(process.env)?.imageHosts ?? []}
+          imageHosts={publicMediaConfiguration(runtimeEnvironment())?.imageHosts ?? []}
         />
       </LandingSection>
       <LandingSection

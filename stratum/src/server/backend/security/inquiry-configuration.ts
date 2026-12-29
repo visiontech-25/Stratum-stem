@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -35,11 +36,13 @@ const origin = z
  * @remarks These checks are defense-in-depth, not proof of Netlify Free per-function isolation.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function inquiryDatabaseConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
   capability: InquiryCapability,
 ): InquiryDatabaseConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   const prefix = `INQUIRY_${capability.toUpperCase()}`;
   if (
     [
@@ -97,10 +100,13 @@ export function inquiryDatabaseConfiguration(
   }
 }
 
-/** Existing staff Auth/private-session prerequisites with only the inquiry staff database substituted. */
+/** Existing staff Auth/private-session prerequisites with only the inquiry staff database substituted.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
+ */
 export function inquiryStaffConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ): StaffRuntimeConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (environment.INQUIRY_MFA_BINDING_REVIEWED !== "true") return null;
   const database = inquiryDatabaseConfiguration(environment, "staff");
   if (!database) return null;
@@ -119,10 +125,12 @@ export function inquiryStaffConfiguration(
 /** Fixed public-to-admin ingress and shared short-lived abuse-store configuration; no customer identity required.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function inquiryIntakeConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ) {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   const database = inquiryDatabaseConfiguration(environment, "intake");
   if (
     !database ||

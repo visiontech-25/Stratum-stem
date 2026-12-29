@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { staffCookieName } from "./staff-auth-request";
@@ -73,7 +74,7 @@ export function staffOAuthContinuationSelector(
   host: string | null,
 ): string | null {
   try {
-    const configuration = readStaffRuntimeConfiguration(process.env);
+    const configuration = readStaffRuntimeConfiguration(runtimeEnvironment());
     if (configuration.state !== "enabled" || host !== new URL(configuration.appOrigin).host)
       return null;
     const handoffs = cookies.filter(

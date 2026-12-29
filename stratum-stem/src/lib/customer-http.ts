@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -67,7 +68,10 @@ async function ownedOperation(
   let acknowledged: Extract<CustomerPublicReply, { state: "committed" }> | undefined;
   try {
     // Gate before constructing Auth or performing any provider/store/data operation.
-    const forwarding = customerForwardingConfiguration(process.env, accountConfiguration());
+    const forwarding = customerForwardingConfiguration(
+      runtimeEnvironment(),
+      accountConfiguration(),
+    );
     const context = await accountPostContext(request, ["command"]);
     auth = context.auth;
     let command: CustomerCommand;
@@ -80,30 +84,30 @@ async function ownedOperation(
       command.kind !== kind ||
       (command.kind === "read" &&
         command.history &&
-        process.env.ACCOUNT_CUSTOMER_HISTORY_REVIEWED !== "true")
+        runtimeEnvironment().ACCOUNT_CUSTOMER_HISTORY_REVIEWED !== "true")
     )
       throw new AccountRequestDenied(400);
     if (
       command.kind === "rights" &&
       command.closeServices &&
-      process.env.ACCOUNT_CUSTOMER_SERVICE_CLOSURE_REVIEWED !== "true"
+      runtimeEnvironment().ACCOUNT_CUSTOMER_SERVICE_CLOSURE_REVIEWED !== "true"
     )
       throw new AccountRequestDenied(503);
     if (
       ((command.kind === "read" && command.thread) || (command.kind === "support" && command.id)) &&
-      process.env.ACCOUNT_CUSTOMER_SUPPORT_THREAD_REVIEWED !== "true"
+      runtimeEnvironment().ACCOUNT_CUSTOMER_SUPPORT_THREAD_REVIEWED !== "true"
     )
       throw new AccountRequestDenied(503);
     if (
       command.kind === "read" &&
       command.history?.scope === "rights" &&
-      process.env.ACCOUNT_CUSTOMER_RIGHTS_HISTORY_REVIEWED !== "true"
+      runtimeEnvironment().ACCOUNT_CUSTOMER_RIGHTS_HISTORY_REVIEWED !== "true"
     )
       throw new AccountRequestDenied(503);
     if (
       command.kind === "read" &&
       command.rightsDelivery &&
-      process.env.ACCOUNT_CUSTOMER_RIGHTS_DELIVERY_REVIEWED !== "true"
+      runtimeEnvironment().ACCOUNT_CUSTOMER_RIGHTS_DELIVERY_REVIEWED !== "true"
     )
       throw new AccountRequestDenied(503);
     await requireCustomerNetworkAttempt(context.configuration, context.network, request.signal);

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { headers } from "next/headers";
 import { InquiryForm } from "@/components/inquiry-form";
 import { inquiryPresentation } from "@/lib/inquiry-configuration";
@@ -17,7 +18,7 @@ export const revalidate = 0;
 
 /** Account-free contact page; entry fields require reviewed intake presentation and guarded APIs. */
 export default async function ContactPage() {
-  const access = inquiryPresentation(await headers(), process.env, "/contact");
+  const access = inquiryPresentation(await headers(), runtimeEnvironment(), "/contact");
   const [publication, links] = await Promise.all([
     readPublishedContactSettings(),
     readPublishedContent("links"),

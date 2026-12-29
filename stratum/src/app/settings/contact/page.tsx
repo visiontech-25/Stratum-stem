@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -32,7 +33,9 @@ export default async function ContactSettingsPage() {
         invalidation; delivery evidence does not prove a visitor refresh, channel ownership or
         response availability.
       </p>
-      <ContactSettingsControl enabled={readContactRuntimeConfiguration(process.env) !== null} />
+      <ContactSettingsControl
+        enabled={readContactRuntimeConfiguration(runtimeEnvironment()) !== null}
+      />
     </main>
   );
 }

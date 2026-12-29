@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { z } from "zod";
+import reviews from "../src/lib/runtime-reviews.json" with { type: "json" };
 
 const uuid = z.string().uuid();
 const tags = z
@@ -31,7 +32,7 @@ const replySchema = z.discriminatedUnion("state", [
 ]);
 
 /** Explicit cache-only operator entry: node scripts/dispatch-cache.mjs --dispatch.
- * Reads only APP_ORIGIN, CACHE_DELIVERY_KEY and existing delivery/budget review switches.
+ * Reads APP_ORIGIN and CACHE_DELIVERY_KEY from the environment and delivery/budget decisions from runtime-reviews.json.
  * Sends one expiring HMAC invocation to the fixed admin path. No database/public revalidation
  * secret, arbitrary URL arguments, scheduler, queue loop or automatic retry. Any interrupted
  * dispatched request is unknown; a successful receipt never proves a visitor refreshed.
@@ -49,7 +50,7 @@ async function main() {
   try {
     if (
       ["CACHE_DELIVERY_REVIEWED", "CACHE_DELIVERY_FREE_BUDGET_REVIEWED"].some(
-        (key) => process.env[key] !== "true",
+        (key) => reviews[key] !== true,
       )
     )
       throw new Error("Not configured.");

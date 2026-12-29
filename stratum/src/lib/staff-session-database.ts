@@ -28,6 +28,9 @@ export function privateHandleDigest(handle: string): string {
 
 // Catalog-only checks. Runtime never reads private/Auth rows directly. These checks
 // complement, not replace, operator ACL review and actual process isolation evidence.
+// PostgreSQL requires schema USAGE as well as function EXECUTE. Managed Auth helpers
+// can retain PUBLIC EXECUTE while remaining inaccessible to this runtime; the schema
+// check above independently rejects any Auth USAGE. Private function checks stay exact.
 const authorityCheck = `
 SELECT current_user = 'stratum_admin' AND session_user <> current_user
   AND EXISTS (SELECT 1 FROM pg_catalog.pg_roles r WHERE r.rolname = session_user
@@ -62,7 +65,8 @@ SELECT current_user = 'stratum_admin' AND session_user <> current_user
       JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
     WHERE caller.rolname IN (session_user, current_user) AND n.nspname IN ('app_private','auth','stratum_test_lab')
       AND (pg_catalog.has_function_privilege(caller.oid,p.oid,'EXECUTE WITH GRANT OPTION')
-        OR (pg_catalog.has_function_privilege(caller.oid,p.oid,'EXECUTE') AND
+        OR (pg_catalog.has_function_privilege(caller.oid,p.oid,'EXECUTE')
+          AND (n.nspname = 'app_private' OR pg_catalog.has_schema_privilege(caller.oid,n.oid,'USAGE')) AND
           (n.nspname <> 'app_private' OR NOT p.prosecdef OR p.proowner <> 'stratum_migrator'::regrole
             OR p.proconfig IS DISTINCT FROM ARRAY['search_path=pg_catalog']::text[] OR p.oid NOT IN (
               'app_private.admit_staff_session(text,uuid,uuid)'::regprocedure,

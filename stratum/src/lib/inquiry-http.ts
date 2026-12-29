@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -27,8 +28,8 @@ import { changeInquiry, readInquiries } from "../server/backend/database/inquiry
 import { dispatchInquiryMessage, inquirySendingConfigured } from "./inquiry-delivery-dispatch";
 
 function configuration() {
-  const staff = inquiryStaffConfiguration(process.env),
-    database = inquiryDatabaseConfiguration(process.env, "staff");
+  const staff = inquiryStaffConfiguration(runtimeEnvironment()),
+    database = inquiryDatabaseConfiguration(runtimeEnvironment(), "staff");
   if (!staff || !database) throw new RequestDenied(503);
   return { staff, database };
 }
@@ -131,12 +132,12 @@ export async function inquiryPost(request: NextRequest) {
     }
     const command =
       form.action === "change" ? inquiryChangeCommand.parse(JSON.parse(form.command ?? "")) : null;
-    if (command?.kind === "send" && !inquirySendingConfigured(process.env))
+    if (command?.kind === "send" && !inquirySendingConfigured(runtimeEnvironment()))
       throw new RequestDenied(503);
     if (
       command &&
       ["retention", "hold", "anonymize", "export"].includes(command.kind) &&
-      process.env.INQUIRY_PRIVACY_OPERATIONS_REVIEWED !== "true"
+      runtimeEnvironment().INQUIRY_PRIVACY_OPERATIONS_REVIEWED !== "true"
     )
       throw new RequestDenied(503);
     const before = await readInquiries(

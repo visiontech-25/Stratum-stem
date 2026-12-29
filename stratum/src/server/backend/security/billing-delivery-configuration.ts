@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -28,10 +29,12 @@ export type BillingDeliveryConfiguration = Readonly<{
  * @returns Narrow validated configuration or null. No defaults, provider setup, sending or isolation claims.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function billingDeliveryConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): BillingDeliveryConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "BILLING_DELIVERY_SQL_REVIEWED",

@@ -15,8 +15,9 @@ Use Node.js 24.11.1 or a supported Node 24 release and pnpm 12.16.1, as pinned i
 each application's manifest. From either application folder, install with
 `pnpm install --frozen-lockfile`, then run `pnpm check` and `pnpm build`.
 
-Both applications include an `.env.example` with verified nonsecret local defaults,
-blank credentials and explicitly disabled review switches. Create real credentials
+Both applications include an `.env.example` with nonsecret local defaults and
+blank credentials. Review decisions live in each site's `src/lib/runtime-reviews.json`;
+the cleanup preserves existing decisions and security checks. Create real credentials
 locally or through the hosting provider's secret settings; real environment files,
 credentials, installed dependencies, build output and local history are ignored.
 
@@ -45,12 +46,16 @@ sites from `main`, configure each application's folder, and set up their domains
 
 Live setup is still in progress. Google Pay uses the existing Paystack hosted card
 checkout path. Daraja Till confirmation and phone payment prompts require the actual
-merchant/API setup and implementation. Brevo is the sole email provider; Auth uses
-Brevo SMTP in Supabase, and private application notices use Brevo's transactional API.
-Email delivery and MQTT still require live setup/verification. The hosted Supabase
+merchant/API setup and implementation. Supabase Auth uses Brevo SMTP for sign-in
+and account creation. Inquiry, invitation and billing/payment notices use Brevo
+transactional API keys configured in the private admin application. Their key
+fields are retained; automatic delivery requires credentials and verified reviews.
+Auth email delivery and
+MQTT still require live verification. The hosted Supabase
 SQL and permissions are installed and
-match the local reference. Permanent-owner establishment and live sign-in still
-require verified identity, current TOTP, credentials and genuine runtime reviews.
+match the local reference. The permanent superuser and application authenticator
+are established, the owner-only exemption is installed, and bootstrap is closed.
+Live application sign-in still requires configured credentials and genuine runtime reviews.
 
 See [local workflows](docs/LOCAL_WORKFLOWS.md),
 [activation checks](docs/VERIFICATION_NEXT_STEPS.md) and
@@ -58,3 +63,10 @@ See [local workflows](docs/LOCAL_WORKFLOWS.md),
 See [hosted Supabase status and remaining setup](docs/SUPABASE_HOSTED_STATUS.md)
 and [the Upstash connection steps](stratum/redis-setup.md).
 See [credential sources, login destinations, Brevo SMTP and owner/TOTP steps](docs/ENVIRONMENT_AND_OWNER_SETUP.md).
+See [the complete admin/public environment variable reference](docs/ENV_VARIABLE_REFERENCE.md)
+for every template field, its source, format and matching local file.
+See [versioned review decisions](docs/RUNTIME_REVIEW_REFERENCE.md) for prerequisite
+evidence. The environment inventories now contain 176 admin and 39 public fields.
+For permanent-owner status, required sign-in variables,
+Brevo confirmation keys and landing media placement, see
+[the focused setup checklist](docs/OWNER_SIGNIN_MEDIA_CHECKLIST.md).

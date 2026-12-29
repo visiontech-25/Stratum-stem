@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -79,10 +80,12 @@ function account(env: Readonly<Record<string, string | undefined>>) {
  * @returns Narrow configuration or null; no default account, supported method, review or credential.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function paystackCheckoutConfiguration(
   env: NodeJS.ProcessEnv,
 ): PaystackCheckoutConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     !isolated(env, "PAYSTACK_CHECKOUT_DATABASE_URL") ||
     env.PAYSTACK_CHECKOUT_SQL_REVIEWED !== "true" ||
@@ -139,10 +142,12 @@ export function paystackCheckoutConfiguration(
  * @returns Configuration or null before provider/store work. Keys are never returned to a browser.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function paystackWebhookConfiguration(
   env: NodeJS.ProcessEnv,
 ): PaystackWebhookConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     !isolated(env, "PAYSTACK_WEBHOOK_DATABASE_URL") ||
     [

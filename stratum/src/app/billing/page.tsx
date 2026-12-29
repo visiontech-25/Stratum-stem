@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -49,9 +50,9 @@ export default async function BillingPage() {
         The paid history and service period remain separate; net collections use the refund time.
       </p>
       <BillingPortalControl
-        enabled={readBillingRuntimeConfiguration(process.env) !== null}
-        sheetEnabled={billingSheetReviewed(process.env)}
-        completedRefundEnabled={billingCompletedRefundReviewed(process.env)}
+        enabled={readBillingRuntimeConfiguration(runtimeEnvironment()) !== null}
+        sheetEnabled={billingSheetReviewed(runtimeEnvironment())}
+        completedRefundEnabled={billingCompletedRefundReviewed(runtimeEnvironment())}
       />
     </main>
   );

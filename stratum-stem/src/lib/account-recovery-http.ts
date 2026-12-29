@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -43,7 +44,7 @@ import {
 export async function accountRecoveryRequest(request: NextRequest): Promise<NextResponse> {
   let auth: AccountAuthRequest | undefined;
   try {
-    accountRecoveryConfiguration(process.env, accountConfiguration());
+    accountRecoveryConfiguration(runtimeEnvironment(), accountConfiguration());
     const context = await accountPostContext(request, ["email", "captcha", "auth_captcha"]);
     auth = context.auth;
     if (auth.hasSessionCookies) throw new AccountRequestDenied(409);
@@ -101,7 +102,7 @@ export async function accountRecoveryStage(request: NextRequest): Promise<NextRe
   let auth: AccountAuthRequest | undefined;
   try {
     const configuration = accountConfiguration();
-    accountRecoveryConfiguration(process.env, configuration);
+    accountRecoveryConfiguration(runtimeEnvironment(), configuration);
     requireAccountHost(request, configuration.appOrigin);
     if (request.method !== "GET") throw new AccountRequestDenied(405);
     const outcome = accountCallbackOutcome(new URL(request.url));
@@ -140,7 +141,7 @@ export async function accountRecoveryComplete(request: NextRequest): Promise<Nex
   let attempted = false;
   let retained: AccountRecoveryReply | undefined;
   try {
-    const forwarding = accountRecoveryConfiguration(process.env, accountConfiguration());
+    const forwarding = accountRecoveryConfiguration(runtimeEnvironment(), accountConfiguration());
     const context = await accountPostContext(request, ["command"]);
     auth = context.auth;
     if (auth.hasSessionCookies) throw new AccountRequestDenied(409);

@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -33,10 +34,12 @@ export function billingCompletedRefundReviewed(
  * @returns Enabled dedicated configuration or null before network work. Parsing is not hosted-isolation evidence.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readBillingRuntimeConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ): StaffRuntimeConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (
     [
       "BILLING_SQL_REVIEWED",

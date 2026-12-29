@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -8,10 +9,12 @@ import {
  * @returns Reviewed configuration or null; provider delivery/recipient activation is not enabled by these gates.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readInvitationConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ): (StaffRuntimeConfiguration & { envelopeKey: string }) | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (
     [
       "INVITATION_SQL_REVIEWED",

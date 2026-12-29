@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     "Private staff MFA admission. Configuration does not establish verified access or operational readiness.",
 };
 
+/** Shows private MFA admission availability and explains the permanent owner's staff-policy exemption. */
 export default function MfaPage() {
   const available = staffRuntimeAvailable();
   return (
@@ -53,9 +54,9 @@ export default function MfaPage() {
         </section>
         <p className="small-note">
           Choose a currently verified own TOTP authenticator through the explicit protected request.
-          Current staff terms/privacy must be acknowledged separately; this screen never assumes
-          acceptance or creates it. Initial own-factor setup is a separate protected workflow;
-          same-identity recovery remains separate. No owner is established by sign-in.
+          Staff other than the permanent owner must acknowledge current terms/privacy separately;
+          this screen never creates acceptance. Initial own-factor setup is a separate protected
+          workflow; same-identity recovery remains separate. No owner is established by sign-in.
         </p>
         <Link className="text-link" href="/staff-reconciliation">
           Reconcile a lost or stale private handle

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -23,7 +24,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { changePlan, listPlans } from "./plan-database";
 
 function configuration() {
-  const config = readPlanRuntimeConfiguration(process.env);
+  const config = readPlanRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

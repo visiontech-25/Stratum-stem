@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import { adminReviewComplete } from "../../../lib/admin-runtime-boundary";
 import { CredentialDenied } from "./credential-http.js";
 import { backendEnvironmentAllowed } from "./runtime-environment.js";
@@ -41,8 +42,10 @@ const gates = [
  * @example credentialConfiguration(process.env)
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function credentialConfiguration(env: NodeJS.ProcessEnv): CredentialConfiguration {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     !gates.every((gate) => adminReviewComplete(env, `CREDENTIAL_${gate}_REVIEWED`)) ||
     !backendEnvironmentAllowed(env, "credential")

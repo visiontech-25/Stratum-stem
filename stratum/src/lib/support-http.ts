@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -23,7 +24,7 @@ import { listAdmissionTotpFactors, verifySupportStepUp } from "./staff-mfa";
 import { privateHandleDigest } from "./staff-session-database";
 import { requireStaffAttempt } from "./staff-abuse-control";
 function configuration() {
-  const config = readSupportConfiguration(process.env);
+  const config = readSupportConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

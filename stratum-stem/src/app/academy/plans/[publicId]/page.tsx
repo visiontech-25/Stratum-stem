@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -48,17 +49,17 @@ export default async function AcademyPlanPage({
     checkoutEnabled = false,
     reminderEnabled = false;
   try {
-    const account = readAccountRuntimeConfiguration(process.env);
+    const account = readAccountRuntimeConfiguration(runtimeEnvironment());
     if (account.state === "enabled") {
       try {
-        const forwarding = paymentForwardingConfiguration(process.env, account);
+        const forwarding = paymentForwardingConfiguration(runtimeEnvironment(), account);
         paymentEnabled = true;
         reminderEnabled = forwarding.remindersReviewed;
       } catch {
         /* Independent default-off owned reader. */
       }
       try {
-        checkoutForwardingConfiguration(process.env, account);
+        checkoutForwardingConfiguration(runtimeEnvironment(), account);
         checkoutEnabled = true;
       } catch {
         /* Independent default-off checkout. */
@@ -108,7 +109,8 @@ export default async function AcademyPlanPage({
               enabled={paymentEnabled}
               checkoutEnabled={checkoutEnabled}
               googlePayEnabled={
-                checkoutEnabled && process.env.ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED === "true"
+                checkoutEnabled &&
+                runtimeEnvironment().ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED === "true"
               }
               reminderEnabled={reminderEnabled}
               renewalReference={renewalReference}

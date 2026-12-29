@@ -4,6 +4,14 @@ import { foundationHeaders } from "./security-headers";
 const nonce = "a".repeat(32);
 
 describe("M0 enforced response headers", () => {
+  it("permits only Cloudflare CAPTCHA frames/connections on eligible login documents", () => {
+    const csp = foundationHeaders(nonce, false, true)["Content-Security-Policy"];
+    expect(csp).toContain("frame-src https://challenges.cloudflare.com;");
+    expect(csp).toContain("connect-src 'self' https://challenges.cloudflare.com;");
+    expect(csp).toContain("style-src-attr 'none'");
+    expect(csp).not.toContain("'unsafe-inline'");
+    expect(foundationHeaders(nonce)["Content-Security-Policy"]).not.toContain("cloudflare");
+  });
   it("bounds production scripts and styles without blanket unsafe directives", () => {
     const headers = foundationHeaders(nonce);
     const csp = headers["Content-Security-Policy"];

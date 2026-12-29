@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac } from "node:crypto";
 import {
@@ -42,7 +43,7 @@ export function invitationSendingConfigured(
 export async function dispatchInvitation(id: string, version: number, request: Request) {
   let dispatched = false;
   try {
-    if (!invitationSendingConfigured(process.env) || request.signal.aborted)
+    if (!invitationSendingConfigured(runtimeEnvironment()) || request.signal.aborted)
       return { state: "denied" } as const;
     const origin = process.env.APP_ORIGIN!,
       key = process.env.INVITATION_DELIVERY_KEY!;

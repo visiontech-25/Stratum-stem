@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -24,7 +25,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { changeProfile, readProfiles } from "./profile-database";
 
 function configuration() {
-  const config = readProfileRuntimeConfiguration(process.env);
+  const config = readProfileRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

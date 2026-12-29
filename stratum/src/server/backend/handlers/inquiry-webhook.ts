@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { inquiryDatabaseConfiguration } from "../security/inquiry-configuration";
 import { inquiryWebhookEvidence } from "../security/inquiry-provider-evidence";
@@ -13,7 +14,7 @@ import { boundedBytes, CustomerDenied, privateJson } from "../security/http";
 export async function handleInquiryWebhook(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const env = process.env,
+    const env = runtimeEnvironment(),
       config = inquiryDatabaseConfiguration(env, "delivery"),
       url = new URL(request.url);
     if (

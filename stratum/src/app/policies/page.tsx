@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { PolicyPortalControl } from "@/components/policy-portal-control";
@@ -29,7 +30,9 @@ export default async function PoliciesPage() {
         required, and policy publication neither verifies age nor grants any identity an account.
         New policies do not transfer existing identity eligibility.
       </p>
-      <PolicyPortalControl enabled={readPolicyRuntimeConfiguration(process.env) !== null} />
+      <PolicyPortalControl
+        enabled={readPolicyRuntimeConfiguration(runtimeEnvironment()) !== null}
+      />
     </main>
   );
 }

@@ -1,8 +1,8 @@
-# Verification and activation checkpoint — 2026-11-16
+# Verification and activation checkpoint — 2026-11-18
 
 The whole build-guide verification is incomplete. Login, signup and protected admin operations are not operationally verified and must not be enabled by falsely marking their security reviews complete.
 
-All147 production SQL inputs are now installed and the hosted catalog matches the local reference; see [the current hosted status](SUPABASE_HOSTED_STATUS.md). The original eight SQL Editor snippets are saved documents, not the installation count. Do not rerun CREATE/bootstrap installers. A later read-only check confirms the intended owner's email is verified, but TOTP, AAL2, genuine staff policy acknowledgement and permanent-owner establishment remain pending. Historical local campaigns below retain their original scope/date; their earlier hosted-installation uncertainty is superseded by the current hosted report.
+The147 base production SQL inputs are installed and their hosted catalog was checked against the local reference; see [the current hosted status](SUPABASE_HOSTED_STATUS.md). The original eight SQL Editor snippets are saved documents, not the installation count. Owner-only forward0068 is now installed, and the permanent superuser was established with verified own TOTP/AAL2. An independent read-only check confirms the owner is present, one application authenticator is verified and bootstrap is closed. The one-time creation wizard was removed after success. Owner policy assent is exempt; other staff/customer requirements remain. Do not rerun CREATE/bootstrap installers. Historical local campaigns below retain their original scope/date; their earlier hosted-installation uncertainty is superseded by the current hosted report.
 
 Current environment defaults and Brevo names are filled; local sign-in still lacks the admin Redis token and public Redis URL/token, and reviews remain incomplete. See [credential sources, expected login/signup destinations and first-owner TOTP steps](ENVIRONMENT_AND_OWNER_SETUP.md).
 

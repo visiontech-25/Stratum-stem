@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -20,7 +21,7 @@ const command = z.strictObject({
 export async function handleInquiryDelivery(request: Request): Promise<Response> {
   let claimDispatched = false;
   try {
-    const env = process.env,
+    const env = runtimeEnvironment(),
       config = inquiryDatabaseConfiguration(env, "delivery");
     if (
       !config ||

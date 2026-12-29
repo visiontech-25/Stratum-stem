@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -43,8 +44,8 @@ export default async function LiveShowcasePage() {
       </section>
       <ContentPortalControl
         portal="portfolio"
-        enabled={readContentRuntimeConfiguration(process.env) !== null}
-        iotEnabled={readIotConfiguration(process.env, "admin") !== null}
+        enabled={readContentRuntimeConfiguration(runtimeEnvironment()) !== null}
+        iotEnabled={readIotConfiguration(runtimeEnvironment(), "admin") !== null}
       />
     </main>
   );

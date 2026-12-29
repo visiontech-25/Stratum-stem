@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -15,13 +16,13 @@ export const metadata = {
  */
 export default async function RightsPage() {
   if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
-  const enabled = readRightsConfiguration(process.env) !== null;
+  const enabled = readRightsConfiguration(runtimeEnvironment()) !== null;
   const dataPagesEnabled =
     enabled &&
-    process.env.RIGHTS_DATA_PAGES_SQL_REVIEWED === "true" &&
-    process.env.RIGHTS_DATA_PAGES_REVIEWED === "true" &&
-    process.env.RIGHTS_CONTACT_PAYMENT_SQL_REVIEWED === "true" &&
-    process.env.RIGHTS_CONTACT_PAYMENT_REVIEWED === "true";
+    runtimeEnvironment().RIGHTS_DATA_PAGES_SQL_REVIEWED === "true" &&
+    runtimeEnvironment().RIGHTS_DATA_PAGES_REVIEWED === "true" &&
+    runtimeEnvironment().RIGHTS_CONTACT_PAYMENT_SQL_REVIEWED === "true" &&
+    runtimeEnvironment().RIGHTS_CONTACT_PAYMENT_REVIEWED === "true";
   return (
     <main id="main" className="page-gutter">
       <h1>Private customer rights review</h1>
@@ -34,14 +35,14 @@ export default async function RightsPage() {
       </p>
       <RightsControl
         enabled={enabled}
-        correctionEnabled={enabled && process.env.RIGHTS_CORRECTION_REVIEWED === "true"}
+        correctionEnabled={enabled && runtimeEnvironment().RIGHTS_CORRECTION_REVIEWED === "true"}
         dataPagesEnabled={dataPagesEnabled}
-        retentionEnabled={enabled && process.env.RIGHTS_RETENTION_REVIEWED === "true"}
+        retentionEnabled={enabled && runtimeEnvironment().RIGHTS_RETENTION_REVIEWED === "true"}
         supportRedactionEnabled={
-          enabled && process.env.RIGHTS_SUPPORT_REDACTION_REVIEWED === "true"
+          enabled && runtimeEnvironment().RIGHTS_SUPPORT_REDACTION_REVIEWED === "true"
         }
         accountReleaseEnabled={
-          dataPagesEnabled && process.env.RIGHTS_ACCOUNT_RELEASE_REVIEWED === "true"
+          dataPagesEnabled && runtimeEnvironment().RIGHTS_ACCOUNT_RELEASE_REVIEWED === "true"
         }
       />
       <p>

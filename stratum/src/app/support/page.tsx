@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -22,7 +23,7 @@ export default async function SupportPage() {
         their own assigned reports; editing additionally requires their current editor authority and
         assignment. Every sensitive decision requires fresh own TOTP.
       </p>
-      <SupportControl enabled={readSupportConfiguration(process.env) !== null} />
+      <SupportControl enabled={readSupportConfiguration(runtimeEnvironment()) !== null} />
       <p>
         No customer contact is disclosed by these reads. Replies stay inside the owning customer’s
         account; no email is sent. Resolving a report is not fulfilling an access, correction,

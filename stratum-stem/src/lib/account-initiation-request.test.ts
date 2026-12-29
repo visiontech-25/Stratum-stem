@@ -617,6 +617,33 @@ describe("explicit account initiation (mocked fetch; execution deferred)", () =>
     }
   });
 
+  it("distinguishes Google request failures without exposing raw server messages or retrying", async () => {
+    for (const [status, state] of [
+      [403, "google_denied"],
+      [409, "session_conflict"],
+      [429, "rate_limited"],
+      [503, "google_unavailable"],
+    ] as const) {
+      const error =
+        status === 503
+          ? "Account access is unavailable."
+          : "This account request could not be accepted.";
+      const fetch = vi.fn().mockResolvedValueOnce(json({ error }, status));
+      vi.stubGlobal("fetch", fetch);
+      const reply = await submitAccountInitiation(
+        "google",
+        prepared,
+        undefined,
+        { application: "application-token" },
+        origins,
+        new AbortController().signal,
+        vi.fn(),
+      );
+      expect(reply).toEqual({ state });
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("preserves exact denials and cleanup distinctions without converting them to identity success", async () => {
     for (const [body, status, expected] of [
       [{ error: "This account request could not be accepted." }, 429, { state: "denied" }],

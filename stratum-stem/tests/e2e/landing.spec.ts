@@ -141,9 +141,12 @@ test("Studio, Academy and navigation lead to real local sections", async ({ page
 
 test("missing publication inputs are explicit, not fabricated offers or evidence", async ({
   page,
-}) => {
+}, testInfo) => {
   await page.goto("/");
   await expect(page.locator("#showcase")).toContainText("Media publication is not enabled");
+  await expect(page.locator("#showcase .slot-frame")).toHaveCount(4);
+  await expect(page.locator("#showcase")).toContainText("Awaiting media from our team");
+  await page.locator("#showcase").screenshot({ path: testInfo.outputPath("landing-media.png") });
   await expect(page.locator("#courses")).toContainText("Published catalogue unavailable");
   await expect(page.locator("#courses")).toContainText("neither is assumed");
   await expect(page.locator("#proof")).toContainText("Published catalogue unavailable");

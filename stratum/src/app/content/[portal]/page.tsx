@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { notFound } from "next/navigation";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
@@ -29,7 +30,7 @@ export default async function ContentPage({ params }: { params: Promise<{ portal
       <ContentPortalControl
         key={parsed.data}
         portal={parsed.data}
-        enabled={readContentRuntimeConfiguration(process.env) !== null}
+        enabled={readContentRuntimeConfiguration(runtimeEnvironment()) !== null}
       />
     </main>
   );

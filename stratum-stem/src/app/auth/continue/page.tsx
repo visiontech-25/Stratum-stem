@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { Brand } from "@/components/brand";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export default function AccountContinuationPage() {
   let enabled = false;
   try {
-    enabled = readAccountRuntimeConfiguration(process.env).state === "enabled";
+    enabled = readAccountRuntimeConfiguration(runtimeEnvironment()).state === "enabled";
   } catch {
     /* Fail closed without rendering configuration values. */
   }

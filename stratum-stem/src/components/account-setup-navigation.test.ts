@@ -68,7 +68,9 @@ describe("customer setup navigation source wiring", () => {
   it("renders separately configured explicit operations without reading identity or customer data", () => {
     const account = source("../app/account/page.tsx").replace(/\s+/g, " ");
     expect(account).toContain("let sessionOperationsEnabled = false;");
-    expect(account).toContain("const account = readAccountRuntimeConfiguration(process.env);");
+    expect(account).toContain(
+      "const account = readAccountRuntimeConfiguration(runtimeEnvironment());",
+    );
     expect(account).toContain("<AccountWorkspace sessionEnabled={sessionOperationsEnabled}");
     expect(account).toContain('export const dynamic = "force-dynamic";');
     expect(account).toContain("export const revalidate = 0;");

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -63,7 +64,7 @@ export default async function AcademyBookPage({
       }
     }
   }
-  const access = inquiryPresentation(await headers(), process.env, "/academy/book");
+  const access = inquiryPresentation(await headers(), runtimeEnvironment(), "/academy/book");
   const links = await readPublishedContent("links");
   return (
     <PublicPageShell

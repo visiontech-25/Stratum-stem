@@ -1,21 +1,28 @@
 # Environment, Brevo, sign-in and permanent-owner setup
 
-Updated: 2026-11-16. This guide describes the current implementation and the
-remaining setup. The database installation is complete; working authentication,
-provider delivery and permanent-owner establishment require additional evidence.
+Updated: 2026-11-19. This guide describes the current implementation and the
+remaining setup. The database installation and permanent-owner establishment are
+complete; live application sign-in and provider delivery remain unverified.
+
+The owner explicitly chose exemption from staff terms/privacy on2026-11-18.
+The permanent superuser, saved account password and application authenticator are
+established. Bootstrap is closed and the one-time creation wizard was removed
+after verification. Installed forward0068 applies this exception only to that owner; it does not waive identity,
+MFA or other staff/customer requirements. See the shorter
+[owner, sign-in, email and media checklist](OWNER_SIGNIN_MEDIA_CHECKLIST.md).
 
 ## What has been filled
 
-The two `.env.local` files contain the verified nonsecret defaults and preserve
-existing credentials. The examples contain 40 nonsecret defaults and 343 review
-switches explicitly set to `false`. Missing credentials stay blank. The admin
-local file's two obsolete email-provider key names were replaced with
-`INQUIRY_BREVO_API_KEY` and `INVITATION_BREVO_API_KEY`; missing example field names
-were added to both local files without inventing credentials.
+The two `.env.local` files follow their matching templates and preserve
+existing credentials. Known public Turnstile widget defaults are filled in both
+pairs; secret fields stay blank in examples. The billing, inquiry and invitation Brevo API-key
+fields are restored in both admin environment files for application notices.
+Supabase's existing SMTP connection handles sign-in and account-creation emails.
 
-Each app's example and local file now have the same field names, field order and
-configuration sections: 421 for admin and 125 for public, with no duplicate
-assignments. Saved local values, including multiline credentials, were preserved
+The examples declare 176 admin fields and 39 public fields. Each local file
+retains its example's fields and section order without duplicate assignments;
+the public template labels the retained unused legacy Redis token. Saved
+local values, including multiline credentials, were preserved
 and compared before and after rearranging. Additional local notes are retained
 at the end. Two unused, empty admin
 webhook-signing aliases were removed; Brevo uses the dedicated webhook-token
@@ -43,20 +50,26 @@ this guide for current email configuration.
 
 ## Start with the actual sign-in blockers
 
-The current local readiness parsers report these missing values:
+The owner confirmed the admin/public Upstash values and Supabase Turnstile setup
+are entered. Inventory synchronization inserted the known public widget key where
+missing/blank, with existing credentials and reviews preserved. A names-only check
+on 2026-11-19 found no missing sign-in field names, but both runtimes remain
+disabled because their Auth/security review flags are still false. This disabled
+state does not validate credential formats or prove provider/database access.
 
-| Variable                      | File                      | Where to obtain it                                                                 |
-| ----------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
-| `STAFF_RATE_LIMIT_REST_TOKEN` | `stratum/.env.local`      | Upstash: open the supplied Redis database, find REST API, copy its writable token. |
-| `ACCOUNT_RATE_LIMIT_REST_URL` | `stratum-stem/.env.local` | Upstash: the endpoint for an independently isolated public Auth rate-limit store.  |
+Admin now obtains a fresh browser CAPTCHA token and forwards it to Supabase during
+password sign-in. Its public key is `STAFF_TURNSTILE_SITE_KEY`; Supabase keeps the
+matching secret. Public uses `NEXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY` with
+`ACCOUNT_TURNSTILE_SECRET` for its own checks. See the [complete variable
+reference](ENV_VARIABLE_REFERENCE.md) for every name, source, format and review.
 
 The Supabase foundation values, staff database connection/certificate, both CSRF
 secrets and the public account Turnstile entries are present locally. Presence
 does not prove that a credential works. Do not replace them unnecessarily or
 copy the admin Redis credential into the public site. Provider free-plan limits
 and isolation must be checked before creating another resource or paying.
-The public `ACCOUNT_RATE_LIMIT_REST_TOKEN` is now present too; its missing URL
-must identify the matching public store before the credential can be verified.
+The public URL/token must identify the same intended public Upstash store before
+the credential can be verified.
 
 Upstash's [official Redis pricing](https://upstash.com/pricing/redis), checked on
 2026-11-16, permits one free database per account. A second database in the same
@@ -71,12 +84,25 @@ its own matching credential. The admin writable token goes in
 `STAFF_RATE_LIMIT_REST_TOKEN` in `stratum/.env.local`. Later, put each pair only
 on its corresponding Netlify site. No paid resource was created by this update.
 
-Reviews also remain pending. `false` means unreviewed and keeps the corresponding
+Reviews now live in each application's `src/lib/runtime-reviews.json`, outside
+both environment files. The migration moved 256 admin and 87 public environment
+switches while preserving every existing decision. The JSON also includes disabled
+prerequisites already used by specialized consumers. Old review environment values
+are ignored in development/production; remove them from Netlify on deployment.
+See the [review decision reference](RUNTIME_REVIEW_REFERENCE.md).
+
+Reviews also remain pending. JSON `false` keeps the corresponding
 operation disabled. SQL installation alone does not establish callback security,
 live session issuance, Redis durability, trusted ingress, MFA or revocation.
 Changing every review to `true` would bypass these prerequisites.
 
 ## Brevo SMTP for Supabase Auth: step by step
+
+Supabase uses Brevo SMTP for sign-in and account-creation emails. Preserve its
+existing SMTP settings. Inquiry confirmations, invitations and billing/payment
+reconciliation notices use the restored transactional API-key fields in the private
+admin environment. Keep delivery review switches false until the sender, provider
+contract, quota and runtime checks actually pass. SMTP keys cannot replace API keys.
 
 1. Sign in to [Brevo](https://app.brevo.com/), using the account intended for
    Stratum. Open **SMTP & API** and its **SMTP** section.
@@ -106,10 +132,11 @@ See [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
 | Field or group                                                                                                | Source and action                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, capability `*_SUPABASE_PUBLISHABLE_KEY`   | Supabase **Project Settings → API Keys**. Use the publishable key, never a secret/service-role key. Foundation entries are already present; capability fields are configured only for the selected private workflow.                                                                                                                                                                                                                                            |
-| All `*_DATABASE_URL`                                                                                          | Supabase **Connect** supplies the endpoint/database/port. A reviewed operator supplies the password of that capability's restricted LOGIN role. The common staff role is `stratum_admin_login`. Do not copy the default `postgres` connection, migration operator password, another capability's URL or an Auth user password. Verify the selected direct/pooler connection supports the required transaction/role behavior.                                    |
-| All `*_DATABASE_CA_PEM`                                                                                       | Supabase database **SSL configuration**: obtain the trusted CA certificate and verify its source. Save its PEM with supported multiline quoting in the private local environment. Hostname and certificate verification stay enabled.                                                                                                                                                                                                                           |
-| `INQUIRY_BREVO_API_KEY`, `INVITATION_BREVO_API_KEY`, `BILLING_BREVO_API_KEY`                                  | Brevo **SMTP & API → API Keys**. Create/select the appropriate transactional API credentials. These belong only to the reviewed private admin capabilities. SMTP keys cannot be substituted.                                                                                                                                                                                                                                                                    |
+| `SUPABASE_DATABASE_URL`                                                                                       | Supabase **Connect** supplies one PostgreSQL endpoint/database/port for all admin SQL workflows. Store `postgresql://host:port/database` once, without credentials, query options or fragments. This differs from the Supabase HTTPS API URL. Verify direct/pooler transaction and role behavior.                                                                                                                                                               |
+| Capability `*_DATABASE_USER` and `*_DATABASE_PASSWORD`                                                        | A reviewed operator supplies each restricted LOGIN user and its raw password. The staff role is `stratum_admin_login`; pooler login names include the project suffix when required. The runtime adds these credentials to the shared endpoint. Never reuse the default `postgres`, migration operator, another capability's password or an Auth user password.                                                                                                  |
+| `SUPABASE_DATABASE_CA_PEM`                                                                                    | Supabase database **SSL configuration** supplies the trusted CA certificate. Verify its source and save its PEM once with supported multiline quoting in the private local environment. Every SQL workflow uses this CA; hostname and certificate verification stay enabled.                                                                                                                                                                                    |
 | `INQUIRY_SENDER_EMAIL`, `INVITATION_SENDER_EMAIL`, `BILLING_SENDER_EMAIL`                                     | Brevo **Senders, Domains & Dedicated IPs → Senders**. Use a verified sender matching the workflow's organization-contact setting. These remain blank until the actual verified address is confirmed.                                                                                                                                                                                                                                                            |
+| `INQUIRY_BREVO_API_KEY`, `INVITATION_BREVO_API_KEY`, `BILLING_BREVO_API_KEY`                                  | Brevo **SMTP & API → API Keys**. Generate transactional API keys for inquiry confirmations, staff invitations, and billing/payment reconciliation notices. Enter them privately in the admin local or Netlify settings. These are different from the SMTP password stored in Supabase; providing keys alone does not enable delivery or complete its required reviews.                                                                                          |
 | `BILLING_DELIVERY_DAILY_LIMIT`                                                                                | A reviewed allocation within Brevo's actual shared allowance. It is not an API credential. Auth/inquiry/invitation/billing consumption must fit the real account limit; no arbitrary quota is assumed.                                                                                                                                                                                                                                                          |
 | `NEXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY`, `ACCOUNT_TURNSTILE_SECRET`; inquiry equivalents                     | Cloudflare dashboard **Turnstile → widget settings**. Obtain a matching site key/secret and allow the exact local/production hostnames. Account entries are already present. Enable and configure the hosted Supabase Auth CAPTCHA integration as required. App verification and hosted Auth verification require distinct single-use tokens.                                                                                                                   |
 | Other admin `*_RATE_LIMIT_REST_URL` / `*_REDIS_URL` and token fields                                          | The admin endpoint is filled where known. Obtain matching writable tokens from Upstash and review actual capability/store isolation; repeating a URL or choosing a namespace does not prove isolation.                                                                                                                                                                                                                                                          |
@@ -134,9 +161,51 @@ names. Restart the local server after edits. Later, copy the necessary values to
 the corresponding Netlify site's environment settings and replace local origins
 and namespaces with reviewed production values. Never upload `.env.local` itself.
 
+## One shared Supabase database
+
+One Supabase project serves both sites. The admin environment has the shared SQL
+endpoint and CA plus each selected workflow's restricted LOGIN credentials. The
+public site uses `NEXT_PUBLIC_SUPABASE_URL` and its publishable key for HTTPS Auth
+and approved public reads; private customer, payment and inquiry actions call the
+admin API. Database passwords and the SQL connection belong only to admin.
+
+`stratum/.env.example` and `stratum/.env.local` now each contain one populated
+`SUPABASE_DATABASE_URL` and one populated `SUPABASE_DATABASE_CA_PEM`. The example
+contains the credential-free endpoint and public CA, while passwords stay only
+in the ignored local file or Netlify's private environment settings. The CA is
+quoted with escaped newlines in the example; the parsed certificate is unchanged.
+No database endpoint, certificate or LOGIN password is hardcoded in application code.
+
+One database still has separate restricted LOGIN accounts. A billing account,
+staff account and Paystack account have different grants; sharing their endpoint
+and CA does not make their usernames or passwords interchangeable. The existing
+staff and staff-legal username/password pairs remain populated locally. Other
+workflow passwords cannot be inferred from those accounts or from the SQL role names.
+
+The same setting names apply on Netlify. Copy the shared endpoint and public CA
+once into the admin site's environment settings, then enter only the LOGIN
+credentials needed for the selected workflows. Use the actual HTTPS site origins
+instead of the examples' local `127.0.0.1` origins and redeploy after saving changes.
+See [the current blank-setting checklist](REMAINING_ENV_VALUES.md) for exact names
+and what each needs.
+
+After updating the examples, migrate existing local settings from the repository root:
+
+```powershell
+node tools/migrate-shared-supabase-env.mjs --check
+node tools/migrate-shared-supabase-env.mjs --apply
+```
+
+The script reuses the existing endpoint/CA, extracts each legacy restricted LOGIN
+without printing values, preserves other settings and reviews, and aligns both
+local files with their examples. Conflicting endpoints, certificates or credentials
+stop the migration before either file is written. Missing workflow passwords stay blank.
+Local-only settings are retained in a separate section, including the existing
+public Redis setting; the migration does not discard them.
+
 ## Enable sign-in in the correct order
 
-1. Save the two currently missing Redis values listed above and verify the
+1. Verify the matching Redis URL/token pairs and the
    existing Supabase, restricted database/TLS and Turnstile settings.
 2. In Supabase **Authentication → Sign In / Providers**, verify email/password
    and Google configuration. Preserve the existing Google provider credentials.
@@ -156,7 +225,7 @@ and namespaces with reviewed production values. Never upload `.env.local` itself
    callback completion and revocation. Complete each review only with its actual
    evidence. Public login also requires `ACCOUNT_INITIATION_PRESENTATION_REVIEWED`
    and the application's nonce-bound Proxy/document policy.
-6. Start each local app from its own folder with `npm run dev`. Use the exact
+6. Start each local app from its own folder with `pnpm dev`. Use the exact
    addresses in the first table, rather than substituting `localhost`.
 7. Run the name-only readiness commands from the repository root:
 
@@ -190,42 +259,52 @@ or the existing lifecycle clears the page.
 
 There is no public **create administrator** registration. Regular staff identities
 receive reviewed intended-identity invitations and the appropriate membership.
-The first permanent owner uses the separate operator procedure below.
+The permanent owner is already established; see the verified status below.
 
-## TOTP and the first permanent superuser
+## TOTP and permanent-owner status
 
-The live read-only check on 2026-11-16 confirmed the intended email is verified.
-There are currently no verified TOTP factors, no current AAL2 sessions, no
-effective staff terms/privacy documents or acknowledgements, and no permanent
-owner. Bootstrap is still open. The intended profile name is `visiontech'org`.
+The operator ceremony on 2026-11-18 verified the existing identity and its current
+same-session TOTP/AAL2 evidence and established the active permanent superuser.
+A subsequent independent read-only Supabase check confirmed the owner is present,
+bootstrap is closed, one application TOTP factor is verified and the owner-only
+policy exemption is installed. The original Auth UUID is preserved.
 
 TOTP is the short-lived code generated by an authenticator app from your personal
 enrollment secret, usually six digits changing about every 30 seconds. Supabase
-CLI login and an email confirmation do not enroll a TOTP factor.
+CLI login and an email confirmation do not enroll a TOTP factor. MFA protecting
+your Supabase dashboard account is separate from a project's application Auth
+identity, even if both use the same email or authenticator app.
 
 ### Your authenticator steps
 
-1. Install Google Authenticator or Microsoft Authenticator on your phone.
-2. During the independently authenticated, operator-reviewed first-owner setup,
-   request a new **TOTP** factor for your existing verified Supabase identity.
-   Supabase must generate the enrollment QR; a random QR or another account's
-   factor cannot be used.
-3. In your authenticator, choose **Add account → Scan QR code**, then scan that
-   personal enrollment QR shown locally. If the flow supplies a manual setup key,
-   enter it privately in the authenticator rather than sending it in chat.
-4. Enter the currently displayed code into the enrollment verification flow.
+1. Use your existing TOTP-capable authenticator app.
+2. Run `& '.\tools\setup-owner-auth.ps1'` from a private PowerShell window in
+   the repository root. Enter the project's publishable key and the intended
+   application's email/password there. Passwords and codes are hidden and are
+   never saved. This uses the installed SDK and does not require a CLI update.
+   The wizard reuses a verified application factor when present. If none exists,
+   it asks you to type `ENROLL` before creating one and displays a manual setup
+   key locally. Use **Add account → Enter a setup key**, select **time-based**,
+   and name the entry **Stratum**. A dashboard MFA code cannot verify this factor.
+3. Enter the currently displayed code for the **Stratum** entry in the private
+   window. Use the factor already selected or created by the wizard.
    Successful challenge/verification marks the factor verified and establishes
    AAL2 on that same live session. A code can expire; use the next current code
    when appropriate, without inventing success or bypassing verification.
-5. Keep the enrollment secret/QR and any recovery material private. On later admin
+4. Keep the enrollment secret/QR and any recovery material private. On later admin
    sign-ins, open the authenticator and enter the current code at the MFA step.
 
-**The current staff-enrollment page cannot bootstrap the first owner.** It
-requires existing protected staff membership or an authorized pending invitation.
-The general `/mfa` admission page is also not an initial-owner wizard. There is
-no currently implemented one-click first-owner enrollment/terms wizard. A reviewed
-operator must arrange the supported own-identity Auth enrollment and genuine
-initial policy acknowledgement; these pending steps are not completed by this guide.
+The one-time owner creation wizard was removed after confirmed success, at the
+owner's request. The `setup-owner-auth.ps1` helper remains for private Auth/TOTP
+verification and never grants owner membership or changes a password. Normal
+admin sign-in uses the saved password and the Stratum authenticator entry.
+
+For Supabase Auth protected by Cloudflare Turnstile, this private helper opens a
+temporary local browser check after the provider requests CAPTCHA. Enter the
+matching widget's **public site key**, and allow `127.0.0.1` in its hostname list.
+The browser receives no account credentials; its fresh token is submitted once
+using the installed SDK's `options.captchaToken`. Keep the widget secret in
+Supabase's CAPTCHA settings. See the [focused setup checklist](OWNER_SIGNIN_MEDIA_CHECKLIST.md).
 
 See [Supabase's official TOTP enrollment guide](https://supabase.com/docs/guides/auth/auth-mfa/totp).
 Its supported SDK flow is `auth.mfa.enroll({ factorType: 'totp' })`, display the
@@ -233,33 +312,19 @@ returned `totp.qr_code` locally, then `auth.mfa.challenge` and `auth.mfa.verify`
 This requires an authenticated client for your own identity; the public key or
 known user UUID alone is not an authenticated session.
 
-### Permanent-owner operator steps
+### Completed owner establishment
 
-1. Independently verify that the signed/live Auth identity belongs to
-   `visiontech072025@gmail.com`, preserving its existing verified Auth UUID.
-   Do not create a replacement identity or promote by email matching alone.
-2. Prepare genuine approved staff terms and privacy documents; let this actual
-   identity explicitly acknowledge the effective documents. Operator/bootstrap
-   setup is needed because ordinary staff publication requires existing authority.
-   Do not insert invented assent, sample legal text or backdated acknowledgements.
-3. Complete the own TOTP enrollment above and independently verify the current
-   same-session signed/live AAL2 evidence. Record the actual Auth session UUID
-   privately for the ceremony, never tokens/passwords in chat or Git.
-4. Prepare a real nonsecret operator review reference and the intended display
-   name. Execute the already installed
-   `app_private.operator_establish_owner(uuid, uuid, text, text)` only through the
-   reviewed operator/bootstrap transaction, using the verified identity UUID,
-   verified current session UUID, name and genuine review reference.
-   Do not expose this call as an application endpoint or run the installer again.
-5. Check that exactly one permanent-owner registry entry and one active
-   `superuser` profile exist for that identity, and bootstrap is closed.
-   The existing invariant intentionally prevents routine replacement of the owner.
-6. Establish a fresh staff admission after the ceremony; then sign in at the
-   admin `/login`, complete `/mfa` and enter the private workspace. Native role
-   checks remain authoritative even if a browser displays an account page.
+The operator-only `app_private.operator_establish_owner(uuid, uuid, text, text)`
+ceremony completed using the verified existing Auth identity, current AAL2 session
+and explicit operator confirmation. Installed forward0068 exempts this permanent
+owner from policy assent; other staff and customers retain their requirements.
+The database registry binds exactly one active superuser and bootstrap is closed.
+Account recovery must preserve that identity and follow [the runbook](RUNBOOK.md).
 
-Owner establishment was **not executed** during this environment/UI update.
-The user's real MFA and genuine policy acknowledgement are still needed.
+Live admin sign-in still requires its own configured runtime and native admission:
+sign in at `/login`, complete `/mfa` and enter the private workspace. Owner setup
+does not establish hosting, Redis, callback or provider readiness. Native role
+checks remain authoritative even if a browser displays an account page.
 
 ## GitHub and two Netlify sites
 

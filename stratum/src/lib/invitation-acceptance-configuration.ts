@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -9,10 +10,12 @@ import {
  * @remarks Blank gates remain disabled; these flags are not evidence that reviews or runtime verification occurred.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readInvitationAcceptanceConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): StaffRuntimeConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "INVITATION_ACCEPTANCE_SQL_REVIEWED",

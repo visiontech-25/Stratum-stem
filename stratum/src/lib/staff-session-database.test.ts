@@ -394,6 +394,8 @@ describe("private database orchestration (synthetic driver/TLS/SDK; NOT RUN)", (
       "c.relowner",
       "p.proowner",
       "has_schema_privilege",
+      "n.nspname = 'app_private' OR pg_catalog.has_schema_privilege(caller.oid,n.oid,'USAGE')",
+      "n.nspname <> 'app_private' AND pg_catalog.has_schema_privilege(caller.oid,n.oid,'USAGE')",
       "has_sequence_privilege",
       "has_table_privilege",
       "has_column_privilege",

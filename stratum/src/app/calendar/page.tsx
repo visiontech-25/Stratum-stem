@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -14,7 +15,7 @@ export const metadata = { title: "Shared calendar", robots: { index: false, foll
  */
 export default async function CalendarPage() {
   if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
-  const available = process.env.GOOGLE_CALENDAR_WORKSPACE_REVIEWED === "true";
+  const available = runtimeEnvironment().GOOGLE_CALENDAR_WORKSPACE_REVIEWED === "true";
   return (
     <main id="main" className="page-gutter">
       <h1>Shared calendar</h1>

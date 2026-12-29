@@ -14,8 +14,13 @@ function exactFields(
     throw new RequestDenied(400);
 }
 
+/** Validate a password form and its fresh Turnstile token before hosted Auth.
+ * @param form Exact string fields csrf, email, password and captcha_token; token is 1–2048 provider-safe characters.
+ * @returns Supabase password credentials and captchaToken options; only email is trimmed.
+ * @throws RequestDenied (400) for missing, extra or malformed fields. Provider verification remains mandatory.
+ */
 export function staffPasswordFields(form: Record<string, string>) {
-  exactFields(form, ["csrf", "email", "password"]);
+  exactFields(form, ["csrf", "email", "password", "captcha_token"]);
   const email = form.email.trim();
   // Do not normalize the password or apply signup complexity rules to sign-in.
   if (
@@ -23,10 +28,11 @@ export function staffPasswordFields(form: Record<string, string>) {
     email.length > 320 ||
     form.password.length < 1 ||
     form.password.length > 1024 ||
-    form.password.includes("\0")
+    form.password.includes("\0") ||
+    !/^[A-Za-z0-9_.-]{1,2048}$/.test(form.captcha_token)
   )
     throw new RequestDenied(400);
-  return { email, password: form.password };
+  return { email, password: form.password, options: { captchaToken: form.captcha_token } };
 }
 
 export function staffTotpFields(form: Record<string, string>): { code: string; factorId: string } {

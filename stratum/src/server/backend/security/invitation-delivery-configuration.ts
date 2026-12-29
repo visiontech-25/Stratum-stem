@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -23,10 +24,12 @@ export type InvitationDeliveryConfiguration = Readonly<{
  * @remarks Review flags do not prove Netlify Free secret isolation, domain ownership or mail delivery.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readInvitationDeliveryConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): InvitationDeliveryConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "INVITATION_DELIVERY_SQL_REVIEWED",

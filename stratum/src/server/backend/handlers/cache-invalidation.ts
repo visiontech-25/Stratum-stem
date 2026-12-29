@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -19,7 +20,7 @@ import { boundedBytes, boundedResponseBytes, CustomerDenied, privateJson } from 
 export async function handleCacheInvalidation(request: Request): Promise<Response> {
   let claimDispatched = false;
   try {
-    const config = cacheDeliveryConfiguration(process.env);
+    const config = cacheDeliveryConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied(503);
     const url = new URL(request.url);
     if (

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
@@ -37,11 +38,11 @@ export async function publicIotRead(request: Request, slug: string): Promise<Res
   try {
     selected = iotProjectSlug.parse(slug);
     if (
-      process.env.IOT_PUBLIC_READ_REVIEWED !== "true" ||
-      process.env.IOT_PUBLIC_ABUSE_REVIEWED !== "true"
+      runtimeEnvironment().IOT_PUBLIC_READ_REVIEWED !== "true" ||
+      runtimeEnvironment().IOT_PUBLIC_ABUSE_REVIEWED !== "true"
     )
       return reply({ state: "unavailable", slug: selected }, 503);
-    const foundation = readFoundationConfiguration(process.env);
+    const foundation = readFoundationConfiguration(runtimeEnvironment());
     if (foundation.state !== "configured")
       return reply({ state: "unavailable", slug: selected }, 503);
     const url = new URL(request.url),

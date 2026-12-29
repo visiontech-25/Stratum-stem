@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -16,7 +17,7 @@ import { boundedBytes, privateJson } from "../server/backend/security/http";
 export async function iotLivePost(request: Request): Promise<Response> {
   let slug = "unavailable";
   try {
-    const configuration = readIotConfiguration(process.env, "reader");
+    const configuration = readIotConfiguration(runtimeEnvironment(), "reader");
     if (!configuration) return privateJson({ state: "unavailable", slug }, 503);
     const url = new URL(request.url),
       timestamp = request.headers.get("x-stratum-iot-timestamp") ?? "";

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { readInvitationDeliveryConfiguration } from "../security/invitation-delivery-configuration";
 import { verifyBrevoWebhook } from "../security/brevo-evidence";
@@ -11,7 +12,7 @@ import { boundedBytes, CustomerDenied, privateJson } from "../security/http";
 export async function handleInvitationWebhook(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const config = readInvitationDeliveryConfiguration(process.env);
+    const config = readInvitationDeliveryConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied(503);
     const url = new URL(request.url);
     if (

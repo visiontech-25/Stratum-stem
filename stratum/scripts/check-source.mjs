@@ -1,6 +1,8 @@
+import { X509Certificate } from "node:crypto";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, extname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 import postcss from "postcss";
 import ts from "typescript";
 
@@ -53,6 +55,7 @@ export function validateManifest(manifest) {
 /** Exact nonsecret local setup defaults allowed in the versioned example; no credentials or approvals. */
 export const SAFE_EXAMPLE_DEFAULTS = Object.freeze({
   APP_ORIGIN: "http://127.0.0.1:3001",
+  PUBLIC_SITE_URL: "http://127.0.0.1:3000",
   SUPABASE_URL: "https://ualwfecuokvnwpshfudl.supabase.co",
   STAFF_RATE_LIMIT_REST_URL: "https://giving-tuna-125722.upstash.io",
   PAYMENT_CUSTOMER_SUPABASE_URL: "https://ualwfecuokvnwpshfudl.supabase.co",
@@ -85,8 +88,37 @@ export const SAFE_EXAMPLE_DEFAULTS = Object.freeze({
   ADMIN_RUNTIME_MODEL: "isolated",
 });
 
-/** Validate example text: unique fields with blanks, explicit false reviews or exact safe defaults.
- * @param text UTF-8 dotenv template text; credentials, unknown values and true reviews are prohibited.
+// The shared endpoint and public CA are configuration, while LOGIN passwords remain local secrets.
+function sharedSqlExampleDefault(name, raw) {
+  if (!["SUPABASE_DATABASE_URL", "SUPABASE_DATABASE_CA_PEM"].includes(name)) return false;
+  try {
+    const value = parseEnv(`${name}=${raw}`)[name];
+    if (name === "SUPABASE_DATABASE_URL") {
+      const url = new URL(value);
+      return (
+        raw === value &&
+        url.protocol === "postgresql:" &&
+        Boolean(url.hostname) &&
+        !url.username &&
+        !url.password &&
+        !url.search &&
+        !url.hash &&
+        /^\/[A-Za-z0-9_-]+$/.test(url.pathname)
+      );
+    }
+    const pem = value.replace(/\\r\\n|\\n|\r\n/g, "\n").trim();
+    return (
+      /^-----BEGIN CERTIFICATE-----\n[A-Za-z0-9+/=\n]+\n-----END CERTIFICATE-----$/.test(pem) &&
+      new X509Certificate(pem).ca
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Validate example text: unique fields with blanks, false reviews, safe defaults or shared SQL configuration.
+ * @param text UTF-8 dotenv template; shared SQL accepts a credential-free endpoint and a public CA
+ * with quoted escaped newlines. Passwords, other credentials, unknown values and true reviews are prohibited.
  * @throws Error with no values when a template violates the allowlist. Returns undefined on success.
  */
 export function validateBlankExample(text) {
@@ -101,6 +133,8 @@ export function validateBlankExample(text) {
       /(?:^|_)RESEND_/.test(match[1]) ||
       (match[2] !== "" &&
         !(match[1].endsWith("_REVIEWED") && match[2] === "false") &&
+        !sharedSqlExampleDefault(match[1], match[2]) &&
+        !(match[1] === "STAFF_TURNSTILE_SITE_KEY" && /^0x[A-Za-z0-9_-]{18,126}$/.test(match[2])) &&
         !(
           Object.hasOwn(SAFE_EXAMPLE_DEFAULTS, match[1]) &&
           SAFE_EXAMPLE_DEFAULTS[match[1]] === match[2]

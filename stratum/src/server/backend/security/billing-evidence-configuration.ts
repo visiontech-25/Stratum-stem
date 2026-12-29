@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -25,10 +26,12 @@ export type BillingEvidenceConfiguration = Readonly<{
  * @remarks Header bearer authentication is not raw-body HMAC; preserving the original custom correlation requires review.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function billingEvidenceConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): BillingEvidenceConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "BILLING_EVIDENCE_SQL_REVIEWED",

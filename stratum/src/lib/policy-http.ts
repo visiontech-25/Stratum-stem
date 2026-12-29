@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -23,7 +24,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { changeCustomerPolicy, listCustomerPolicies } from "./policy-database";
 
 function configuration() {
-  const config = readPolicyRuntimeConfiguration(process.env);
+  const config = readPolicyRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

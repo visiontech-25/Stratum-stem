@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import { PublishedFaqs } from "@/components/published-faqs";
 import { readPublishedFaqs } from "@/lib/public-faq-reader";
@@ -36,6 +37,7 @@ import {
   missionStatement,
   priceDisclosures,
   servicePaths,
+  showcaseSlots,
   standards,
   studioCapabilities,
 } from "@/lib/landing-content";
@@ -69,8 +71,9 @@ function TileGrid({
   );
 }
 
+/** Renders published landing content, reserving showcase frames while media is absent or unavailable. */
 export default async function HomePage() {
-  const inquiryAccess = inquiryPresentation(await headers(), process.env, "/");
+  const inquiryAccess = inquiryPresentation(await headers(), runtimeEnvironment(), "/");
   const [
     media,
     team,
@@ -96,8 +99,8 @@ export default async function HomePage() {
     readPublishedContent("testimonials"),
     readPublishedContent("links"),
   ]);
-  const teamConfig = publicTeamConfiguration(process.env);
-  const imageHosts = publicMediaConfiguration(process.env)?.imageHosts ?? [];
+  const teamConfig = publicTeamConfiguration(runtimeEnvironment());
+  const imageHosts = publicMediaConfiguration(runtimeEnvironment())?.imageHosts ?? [];
   const contact = presentedContact(contactPublication);
   const whatsappUrl = contact.whatsappEnabled ? contact.whatsappUrl : null;
   const hasContact = Boolean(whatsappUrl || contact.email || contact.phone || contact.location);
@@ -300,6 +303,24 @@ export default async function HomePage() {
           description="This space is for approved project and learning media—not stock images presented as our work."
         >
           <PublishedMedia result={media} imageHosts={imageHosts} />
+          {(media.state !== "published" || !media.items.length) && (
+            <div className="slot-grid" aria-label="Showcase media spaces">
+              {showcaseSlots.map((slot) => (
+                <article className="media-slot" key={slot.title} aria-label={slot.title}>
+                  <div className="slot-frame" aria-hidden="true">
+                    <Icon name={slot.icon} />
+                  </div>
+                  <h3>{slot.title}</h3>
+                  <p>{slot.text}</p>
+                  <span className="slot-status">
+                    {media.state === "unavailable"
+                      ? "Media temporarily unavailable"
+                      : "Awaiting media from our team"}
+                  </span>
+                </article>
+              ))}
+            </div>
+          )}
         </LandingSection>
 
         <LandingSection

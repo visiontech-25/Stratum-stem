@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -22,7 +23,9 @@ export default async function BillingSettingsPage() {
         period, refund, late-transfer, preferences and account reviews are required. No provider
         secrets, arbitrary destinations, automatic charge or existing agreement rewrite.
       </p>
-      <BillingSettingsControl enabled={readBillingRuntimeConfiguration(process.env) !== null} />
+      <BillingSettingsControl
+        enabled={readBillingRuntimeConfiguration(runtimeEnvironment()) !== null}
+      />
     </main>
   );
 }

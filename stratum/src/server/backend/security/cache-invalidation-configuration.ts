@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -38,10 +39,12 @@ export type CacheDeliveryConfiguration = Readonly<{
  * @remarks Parsing cannot prove Netlify Free per-function isolation, quotas or withdrawal guarantees.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function cacheDeliveryConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): CacheDeliveryConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "CACHE_INVALIDATION_SQL_REVIEWED",

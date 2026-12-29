@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -27,9 +28,9 @@ export default async function InquiriesPage() {
         handled never confirms a booking, payment, enrollment or project scope.
       </p>
       <InquiryPortalControl
-        enabled={inquiryStaffConfiguration(process.env) !== null}
-        sendingEnabled={inquirySendingConfigured(process.env)}
-        privacyEnabled={process.env.INQUIRY_PRIVACY_OPERATIONS_REVIEWED === "true"}
+        enabled={inquiryStaffConfiguration(runtimeEnvironment()) !== null}
+        sendingEnabled={inquirySendingConfigured(runtimeEnvironment())}
+        privacyEnabled={runtimeEnvironment().INQUIRY_PRIVACY_OPERATIONS_REVIEWED === "true"}
       />
     </main>
   );

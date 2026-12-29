@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -22,7 +23,7 @@ import { requireStaffAttempt } from "./staff-abuse-control";
 import { privateHandleDigest } from "./staff-session-database";
 import { changeContent, readContent, contentCanChange } from "./content-database";
 function configuration() {
-  const config = readContentRuntimeConfiguration(process.env);
+  const config = readContentRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

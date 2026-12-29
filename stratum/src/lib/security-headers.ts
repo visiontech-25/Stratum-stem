@@ -1,7 +1,16 @@
 const NONCE = /^[A-Za-z0-9+/]{32}$/;
 
-/** Browser connections and form submissions stay same-origin; provider calls are server-side. */
-export function foundationHeaders(nonce: string, development = false): Record<string, string> {
+/** Build a nonce-bound policy; hosted Auth and SQL remain server-side.
+ * @param nonce Request nonce: 32 base64 characters; invalid input throws before headers are returned.
+ * @param development Enables existing local development script/WebSocket exceptions only.
+ * @param captchaLogin Allows the fixed Cloudflare challenge frame/connection on the configured login page.
+ * @returns Browser security and no-store headers without granting application access.
+ */
+export function foundationHeaders(
+  nonce: string,
+  development = false,
+  captchaLogin = false,
+): Record<string, string> {
   if (!NONCE.test(nonce)) throw new Error("Invalid security nonce.");
   const csp = [
     "default-src 'none'",
@@ -9,12 +18,12 @@ export function foundationHeaders(nonce: string, development = false): Record<st
     `style-src 'self' ${development ? "'unsafe-inline'" : `'nonce-${nonce}'`}`,
     "img-src 'self' data:",
     "font-src 'self'",
-    `connect-src 'self'${development ? " ws://127.0.0.1:* ws://localhost:*" : ""}`,
+    `connect-src 'self'${captchaLogin ? " https://challenges.cloudflare.com" : ""}${development ? " ws://127.0.0.1:* ws://localhost:*" : ""}`,
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    "frame-src 'none'",
+    captchaLogin ? "frame-src https://challenges.cloudflare.com" : "frame-src 'none'",
     "worker-src 'none'",
     "script-src-attr 'none'",
     ...(development ? [] : ["style-src-attr 'none'"]),

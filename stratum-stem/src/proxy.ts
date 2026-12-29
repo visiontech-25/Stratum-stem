@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import {
   INQUIRY_DOCUMENT_HEADER,
   INQUIRY_PATH_HEADER,
@@ -17,14 +18,14 @@ import {
 /** Response hardening only. This proxy does not authenticate or authorize anyone. */
 export function proxy(request: NextRequest) {
   const nonce = randomBytes(24).toString("base64");
-  const loginDocument = accountInitiationDocument(request, process.env);
+  const loginDocument = accountInitiationDocument(request, runtimeEnvironment());
   const mediaPath = ["/", "/studio", "/academy", "/studio/portfolio"].includes(
     new URL(request.url).pathname,
   );
-  const media = !loginDocument && mediaPath ? publicMediaConfiguration(process.env) : null;
+  const media = !loginDocument && mediaPath ? publicMediaConfiguration(runtimeEnvironment()) : null;
   const profilePath = ["/", "/team"].includes(new URL(request.url).pathname);
-  const team = !loginDocument && profilePath ? publicTeamConfiguration(process.env) : null;
-  const inquiry = inquiryDocument(request, process.env);
+  const team = !loginDocument && profilePath ? publicTeamConfiguration(runtimeEnvironment()) : null;
+  const inquiry = inquiryDocument(request, runtimeEnvironment());
   const headers = foundationHeaders(
     nonce,
     process.env.NODE_ENV === "development",

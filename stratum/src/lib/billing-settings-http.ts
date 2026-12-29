@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -27,7 +28,7 @@ import {
 } from "./billing-settings-database";
 
 function config() {
-  const value = readBillingRuntimeConfiguration(process.env);
+  const value = readBillingRuntimeConfiguration(runtimeEnvironment());
   if (!value) throw new RequestDenied(503);
   return value;
 }

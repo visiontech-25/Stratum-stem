@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -27,7 +28,7 @@ import {
 } from "./staff-reconciliation-database";
 
 function configuration() {
-  const config = readStaffReconciliationConfiguration(process.env);
+  const config = readStaffReconciliationConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

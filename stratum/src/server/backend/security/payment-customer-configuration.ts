@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import { adminRuntimeCredentialConflict } from "../../../lib/admin-runtime-boundary";
 import { customerConfiguration, type CustomerConfiguration } from "./customer-configuration.js";
 import { CustomerDenied } from "./http.js";
@@ -14,10 +15,12 @@ export type PaymentCustomerConfiguration = CustomerConfiguration &
  * is rejected first; separate Free-host isolation and policy reviews are mandatory and remain disabled.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function paymentCustomerConfiguration(
   environment: NodeJS.ProcessEnv,
 ): PaymentCustomerConfiguration {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (
     !Object.entries(environment).every(
       ([key, value]) =>
