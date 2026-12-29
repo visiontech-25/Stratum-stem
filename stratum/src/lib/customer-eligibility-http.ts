@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -26,7 +27,7 @@ import { listAdmissionTotpFactors, verifyCustomerEligibilityStepUp } from "./sta
 import { privateHandleDigest } from "./staff-session-database";
 import { requireStaffAttempt } from "./staff-abuse-control";
 function configuration() {
-  const config = readCustomerEligibilityConfiguration(process.env);
+  const config = readCustomerEligibilityConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

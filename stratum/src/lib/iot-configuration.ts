@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -17,11 +18,13 @@ export type IotConfiguration = StaffRuntimeConfiguration & {
  * @returns Reviewed configuration, or null. No network operation or review flag is enabled by parsing.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readIotConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
   capability: "admin" | "reader",
 ): IotConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   const prefix = capability === "admin" ? "IOT_ADMIN" : "IOT_READER";
   if (
     ["IOT_SQL_REVIEWED", "IOT_PROCESS_ISOLATION_REVIEWED", "IOT_BROKER_ACL_REVIEWED"].some(

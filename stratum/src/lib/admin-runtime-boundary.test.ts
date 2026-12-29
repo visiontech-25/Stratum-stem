@@ -54,6 +54,7 @@ function configured(): Environment {
     SUPABASE_URL: "https://project.supabase.co",
     SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "p".repeat(24),
     STAFF_CSRF_SECRET: "s".repeat(64),
+    STAFF_TURNSTILE_SITE_KEY: "synthetic-site-key-00000",
     STAFF_RATE_LIMIT_REST_URL: "https://synthetic.upstash.io",
     STAFF_RATE_LIMIT_REST_TOKEN: "t".repeat(40),
     STAFF_DATABASE_URL: database("synthetic_staff_login"),
@@ -118,6 +119,119 @@ function customerEnvironment(
 }
 
 describe("admin runtime boundary", () => {
+  it("allows only the declared public CAPTCHA key without admitting an undeclared secret", () => {
+    expect(
+      adminRuntimeCredentialConflict(
+        shared(),
+        "STAFF_TURNSTILE_SITE_KEY",
+        "synthetic-site-key-00000",
+        false,
+      ),
+    ).toBe(false);
+    expect(
+      adminRuntimeCredentialConflict(shared(), "STAFF_TURNSTILE_SITE_KEY", "short", false),
+    ).toBe(true);
+    expect(
+      adminRuntimeCredentialConflict(
+        shared(),
+        "STAFF_TURNSTILE_SECRET_KEY",
+        "synthetic-secret-00000",
+        false,
+      ),
+    ).toBe(true);
+    expect(readStaffRuntimeConfiguration(configured()).state).toBe("enabled");
+  });
+  it("accepts declared inquiry delivery settings without exposing them to staff", () => {
+    const environment = configured();
+    const delivery = {
+      INQUIRY_DELIVERY_KEY: "d".repeat(43),
+      INQUIRY_PROVIDER_CORRELATION_SECRET: "c".repeat(43),
+      INQUIRY_WEBHOOK_TOKEN: "w".repeat(43),
+    };
+    const expected = readStaffRuntimeConfiguration(environment);
+    expect(expected.state).toBe("enabled");
+    expect(readStaffRuntimeConfiguration({ ...environment, ...delivery })).toEqual(expected);
+    expect(
+      readStaffRuntimeConfiguration({ ...environment, ...delivery, INQUIRY_OTHER_KEY: "unknown" })
+        .state,
+    ).toBe("disabled");
+  });
+  it("uses one Supabase endpoint/CA across private handlers with separate LOGIN credentials", () => {
+    const split = (source: Environment): Environment => {
+      const environment = { ...source };
+      const endpoint = new URL(source.STAFF_DATABASE_URL!);
+      endpoint.username = "";
+      endpoint.password = "";
+      environment.SUPABASE_DATABASE_URL = endpoint.href;
+      environment.SUPABASE_DATABASE_CA_PEM = source.STAFF_DATABASE_CA_PEM;
+      for (const [name, value] of Object.entries(source)) {
+        if (name.endsWith("_DATABASE_CA_PEM")) delete environment[name];
+        if (!name.endsWith("_DATABASE_URL") || !value) continue;
+        const url = new URL(value);
+        const prefix = name.replace(/_DATABASE_URL$/, "");
+        environment[`${prefix}_DATABASE_USER`] = decodeURIComponent(url.username);
+        environment[`${prefix}_DATABASE_PASSWORD`] = decodeURIComponent(url.password);
+        delete environment[name];
+      }
+      return environment;
+    };
+    const source = configured();
+    const environment = split(source);
+    expect(readStaffRuntimeConfiguration(environment)).toEqual(
+      readStaffRuntimeConfiguration(source),
+    );
+    expect(readAuditRuntimeConfiguration(environment)).toEqual(
+      readAuditRuntimeConfiguration(source),
+    );
+    for (const kind of ["admin", "reader"] as const)
+      expect(readIotConfiguration(environment, kind)).toEqual(readIotConfiguration(source, kind));
+    const customer = customerEnvironment("CUSTOMER");
+    expect(customerConfiguration(split(customer))).toEqual(customerConfiguration(customer));
+    const credential = customerEnvironment("CREDENTIAL");
+    expect(credentialConfiguration(split(credential))).toEqual(credentialConfiguration(credential));
+  });
+
+  it.each(["AUDIT_DATABASE_USER", "AUDIT_DATABASE_PASSWORD"])(
+    "still rejects incomplete sibling SQL authority in isolated mode: %s",
+    (name) => {
+      const environment = {
+        ...configured(),
+        ADMIN_RUNTIME_MODEL: "isolated",
+        IOT_PROCESS_ISOLATION_REVIEWED: "true",
+        STAFF_TLS_ISOLATION_REVIEWED: "true",
+        SUPABASE_DATABASE_URL: "postgresql://database.example.invalid/synthetic_database",
+        SUPABASE_DATABASE_CA_PEM: "-----BEGIN CERTIFICATE-----\nSYNTHETIC-NOT-A-CERTIFICATE",
+        STAFF_DATABASE_URL: "",
+        AUDIT_DATABASE_URL: "",
+        IOT_READER_DATABASE_URL: "",
+        [name]: "synthetic-only",
+      };
+      expect(readIotConfiguration(environment, "admin")).toBeNull();
+    },
+  );
+
+  it("allows credential-free shared defaults without treating them as sibling SQL authority", () => {
+    for (const model of ["isolated", "shared-private"]) {
+      const environment = { ...shared(), ADMIN_RUNTIME_MODEL: model };
+      expect(
+        adminRuntimeCredentialConflict(
+          environment,
+          "SUPABASE_DATABASE_URL",
+          "postgresql://database.example.invalid/synthetic_database",
+          true,
+        ),
+      ).toBe(false);
+      expect(
+        adminRuntimeCredentialConflict(
+          environment,
+          "SUPABASE_DATABASE_URL",
+          database("postgres"),
+          true,
+        ),
+      ).toBe(true);
+    }
+  });
+
   it.each([undefined, "", "isolated"])(
     "retains the original conflict predicate for legacy model %s",
     (model) => {

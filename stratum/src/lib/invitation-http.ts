@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -24,7 +25,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { readInvitations, changeInvitation } from "./invitation-database";
 import { dispatchInvitation, invitationSendingConfigured } from "./invitation-delivery-dispatch";
 function configuration() {
-  const config = readInvitationConfiguration(process.env);
+  const config = readInvitationConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }
@@ -127,7 +128,7 @@ export async function invitationPost(request: NextRequest) {
     const after = form.after ? z.string().uuid().parse(form.after) : null;
     const command =
       form.action === "change" ? invitationCommand.parse(JSON.parse(form.command ?? "")) : null;
-    if (command?.kind === "deliver" && !invitationSendingConfigured(process.env))
+    if (command?.kind === "deliver" && !invitationSendingConfigured(runtimeEnvironment()))
       throw new RequestDenied(503);
     const handle = uniqueCookie(request, staffCookieName(config, "session"));
     if (!handle) throw new RequestDenied(401);

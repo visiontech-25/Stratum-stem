@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -101,7 +102,7 @@ async function sendNotice(
 export async function handleBillingDelivery(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const config = billingDeliveryConfiguration(process.env);
+    const config = billingDeliveryConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied(503);
     const url = new URL(request.url);
     if (
@@ -177,7 +178,7 @@ export async function handleMonthlyReminders(
   let dispatched = false;
   try {
     if (!publishedDeploy.safeParse(context).success) throw new CustomerDenied(403);
-    const config = billingDeliveryConfiguration(process.env);
+    const config = billingDeliveryConfiguration(runtimeEnvironment());
     if (!config?.remindersReviewed) throw new CustomerDenied(503);
     const scheduled = scheduleInvocation.parse(
       JSON.parse(

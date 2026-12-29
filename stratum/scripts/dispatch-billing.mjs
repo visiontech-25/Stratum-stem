@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { z } from "zod";
+import reviews from "../src/lib/runtime-reviews.json" with { type: "json" };
 
 const referenceSchema = z.string().regex(/^pay_[a-f0-9]{48}$/);
 const replySchema = z.discriminatedUnion("state", [
@@ -15,7 +16,7 @@ const replySchema = z.discriminatedUnion("state", [
 
 /** Explicit one-receipt operator entry: pnpm billing:dispatch --dispatch <payment-reference>.
  * Accepts only a canonical retained payment reference, never a recipient, message or URL.
- * Reads APP_ORIGIN, BILLING_DELIVERY_KEY and existing billing sender review switches only.
+ * Reads APP_ORIGIN and BILLING_DELIVERY_KEY from the environment and billing decisions from runtime-reviews.json.
  * Sends one expiring HMAC invocation to the fixed admin path. Native claim selects the
  * previously authorized verified recipient/template and commits before provider work.
  * No database/provider credentials, env-file loading, scheduler, queue drain or retry.
@@ -50,7 +51,7 @@ async function main() {
         "BILLING_BREVO_CONTRACT_REVIEWED",
         "BILLING_DELIVERY_EVIDENCE_SQL_REVIEWED",
         "BILLING_PROVIDER_CORRELATION_REVIEWED",
-      ].some((key) => process.env[key] !== "true")
+      ].some((key) => reviews[key] !== true)
     )
       throw new Error("Not configured.");
     const origin = z

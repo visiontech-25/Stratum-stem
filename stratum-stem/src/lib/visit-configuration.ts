@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { isIP } from "node:net";
 import { z } from "zod";
@@ -103,7 +104,7 @@ export function publicVisitConfiguration(env: Readonly<Record<string, string | u
  * @returns Null unless live configuration and actually published effective privacy evidence match; reading grants no consent.
  */
 export async function readVisitPresentation(): Promise<{ privacyDigest: string } | null> {
-  const config = publicVisitConfiguration(process.env);
+  const config = publicVisitConfiguration(runtimeEnvironment());
   if (!config) return null;
   const result = await readPublishedLegal();
   if (

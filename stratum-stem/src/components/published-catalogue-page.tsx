@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { notFound } from "next/navigation";
 import { contentSlug, type ContentPortal } from "@/lib/public-content-contract";
 import { readPublishedContent } from "@/lib/public-content-reader";
@@ -65,7 +66,7 @@ export async function PublishedCataloguePage({
           <PublishedCaseStudyMedia
             references={references}
             result={media}
-            imageHosts={publicMediaConfiguration(process.env)?.imageHosts ?? []}
+            imageHosts={publicMediaConfiguration(runtimeEnvironment())?.imageHosts ?? []}
           />
         )}
         <a className="text-link" href={base}>

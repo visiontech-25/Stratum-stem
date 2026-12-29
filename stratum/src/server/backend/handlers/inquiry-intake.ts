@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { isIP } from "node:net";
 import { inquirySubmission } from "../contracts/inquiry";
@@ -21,7 +22,7 @@ return 1`;
 export async function handleInquiryIntake(request: Request): Promise<Response> {
   let attempted = false;
   try {
-    const config = inquiryIntakeConfiguration(process.env);
+    const config = inquiryIntakeConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied(503);
     const url = new URL(request.url),
       expected = Buffer.from(config.ingressKey),

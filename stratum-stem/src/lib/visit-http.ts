@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
@@ -40,7 +41,7 @@ function json(body: object, status = 200) {
 export async function publicVisitPost(request: NextRequest): Promise<NextResponse> {
   let attempted = false;
   try {
-    const config = publicVisitConfiguration(process.env);
+    const config = publicVisitConfiguration(runtimeEnvironment());
     if (!config) return json({ state: "unavailable" }, 503);
     const url = new URL(request.url);
     requireAccountPost(request, config.appOrigin);

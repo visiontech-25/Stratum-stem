@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -56,7 +57,7 @@ export async function accountCredentialPost(
   let auth: AccountAuthRequest | undefined;
   let acknowledged: AccountCredentialReply | undefined;
   try {
-    const forwarding = accountCredentialConfiguration(process.env, accountConfiguration());
+    const forwarding = accountCredentialConfiguration(runtimeEnvironment(), accountConfiguration());
     const context = await accountPostContext(request, ["command"]);
     auth = context.auth;
     auth.suppressAuthCookiePublication();

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHash, createHmac } from "node:crypto";
 import { isIP } from "node:net";
@@ -38,7 +39,7 @@ function json(body: object, status = 200) {
   });
 }
 function configuration() {
-  const config = publicInquiryConfiguration(process.env);
+  const config = publicInquiryConfiguration(runtimeEnvironment());
   if (!config) throw new AccountRequestDenied(503);
   return config;
 }

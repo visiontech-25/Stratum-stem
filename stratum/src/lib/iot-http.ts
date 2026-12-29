@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -38,7 +39,7 @@ function json(body: object, status = 200) {
   });
 }
 function config() {
-  const result = readIotConfiguration(process.env, "admin");
+  const result = readIotConfiguration(runtimeEnvironment(), "admin");
   if (!result) throw new RequestDenied(503);
   return result;
 }

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
@@ -53,7 +54,7 @@ export function inquirySendingConfigured(
 export async function dispatchInquiryMessage(messageId: string, request: Request) {
   let attempted = false;
   try {
-    if (process.env.INQUIRY_DELIVERY_DISPATCH_REVIEWED !== "true")
+    if (runtimeEnvironment().INQUIRY_DELIVERY_DISPATCH_REVIEWED !== "true")
       return { state: "denied" } as const;
     const origin = process.env.APP_ORIGIN ?? "",
       url = new URL(origin);

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -29,7 +30,7 @@ import { readStaffEnrollment, changeStaffEnrollment } from "./staff-enrollment-d
 
 const target = z.strictObject({ id: z.string().uuid(), version: z.literal(2) });
 function configuration() {
-  const config = readStaffEnrollmentConfiguration(process.env);
+  const config = readStaffEnrollmentConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

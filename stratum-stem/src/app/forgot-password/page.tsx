@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -14,7 +15,11 @@ export const metadata: Metadata = {
 
 /** Renders configuration-only recovery initiation. No cookie, identity or provider work on reads. */
 export default async function ForgotPasswordPage() {
-  const access = accountInitiationPresentation(await headers(), process.env, "/forgot-password");
+  const access = accountInitiationPresentation(
+    await headers(),
+    runtimeEnvironment(),
+    "/forgot-password",
+  );
   return (
     <>
       <a className="skip-link" href="#main">

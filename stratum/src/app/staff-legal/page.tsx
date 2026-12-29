@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import Link from "next/link";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
@@ -30,7 +31,7 @@ export default async function StaffLegalPage() {
         Use separate own-identity policy acknowledgement after replacement
       </Link>
       <LegalPortalControl
-        enabled={readStaffLegalConfiguration(process.env) !== null}
+        enabled={readStaffLegalConfiguration(runtimeEnvironment()) !== null}
         audience="staff"
       />
       <p>

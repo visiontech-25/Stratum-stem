@@ -5,11 +5,25 @@ const id = "00000000-0000-0000-0000-000000000001";
 describe("fixed staff form contracts", () => {
   it("trims only email and preserves sign-in passwords without signup rules", () => {
     expect(
-      staffPasswordFields({ csrf: "nonce", email: "  member@example.invalid  ", password: " x " }),
-    ).toEqual({ email: "member@example.invalid", password: " x " });
+      staffPasswordFields({
+        csrf: "nonce",
+        email: "  member@example.invalid  ",
+        password: " x ",
+        captcha_token: "synthetic-token",
+      }),
+    ).toEqual({
+      email: "member@example.invalid",
+      password: " x ",
+      options: { captchaToken: "synthetic-token" },
+    });
     for (const password of ["", "a".repeat(1025), "hidden\0value"]) {
       expect(() =>
-        staffPasswordFields({ csrf: "nonce", email: "member@example.invalid", password }),
+        staffPasswordFields({
+          csrf: "nonce",
+          email: "member@example.invalid",
+          password,
+          captcha_token: "synthetic-token",
+        }),
       ).toThrow();
     }
     expect(() => staffPasswordFields({ csrf: "nonce", email: "invalid", password: "x" })).toThrow();
@@ -22,6 +36,16 @@ describe("fixed staff form contracts", () => {
       }),
     ).toThrow();
     expect(() => staffPasswordFields({ email: "member@example.invalid", password: "x" })).toThrow();
+  });
+  it("requires a bounded CAPTCHA token without trimming or accepting extra authority", () => {
+    const fields = { csrf: "nonce", email: "member@example.invalid", password: "x" };
+    expect(() => staffPasswordFields(fields)).toThrow();
+    for (const captcha_token of ["", " ", " token", "token\n", "a".repeat(2049), "<script>"]) {
+      expect(() => staffPasswordFields({ ...fields, captcha_token })).toThrow();
+    }
+    expect(() =>
+      staffPasswordFields({ ...fields, captcha_token: "synthetic-token", role: "owner" }),
+    ).toThrow();
   });
   it("accepts six digits only with the exact fields", () => {
     expect(staffTotpFields({ csrf: "nonce", code: "012345", factor_id: id })).toEqual({

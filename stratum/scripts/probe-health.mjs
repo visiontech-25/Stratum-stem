@@ -1,5 +1,5 @@
 /** Explicit operator health sample: node scripts/probe-health.mjs --probe [--record].
- * Reads APP_ORIGIN, PUBLIC_SITE_URL and HEALTH_MONITOR_TARGETS_REVIEWED only;
+ * Reads APP_ORIGIN and PUBLIC_SITE_URL from the environment and decisions from runtime-reviews.json;
  * never loads an environment file or accepts a target URL on the command line.
  * Probes the two reviewed HTTPS origins at /api/health and separately samples
  * their trusted TLS certificates. Each check has a six-second absolute deadline.
@@ -12,6 +12,7 @@
  * No scheduling, email alert, deployment or downstream readiness is implied.
  */
 import { createHmac, randomUUID } from "node:crypto";
+import reviews from "../src/lib/runtime-reviews.json" with { type: "json" };
 import { isIP } from "node:net";
 import { connect } from "node:tls";
 
@@ -275,7 +276,7 @@ async function main() {
   }
   let targets, recordingKey;
   try {
-    if (process.env.HEALTH_MONITOR_TARGETS_REVIEWED !== "true") throw new Error("Unavailable.");
+    if (reviews.HEALTH_MONITOR_TARGETS_REVIEWED !== true) throw new Error("Unavailable.");
     targets = [
       ["public", origin(process.env.PUBLIC_SITE_URL)],
       ["admin", origin(process.env.APP_ORIGIN)],
@@ -287,7 +288,7 @@ async function main() {
           "HEALTH_INGEST_SIGNATURE_REVIEWED",
           "HEALTH_INGEST_TARGETS_REVIEWED",
           "HEALTH_PROBE_RECORDING_REVIEWED",
-        ].some((name) => process.env[name] !== "true") ||
+        ].some((name) => reviews[name] !== true) ||
         Object.keys(process.env).some((name) =>
           /DATABASE_URL|SERVICE_ROLE|SUPABASE_SECRET|PAYSTACK|BREVO|SMTP|INVITATION_ENVELOPE|DEPLOY_TOKEN|MQTT_PUBLISH/i.test(
             name,

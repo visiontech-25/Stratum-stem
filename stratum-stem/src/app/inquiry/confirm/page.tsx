@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { headers } from "next/headers";
 import { InquiryForm } from "@/components/inquiry-form";
 import { PublicPageShell } from "@/components/public-page-shell";
@@ -12,7 +13,7 @@ export const metadata = {
 
 /** GET stages a fragment only; confirmation consumption requires the explicit guarded form POST. */
 export default async function InquiryConfirmationPage() {
-  const access = inquiryPresentation(await headers(), process.env, "/inquiry/confirm");
+  const access = inquiryPresentation(await headers(), runtimeEnvironment(), "/inquiry/confirm");
   return (
     <PublicPageShell
       current="/contact"

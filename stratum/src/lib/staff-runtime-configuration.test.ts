@@ -29,6 +29,7 @@ function configured(overrides: Environment = {}): Environment {
     SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "p".repeat(24),
     ...Object.fromEntries(reviewGates.map((field) => [field, "true"])),
     STAFF_CSRF_SECRET: "s".repeat(64),
+    STAFF_TURNSTILE_SITE_KEY: "synthetic-site-key-00000",
     STAFF_DATABASE_URL: databaseUrl(),
     STAFF_DATABASE_CA_PEM: "-----BEGIN CERTIFICATE-----\nSYNTHETIC-NOT-A-CERTIFICATE",
     STAFF_RATE_LIMIT_REST_URL: "https://synthetic.upstash.io",
@@ -52,6 +53,10 @@ function expectFieldError(environment: Environment, field: string) {
 }
 
 describe("private runtime configuration (synthetic parser source; execution deferred)", () => {
+  it("requires the public CAPTCHA widget key after runtime reviews", () => {
+    for (const value of [undefined, "", "short", " invalid-site-key-00000", "x".repeat(129)])
+      expectFieldError(configured({ STAFF_TURNSTILE_SITE_KEY: value }), "STAFF_TURNSTILE_SITE_KEY");
+  });
   it("stays disabled for blank foundation even with all review gates set", () => {
     const environment = Object.fromEntries(reviewGates.map((field) => [field, "true"]));
     expect(readStaffRuntimeConfiguration({})).toEqual({ state: "disabled" });

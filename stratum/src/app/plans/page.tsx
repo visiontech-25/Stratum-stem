@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { PlanPortalControl } from "@/components/plan-portal-control";
@@ -25,7 +26,7 @@ export default async function PlansPage() {
         permission. Existing customer agreements retain their own immutable terms and prices. No
         provider account, recurrence or checkout is activated here.
       </p>
-      <PlanPortalControl enabled={readPlanRuntimeConfiguration(process.env) !== null} />
+      <PlanPortalControl enabled={readPlanRuntimeConfiguration(runtimeEnvironment()) !== null} />
     </main>
   );
 }

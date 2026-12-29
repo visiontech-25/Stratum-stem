@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -23,7 +24,7 @@ import { listAdmissionTotpFactors, verifyRightsStepUp } from "./staff-mfa";
 import { privateHandleDigest } from "./staff-session-database";
 import { requireStaffAttempt } from "./staff-abuse-control";
 function configuration() {
-  const config = readRightsConfiguration(process.env);
+  const config = readRightsConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }
@@ -122,24 +123,24 @@ export async function rightsPost(request: NextRequest) {
       (read.kind === "disclosures" ||
         command?.kind === "export_page" ||
         command?.kind === "release_page") &&
-      (process.env.RIGHTS_DATA_PAGES_SQL_REVIEWED !== "true" ||
-        process.env.RIGHTS_DATA_PAGES_REVIEWED !== "true" ||
-        process.env.RIGHTS_CONTACT_PAYMENT_SQL_REVIEWED !== "true" ||
-        process.env.RIGHTS_CONTACT_PAYMENT_REVIEWED !== "true")
+      (runtimeEnvironment().RIGHTS_DATA_PAGES_SQL_REVIEWED !== "true" ||
+        runtimeEnvironment().RIGHTS_DATA_PAGES_REVIEWED !== "true" ||
+        runtimeEnvironment().RIGHTS_CONTACT_PAYMENT_SQL_REVIEWED !== "true" ||
+        runtimeEnvironment().RIGHTS_CONTACT_PAYMENT_REVIEWED !== "true")
     )
       throw new RequestDenied(503);
     if (
       (read.kind === "retention_history" ||
         command?.kind === "retention" ||
         command?.kind === "hold") &&
-      process.env.RIGHTS_RETENTION_REVIEWED !== "true"
+      runtimeEnvironment().RIGHTS_RETENTION_REVIEWED !== "true"
     )
       throw new RequestDenied(503);
     if (
       (read.kind === "redaction_target" ||
         read.kind === "redactions" ||
         command?.kind === "redact_support") &&
-      process.env.RIGHTS_SUPPORT_REDACTION_REVIEWED !== "true"
+      runtimeEnvironment().RIGHTS_SUPPORT_REDACTION_REVIEWED !== "true"
     )
       throw new RequestDenied(503);
     if (
@@ -181,7 +182,7 @@ export async function rightsPost(request: NextRequest) {
       throw new RequestDenied(409);
     if (
       command?.kind === "correct" &&
-      (process.env.RIGHTS_CORRECTION_REVIEWED !== "true" ||
+      (runtimeEnvironment().RIGHTS_CORRECTION_REVIEWED !== "true" ||
         current.state !== "record" ||
         current.requestType !== "correction" ||
         current.status !== "reviewing" ||
@@ -190,7 +191,7 @@ export async function rightsPost(request: NextRequest) {
       throw new RequestDenied(409);
     if (
       command?.kind === "release_page" &&
-      (process.env.RIGHTS_ACCOUNT_RELEASE_REVIEWED !== "true" ||
+      (runtimeEnvironment().RIGHTS_ACCOUNT_RELEASE_REVIEWED !== "true" ||
         current.status !== "reviewing" ||
         !["access", "export"].includes(current.requestType))
     )

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { healthProbeBatch } from "../contracts/health-probe";
 import { recordHealthProbe } from "../database/health-probe-operations";
@@ -11,7 +12,7 @@ import { boundedBytes, privateJson } from "../security/http";
 export async function handleHealthProbe(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const configuration = readHealthProbeConfiguration(process.env);
+    const configuration = readHealthProbeConfiguration(runtimeEnvironment());
     if (!configuration) return privateJson({ state: "unavailable" }, 503);
     const url = new URL(request.url),
       timestamp = request.headers.get("x-stratum-health-timestamp") ?? "";

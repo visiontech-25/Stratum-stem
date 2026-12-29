@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { InvitationAcceptanceControl } from "@/components/invitation-acceptance-control";
@@ -27,8 +28,8 @@ export default function InvitationAcceptancePage() {
         </Link>
       </p>
       <InvitationAcceptanceControl
-        enabled={readInvitationAcceptanceConfiguration(process.env) !== null}
-        enrollmentEnabled={readStaffEnrollmentConfiguration(process.env) !== null}
+        enabled={readInvitationAcceptanceConfiguration(runtimeEnvironment()) !== null}
+        enrollmentEnabled={readStaffEnrollmentConfiguration(runtimeEnvironment()) !== null}
       />
       <p>
         Acceptance records the displayed current staff terms/privacy and proposed native access

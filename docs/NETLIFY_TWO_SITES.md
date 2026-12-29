@@ -73,6 +73,23 @@ The configuration-file row above identifies the file Netlify reads automatically
 Keep each site's environment settings separate. Server credentials for admin
 integrations belong to the admin project. Both sites can connect to the same
 Supabase project through their existing application configuration and permissions.
+Set `SUPABASE_DATABASE_URL` and `SUPABASE_DATABASE_CA_PEM` once on the admin site;
+selected SQL workflows supply only their own restricted `*_DATABASE_USER/PASSWORD`.
+The public site uses the same project's HTTPS API URL and forwards private SQL
+actions to admin; SQL login credentials belong only on the admin site.
+
+Environment variable names are identical locally and on Netlify. In each Netlify
+project, open its environment-variable settings and enter the names from that
+application's example. The admin example already contains the shared,
+credential-free PostgreSQL endpoint and public CA. Copy the certificate value
+as PEM text; the example uses quoted escaped newlines for dotenv storage.
+Add the existing restricted LOGIN credentials from the ignored local file to
+the admin site's private settings; passwords are not in the versioned example.
+Replace all local origins with the real HTTPS admin/public origins and redeploy
+after saving. [The remaining-setting checklist](REMAINING_ENV_VALUES.md) explains
+the still-blank values. Supabase Auth's Brevo SMTP login and SMTP key belong in
+Supabase's custom SMTP panel; the applications do not read those SMTP settings
+from Netlify.
 
 ## 4. Give each site its own domain
 

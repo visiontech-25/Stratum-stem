@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -23,7 +24,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { changeFaq, listFaqs, readFaqHistory } from "./faq-database";
 
 function configuration() {
-  const config = readFaqRuntimeConfiguration(process.env);
+  const config = readFaqRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }
@@ -122,7 +123,10 @@ export async function faqPost(request: NextRequest) {
     if (read && read.kind !== "history") throw new RequestDenied(400);
     const command =
       form.action === "change" ? faqCommand.parse(JSON.parse(form.command ?? "")) : null;
-    if ((read || command?.kind === "revert") && process.env.FAQ_HISTORY_REVERT_REVIEWED !== "true")
+    if (
+      (read || command?.kind === "revert") &&
+      runtimeEnvironment().FAQ_HISTORY_REVERT_REVIEWED !== "true"
+    )
       throw new RequestDenied(503);
     if (command && Buffer.byteLength(JSON.stringify(command), "utf8") > 16000)
       throw new RequestDenied(400);

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -76,7 +77,7 @@ function json(body: object, status = 200) {
 export async function publicRevalidationPost(request: Request): Promise<Response> {
   let attempted = false;
   try {
-    const env = process.env;
+    const env = runtimeEnvironment();
     if (
       [
         "PUBLIC_CACHE_INVALIDATION_REVIEWED",

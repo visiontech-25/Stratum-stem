@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 /**
  * Legacy server-environment normalization used only for independent inquiry-configuration identity matching.
  * It is not a public contact publication source: pages and the widget use public-contact-settings-reader.
@@ -57,7 +58,7 @@ export function normalizePhone(raw: string | undefined): string | null {
  * @returns Null for absent/invalid fields. Inquiry configuration uses only its independent email match.
  */
 export function getPublicContact(
-  env: Record<string, string | undefined> = process.env,
+  env: Record<string, string | undefined> = runtimeEnvironment(),
 ): PublicContact {
   return {
     whatsappUrl: normalizeWhatsAppUrl(env.PUBLIC_WHATSAPP_URL),

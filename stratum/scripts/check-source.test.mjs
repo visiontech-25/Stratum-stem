@@ -1,4 +1,6 @@
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { parseEnv } from "node:util";
 import { describe, expect, it } from "vitest";
 import {
   containsSecret,
@@ -65,6 +67,12 @@ describe("independent source boundary", () => {
 });
 
 describe("sanitized configuration and secret scans", () => {
+  it("accepts a public widget key by format without allowing a secret-key default", () => {
+    const key = "0x" + "a".repeat(20);
+    expect(() => validateBlankExample(`STAFF_TURNSTILE_SITE_KEY=${key}`)).not.toThrow();
+    expect(() => validateBlankExample(`STAFF_TURNSTILE_SECRET=${key}`)).toThrow();
+    expect(() => validateBlankExample("STAFF_TURNSTILE_SITE_KEY=not-a-widget-key")).toThrow();
+  });
   it("accepts blank unique example values and rejects duplicates or unknown defaults", () => {
     expect(() =>
       validateBlankExample("# Operator fills a separate local file\nAPP_ORIGIN=\nSUPABASE_URL=\n"),
@@ -87,6 +95,12 @@ describe("sanitized configuration and secret scans", () => {
       "SUPABASE_PUBLISHABLE_KEY=example-key",
       "STAFF_RATE_LIMIT_REST_TOKEN=example-token",
       "STAFF_DATABASE_URL=postgresql://user:password@host/db",
+      "STAFF_DATABASE_PASSWORD=synthetic-password",
+      "SUPABASE_DATABASE_URL=postgresql://user:password@host/db",
+      "SUPABASE_DATABASE_URL=postgresql://host/db?sslmode=disable",
+      "SUPABASE_DATABASE_URL=https://host/db",
+      "SUPABASE_DATABASE_URL=postgresql://host/db#fragment",
+      "SUPABASE_DATABASE_CA_PEM=not-a-certificate",
       "STAFF_AUTH_SCHEMA_REVIEWED=true",
       "RESEND_API_KEY=",
       "INQUIRY_RESEND_API_KEY=",
@@ -95,6 +109,16 @@ describe("sanitized configuration and secret scans", () => {
       "SUPABASE_URL=https://user:password@ualwfecuokvnwpshfudl.supabase.co",
     ])
       expect(() => validateBlankExample(`APP_ORIGIN=http://127.0.0.1:3001\n${value}`)).toThrow();
+  });
+  it("accepts the example's populated shared endpoint and public CA without allowing LOGIN passwords", async () => {
+    const text = await readFile(resolve(".env.example"), "utf8");
+    const values = parseEnv(text);
+    expect(Boolean(values.SUPABASE_DATABASE_URL)).toBe(true);
+    expect(Boolean(values.SUPABASE_DATABASE_CA_PEM)).toBe(true);
+    expect(() => validateBlankExample(text)).not.toThrow();
+    expect(() =>
+      validateBlankExample(`${text}\nUNDECLARED_DATABASE_PASSWORD=synthetic-password`),
+    ).toThrow();
   });
   it("recognizes sensitive key patterns without printing them", () => {
     expect(containsSecret("sb_" + "secret_" + "a".repeat(24))).toBe(true);

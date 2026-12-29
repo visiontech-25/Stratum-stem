@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { z } from "zod";
 import { billingEvidenceConfiguration } from "../security/billing-evidence-configuration";
@@ -14,7 +15,7 @@ import { boundedBytes, boundedResponseBytes, CustomerDenied, privateJson } from 
 export async function handleBillingWebhook(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const config = billingEvidenceConfiguration(process.env);
+    const config = billingEvidenceConfiguration(runtimeEnvironment());
     if (!config) throw new CustomerDenied(503);
     const url = new URL(request.url);
     if (

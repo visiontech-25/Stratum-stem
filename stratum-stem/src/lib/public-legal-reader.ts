@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { z } from "zod";
 import { createHash } from "node:crypto";
@@ -24,8 +25,9 @@ async function projection(
   args: object,
 ): Promise<Projection> {
   if (
-    !publicLegalEnabled(process.env) ||
-    (operation !== "read_published_legal" && process.env.PUBLIC_LEGAL_HISTORY_REVIEWED !== "true")
+    !publicLegalEnabled(runtimeEnvironment()) ||
+    (operation !== "read_published_legal" &&
+      runtimeEnvironment().PUBLIC_LEGAL_HISTORY_REVIEWED !== "true")
   )
     return { state: "disabled" };
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined, response: Response | undefined;
@@ -42,7 +44,7 @@ async function projection(
   );
   const wait = <T>(work: Promise<T>): Promise<T> => Promise.race([work, cancelled]);
   try {
-    const foundation = readFoundationConfiguration(process.env);
+    const foundation = readFoundationConfiguration(runtimeEnvironment());
     if (foundation.state !== "configured") return { state: "disabled" };
     const pending = fetch(`${foundation.supabaseUrl}/rest/v1/rpc/${operation}`, {
       method: "POST",

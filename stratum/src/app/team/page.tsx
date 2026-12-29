@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { ProfilePortalControl } from "@/components/profile-portal-control";
@@ -29,7 +30,7 @@ export default async function TeamPublicationPage() {
       </p>
       <ProfilePortalControl
         scope="team"
-        enabled={readProfileRuntimeConfiguration(process.env) !== null}
+        enabled={readProfileRuntimeConfiguration(runtimeEnvironment()) !== null}
       />
     </main>
   );

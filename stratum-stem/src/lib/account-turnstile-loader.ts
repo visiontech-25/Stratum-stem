@@ -55,8 +55,10 @@ export function createAccountTurnstileLoader(document: Document, readApi: () => 
             throw new AccountCaptchaUnavailable();
           script = document.createElement("script");
           script.src = ACCOUNT_TURNSTILE_SCRIPT;
-          script.async = true;
-          script.defer = true;
+          // Turnstile rejects ready() with async/defer, even after the load event.
+          // Dynamic scripts default to async; this one is inserted only on user action.
+          script.async = false;
+          script.defer = false;
           script.nonce = policy.nonce;
           script.referrerPolicy = "no-referrer";
           script.setAttribute("data-account-turnstile-loader", "explicit");

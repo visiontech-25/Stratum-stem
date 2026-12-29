@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -10,10 +11,12 @@ import {
  * @returns Valid existing staff/TLS configuration or null, without a network request or activation.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readAuditRuntimeConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ): StaffRuntimeConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (
     ["AUDIT_SQL_REVIEWED", "AUDIT_PROCESS_ISOLATION_REVIEWED", "AUDIT_REDACTION_REVIEWED"].some(
       (key) => !adminReviewComplete(environment, key),

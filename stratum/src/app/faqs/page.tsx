@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { FaqPortalControl } from "@/components/faq-portal-control";
@@ -11,7 +12,7 @@ export const metadata = { title: "FAQ publication", robots: { index: false, foll
 /** FAQ editor behind live private admission; each private read/change retains its native FAQ authority check. */
 export default async function FaqsPage() {
   if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
-  const enabled = readFaqRuntimeConfiguration(process.env) !== null;
+  const enabled = readFaqRuntimeConfiguration(runtimeEnvironment()) !== null;
   return (
     <main id="main" className="page-gutter">
       <h1>FAQ publication</h1>
@@ -31,7 +32,7 @@ export default async function FaqsPage() {
       </p>
       <FaqPortalControl
         enabled={enabled}
-        historyEnabled={enabled && process.env.FAQ_HISTORY_REVERT_REVIEWED === "true"}
+        historyEnabled={enabled && runtimeEnvironment().FAQ_HISTORY_REVERT_REVIEWED === "true"}
       />
     </main>
   );

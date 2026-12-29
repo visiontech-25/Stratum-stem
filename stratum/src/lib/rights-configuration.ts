@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -9,10 +10,12 @@ import {
  * @returns Configuration or null. Review switches do not prove isolation, verify stored contacts or fulfill customer rights.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readRightsConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): StaffRuntimeConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "RIGHTS_SQL_REVIEWED",

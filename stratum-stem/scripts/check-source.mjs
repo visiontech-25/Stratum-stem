@@ -53,6 +53,7 @@ export function validateManifest(manifest) {
 /** Exact nonsecret local setup defaults allowed in the versioned example; no credentials or approvals. */
 export const SAFE_EXAMPLE_DEFAULTS = Object.freeze({
   NEXT_PUBLIC_APP_ORIGIN: "http://127.0.0.1:3000",
+  ADMIN_API_ORIGIN: "http://127.0.0.1:3001",
   NEXT_PUBLIC_SUPABASE_URL: "https://ualwfecuokvnwpshfudl.supabase.co",
   ACCOUNT_ABUSE_NAMESPACE: "stratum-public-local",
   ACCOUNT_TRUSTED_NETWORK_HEADER: "x-real-ip",
@@ -79,6 +80,10 @@ export function validateBlankExample(text) {
       /(?:^|_)RESEND_/.test(match[1]) ||
       (match[2] !== "" &&
         !(match[1].endsWith("_REVIEWED") && match[2] === "false") &&
+        !(
+          match[1] === "NEXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY" &&
+          /^0x[A-Za-z0-9_-]{18,126}$/.test(match[2])
+        ) &&
         !(
           Object.hasOwn(SAFE_EXAMPLE_DEFAULTS, match[1]) &&
           SAFE_EXAMPLE_DEFAULTS[match[1]] === match[2]

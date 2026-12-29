@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { StaffPolicyControl } from "@/components/staff-policy-control";
@@ -21,7 +22,7 @@ export default function StaffPolicyPage() {
         membership, native verified TOTP and revocation checks, but does not require the private
         admission it helps unlock.
       </p>
-      <StaffPolicyControl enabled={readStaffPolicyConfiguration(process.env) !== null} />
+      <StaffPolicyControl enabled={readStaffPolicyConfiguration(runtimeEnvironment()) !== null} />
       <Link className="text-link" href="/mfa">
         Return to separate MFA admission
       </Link>

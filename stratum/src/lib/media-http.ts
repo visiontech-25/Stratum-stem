@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -30,7 +31,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { changeMedia, listMedia, readMediaHistory } from "./media-database";
 
 function configuration() {
-  const config = readMediaRuntimeConfiguration(process.env);
+  const config = readMediaRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }
@@ -143,7 +144,7 @@ export async function mediaPost(request: NextRequest, portal: MediaPortal) {
       throw new RequestDenied(400);
     if (
       (read || command?.kind === "revert") &&
-      process.env.MEDIA_HISTORY_REVERT_REVIEWED !== "true"
+      runtimeEnvironment().MEDIA_HISTORY_REVERT_REVIEWED !== "true"
     )
       throw new RequestDenied(503);
     const handle = uniqueCookie(request, staffCookieName(config, "session"));

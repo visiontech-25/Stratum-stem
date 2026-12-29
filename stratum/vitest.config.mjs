@@ -1,7 +1,14 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import nextConfig from "./next.config.ts";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "server-only": fileURLToPath(new URL("./tests/server-only.mjs", import.meta.url)),
+    },
+  },
   test: {
     environment: "node",
     // Match the installed NextRequest switch emitted by Next for this reviewed config option.

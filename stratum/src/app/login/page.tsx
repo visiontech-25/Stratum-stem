@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Brand } from "@/components/brand";
 import { StaffLogin } from "@/components/staff-login";
 import { staffRuntimeAvailable } from "@/lib/staff-http";
@@ -12,8 +13,10 @@ export const metadata: Metadata = {
     "Private Stratum Stem administration. Sign-in does not confer membership; configured requests are not operational verification.",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
   const available = staffRuntimeAvailable();
+  const nonce = (await headers()).get("x-nonce") ?? "";
+  const siteKey = available ? process.env.STAFF_TURNSTILE_SITE_KEY : undefined;
   return (
     <>
       <a className="skip-link" href="#main">
@@ -44,7 +47,7 @@ export default function LoginPage() {
             <h2 id="sign-in-title">Team sign-in</h2>
             <p>Enter your email and password, or continue with Google.</p>
           </div>
-          <StaffLogin enabled={available} />
+          <StaffLogin enabled={available} captcha={siteKey ? { siteKey, nonce } : undefined} />
         </section>
       </main>
     </>

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { accountConfiguration, accountJson, accountPostContext } from "./account-http";
@@ -26,7 +27,7 @@ export async function paymentPost(request: NextRequest): Promise<NextResponse> {
     | undefined;
   try {
     const configuration = accountConfiguration(),
-      forwarding = paymentForwardingConfiguration(process.env, configuration);
+      forwarding = paymentForwardingConfiguration(runtimeEnvironment(), configuration);
     if (request.nextUrl.pathname !== "/api/account/payments" || request.nextUrl.search)
       throw new AccountRequestDenied(400);
     const context = await accountPostContext(request, ["command"]);

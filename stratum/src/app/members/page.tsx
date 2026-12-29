@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -21,7 +22,7 @@ export default async function MembersPage() {
         available. Access changes require exact version and fresh own TOTP and revoke the target’s
         old sessions immediately.
       </p>
-      <MemberControl enabled={readMemberConfiguration(process.env) !== null} />
+      <MemberControl enabled={readMemberConfiguration(runtimeEnvironment()) !== null} />
       <p>
         Invitations and intended-identity acceptance use a separate reviewed lifecycle. Directory
         access never sends invitations, establishes membership or approves team publication.

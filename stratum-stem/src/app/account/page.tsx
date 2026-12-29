@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { Brand } from "@/components/brand";
@@ -27,30 +28,30 @@ export default function AccountPage() {
   let reminderOperationsEnabled = false;
   let checkoutOperationsEnabled = false;
   try {
-    const account = readAccountRuntimeConfiguration(process.env);
+    const account = readAccountRuntimeConfiguration(runtimeEnvironment());
     if (account.state === "enabled") {
       sessionOperationsEnabled = true;
       try {
-        customerForwardingConfiguration(process.env, account);
+        customerForwardingConfiguration(runtimeEnvironment(), account);
         customerOperationsEnabled = true;
       } catch {
         /* Customer prerequisites do not disable otherwise configured session controls. */
       }
       try {
-        const forwarding = paymentForwardingConfiguration(process.env, account);
+        const forwarding = paymentForwardingConfiguration(runtimeEnvironment(), account);
         paymentOperationsEnabled = true;
         reminderOperationsEnabled = forwarding.remindersReviewed;
       } catch {
         /* Owned payment configuration is separate from account/session authority. */
       }
       try {
-        checkoutForwardingConfiguration(process.env, account);
+        checkoutForwardingConfiguration(runtimeEnvironment(), account);
         checkoutOperationsEnabled = true;
       } catch {
         /* Checkout prerequisites never enable the owned reader or another payment method. */
       }
       try {
-        accountCredentialConfiguration(process.env, account);
+        accountCredentialConfiguration(runtimeEnvironment(), account);
         credentialOperationsEnabled = true;
       } catch {
         /* Credential prerequisites do not authorize or disable unrelated workflows. */
@@ -142,7 +143,7 @@ export default function AccountPage() {
             checkoutEnabled={checkoutOperationsEnabled}
             googlePayEnabled={
               checkoutOperationsEnabled &&
-              process.env.ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED === "true"
+              runtimeEnvironment().ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED === "true"
             }
             reminderEnabled={reminderOperationsEnabled}
           />
@@ -151,24 +152,25 @@ export default function AccountPage() {
             customerEnabled={customerOperationsEnabled}
             credentialEnabled={credentialOperationsEnabled}
             customerHistoryEnabled={
-              customerOperationsEnabled && process.env.ACCOUNT_CUSTOMER_HISTORY_REVIEWED === "true"
+              customerOperationsEnabled &&
+              runtimeEnvironment().ACCOUNT_CUSTOMER_HISTORY_REVIEWED === "true"
             }
             customerSupportEnabled={
               customerOperationsEnabled &&
-              process.env.ACCOUNT_CUSTOMER_SUPPORT_THREAD_REVIEWED === "true"
+              runtimeEnvironment().ACCOUNT_CUSTOMER_SUPPORT_THREAD_REVIEWED === "true"
             }
             customerRightsHistoryEnabled={
               customerOperationsEnabled &&
-              process.env.ACCOUNT_CUSTOMER_HISTORY_REVIEWED === "true" &&
-              process.env.ACCOUNT_CUSTOMER_RIGHTS_HISTORY_REVIEWED === "true"
+              runtimeEnvironment().ACCOUNT_CUSTOMER_HISTORY_REVIEWED === "true" &&
+              runtimeEnvironment().ACCOUNT_CUSTOMER_RIGHTS_HISTORY_REVIEWED === "true"
             }
             customerRightsDeliveryEnabled={
               customerOperationsEnabled &&
-              process.env.ACCOUNT_CUSTOMER_RIGHTS_DELIVERY_REVIEWED === "true"
+              runtimeEnvironment().ACCOUNT_CUSTOMER_RIGHTS_DELIVERY_REVIEWED === "true"
             }
             customerServiceClosureEnabled={
               customerOperationsEnabled &&
-              process.env.ACCOUNT_CUSTOMER_SERVICE_CLOSURE_REVIEWED === "true"
+              runtimeEnvironment().ACCOUNT_CUSTOMER_SERVICE_CLOSURE_REVIEWED === "true"
             }
           />
         </section>

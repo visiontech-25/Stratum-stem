@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -21,7 +22,10 @@ export default async function NoticesPage() {
         New/unhandled inquiries and recorded uncertain deliveries need explicit attention. No staff
         email, desktop or phone push is sent. Other system-event producers are not yet implemented.
       </p>
-      <InquiryPortalControl enabled={inquiryStaffConfiguration(process.env) !== null} noticesOnly />
+      <InquiryPortalControl
+        enabled={inquiryStaffConfiguration(runtimeEnvironment()) !== null}
+        noticesOnly
+      />
       <h2>Subscription receipt inspection</h2>
       <p>
         This separate explicit billing read requires current native billing authority. It is a
@@ -30,7 +34,7 @@ export default async function NoticesPage() {
         destination or inbox delivery. Unknown must not resend.
       </p>
       <BillingPortalControl
-        enabled={readBillingRuntimeConfiguration(process.env) !== null}
+        enabled={readBillingRuntimeConfiguration(runtimeEnvironment()) !== null}
         receiptsOnly
       />
       <a href="/billing">Open guarded payment reconciliation</a>

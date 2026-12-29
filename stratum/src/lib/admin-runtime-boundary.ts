@@ -1,3 +1,5 @@
+import { sharedDatabaseEndpointValid } from "./supabase-database-configuration";
+
 type Environment = Readonly<Record<string, string | undefined>>;
 
 const databases = new Set(
@@ -65,8 +67,11 @@ const credentials = new Set([
   "HEALTH_INGEST_HMAC_KEY",
   "INQUIRY_BREVO_API_KEY",
   "INQUIRY_BUDGET_SECRET",
+  "INQUIRY_DELIVERY_KEY",
   "INQUIRY_INGRESS_KEY",
+  "INQUIRY_PROVIDER_CORRELATION_SECRET",
   "INQUIRY_RATE_LIMIT_REST_TOKEN",
+  "INQUIRY_WEBHOOK_TOKEN",
   "INVITATION_BREVO_API_KEY",
   "INVITATION_DELIVERY_KEY",
   "INVITATION_ENVELOPE_KEY",
@@ -132,6 +137,7 @@ export function adminReviewComplete(environment: Environment, gate: string): boo
  * containing token/key/secret/password markers, privileged/deployment/actuation credentials and malformed
  * or privileged database connections. Name checks cannot identify arbitrary credential aliases.
  * @remarks Shared code can access other admin credentials; separate grants and parsed objects are not process isolation.
+ * Credential-free shared Supabase endpoint/CA settings are allowed in either model; capability URL checks remain unchanged.
  */
 export function adminRuntimeCredentialConflict(
   environment: Environment,
@@ -142,7 +148,11 @@ export function adminRuntimeCredentialConflict(
   if (!value) return false;
   const selected = model(environment);
   if (selected === null) return true;
+  if (name === "SUPABASE_DATABASE_URL") return !sharedDatabaseEndpointValid(value);
+  if (name === "SUPABASE_DATABASE_CA_PEM") return !value.includes("-----BEGIN CERTIFICATE-----");
   if (selected === "isolated") return isolatedConflict;
+  // Only this public widget key is exempt from shared credential-name rejection.
+  if (name === "STAFF_TURNSTILE_SITE_KEY") return !/^[A-Za-z0-9_-]{20,128}$/.test(value);
   if (privileged.test(name)) return true;
   if (/DATABASE_URL$/i.test(name)) {
     if (!databases.has(name)) return true;

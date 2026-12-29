@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -38,7 +39,7 @@ import {
   changeBillingCost,
 } from "./billing-database";
 function configuration() {
-  const config = readBillingRuntimeConfiguration(process.env);
+  const config = readBillingRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }
@@ -138,7 +139,10 @@ export async function billingPost(request: NextRequest): Promise<NextResponse> {
         ? billingCostCommand.parse(rawCommand)
         : null;
     const command = form.action === "change" && !cost ? billingCommand.parse(rawCommand) : null;
-    if (command?.kind === "record_completed_refund" && !billingCompletedRefundReviewed(process.env))
+    if (
+      command?.kind === "record_completed_refund" &&
+      !billingCompletedRefundReviewed(runtimeEnvironment())
+    )
       throw new RequestDenied(503);
     const rawRead: unknown = command || cost ? null : JSON.parse(form.read ?? "");
     const report = cost
@@ -149,7 +153,7 @@ export async function billingPost(request: NextRequest): Promise<NextResponse> {
           ["sheet", "sheet_export", "costs", "cost_record"].includes(String(rawRead.kind))
         ? billingSheetRead.parse(rawRead)
         : null;
-    if (report && !billingSheetReviewed(process.env)) throw new RequestDenied(503);
+    if (report && !billingSheetReviewed(runtimeEnvironment())) throw new RequestDenied(503);
     const read = report
       ? null
       : command
@@ -223,7 +227,7 @@ export async function billingPost(request: NextRequest): Promise<NextResponse> {
       before.state !== "record" ||
       !before.evidence ||
       !(
-        (billingCompletedRefundReviewed(process.env) &&
+        (billingCompletedRefundReviewed(runtimeEnvironment()) &&
           billingHasRefundableCollection(before.evidence)) ||
         (before.evidence.record.method === "mpesa_till" &&
           before.evidence.record.allowedMethods.manual &&

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -22,7 +23,7 @@ import { privateHandleDigest } from "./staff-session-database";
 import { readAudit } from "./audit-database";
 
 function configuration() {
-  const config = readAuditRuntimeConfiguration(process.env);
+  const config = readAuditRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

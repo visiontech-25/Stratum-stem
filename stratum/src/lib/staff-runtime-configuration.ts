@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import { readFoundationConfiguration, ConfigurationError } from "./configuration";
 
@@ -17,8 +18,10 @@ const REVIEW_GATES = [
  * @param environment Server values; isolated reviews are the default, with an explicit reviewed shared admin alternative.
  * @returns Disabled until foundation/reviews are ready, or a private configuration for the staff capability only.
  * @throws ConfigurationError with setting names only for malformed required values after reviews pass.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readStaffRuntimeConfiguration(environment: Environment) {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   const foundation = readFoundationConfiguration(environment);
   if (
     foundation.state !== "configured" ||
@@ -58,6 +61,8 @@ export function readStaffRuntimeConfiguration(environment: Environment) {
     throw new ConfigurationError(["STAFF_RATE_LIMIT_REST_TOKEN"]);
   if (secret.length < 43 || secret.length > 128 || /[^A-Za-z0-9_-]/.test(secret))
     throw new ConfigurationError(["STAFF_CSRF_SECRET"]);
+  if (!/^[A-Za-z0-9_-]{20,128}$/.test(environment.STAFF_TURNSTILE_SITE_KEY ?? ""))
+    throw new ConfigurationError(["STAFF_TURNSTILE_SITE_KEY"]);
   if (!ca.includes("-----BEGIN CERTIFICATE-----"))
     throw new ConfigurationError(["STAFF_DATABASE_CA_PEM"]);
   try {

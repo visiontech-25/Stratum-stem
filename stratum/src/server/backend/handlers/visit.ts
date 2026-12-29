@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { visitEvent } from "../contracts/visit";
 import { recordVisit } from "../database/visit-operations";
@@ -11,7 +12,7 @@ import { boundedBytes, privateJson } from "../security/http";
 export async function handleVisit(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const configuration = readVisitConfiguration(process.env);
+    const configuration = readVisitConfiguration(runtimeEnvironment());
     if (!configuration) return privateJson({ state: "unavailable" }, 503);
     const url = new URL(request.url),
       timestamp = request.headers.get("x-stratum-visits-timestamp") ?? "";

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { StaffReconciliationControl } from "@/components/staff-reconciliation-control";
@@ -22,7 +23,7 @@ export default function StaffReconciliationPage() {
         Auth sign-out before a genuinely new sign-in.
       </p>
       <StaffReconciliationControl
-        enabled={readStaffReconciliationConfiguration(process.env) !== null}
+        enabled={readStaffReconciliationConfiguration(runtimeEnvironment()) !== null}
       />
       <p>
         If you have lost your password, verified email access or authenticator, do not use initial

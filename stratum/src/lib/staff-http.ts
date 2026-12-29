@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { type NextRequest, NextResponse } from "next/server";
@@ -55,14 +56,14 @@ import { parseStaffMfaFailure, type StaffClientCommand } from "./staff-response-
 export type StaffPostAction = "password" | "google" | "admit" | "sessions" | "cancel" | "factors";
 
 function configuration(): StaffRuntimeConfiguration {
-  const result = readStaffRuntimeConfiguration(process.env);
+  const result = readStaffRuntimeConfiguration(runtimeEnvironment());
   if (result.state !== "enabled") throw new RequestDenied(503);
   return result;
 }
 
 export function staffRuntimeAvailable(): boolean {
   try {
-    return readStaffRuntimeConfiguration(process.env).state === "enabled";
+    return readStaffRuntimeConfiguration(runtimeEnvironment()).state === "enabled";
   } catch {
     return false;
   }
@@ -165,7 +166,7 @@ export async function staffPost(request: NextRequest, action: StaffPostAction) {
     requireMutationOrigin(request, config.appOrigin);
     const allowed =
       action === "password"
-        ? ["csrf", "email", "password"]
+        ? ["csrf", "email", "password", "captcha_token"]
         : action === "admit"
           ? ["csrf", "code", "factor_id"]
           : action === "sessions"

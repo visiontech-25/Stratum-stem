@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 
 import { NextResponse, type NextRequest } from "next/server";
@@ -24,7 +25,7 @@ import { accountNetworkAddress } from "./account-network";
 import { accountCaptchaBinding } from "./account-captcha";
 
 export function accountConfiguration(): AccountRuntimeConfiguration {
-  const configuration = readAccountRuntimeConfiguration(process.env);
+  const configuration = readAccountRuntimeConfiguration(runtimeEnvironment());
   if (configuration.state !== "enabled") throw new AccountRequestDenied(503);
   return configuration;
 }

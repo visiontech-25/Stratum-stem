@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 /** Availability inspection only: no Auth, cookie, CSRF or identity operation while rendering. */
 export default async function LoginPage() {
-  const access = accountInitiationPresentation(await headers(), process.env);
+  const access = accountInitiationPresentation(await headers(), runtimeEnvironment());
   const available = access.state === "ready";
   return (
     <>

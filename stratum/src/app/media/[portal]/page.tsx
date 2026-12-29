@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
@@ -17,7 +18,7 @@ export default async function MediaPortalPage({ params }: { params: Promise<{ po
   const result = mediaPortal.safeParse((await params).portal);
   if (!result.success) notFound();
   const portal = result.data;
-  const enabled = readMediaRuntimeConfiguration(process.env) !== null;
+  const enabled = readMediaRuntimeConfiguration(runtimeEnvironment()) !== null;
   return (
     <main className="page-gutter">
       <h1>{portal === "images" ? "Image links" : `${portal} video links`}</h1>
@@ -37,7 +38,7 @@ export default async function MediaPortalPage({ params }: { params: Promise<{ po
       <MediaPortalControl
         portal={portal}
         enabled={enabled}
-        historyEnabled={enabled && process.env.MEDIA_HISTORY_REVERT_REVIEWED === "true"}
+        historyEnabled={enabled && runtimeEnvironment().MEDIA_HISTORY_REVERT_REVIEWED === "true"}
       />
     </main>
   );

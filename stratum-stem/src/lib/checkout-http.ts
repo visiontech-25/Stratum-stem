@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { type NextRequest, NextResponse } from "next/server";
 import { accountConfiguration, accountJson, accountPostContext } from "./account-http";
@@ -28,7 +29,7 @@ export async function checkoutPost(request: NextRequest): Promise<NextResponse> 
     "paystack_initialize";
   try {
     const account = accountConfiguration(),
-      forwarding = checkoutForwardingConfiguration(process.env, account);
+      forwarding = checkoutForwardingConfiguration(runtimeEnvironment(), account);
     if (request.nextUrl.pathname !== "/api/account/checkout" || request.nextUrl.search)
       throw new AccountRequestDenied(400);
     const context = await accountPostContext(request, ["command"]);
@@ -42,7 +43,7 @@ export async function checkoutPost(request: NextRequest): Promise<NextResponse> 
     operation = command.kind;
     if (
       command.kind === "paystack_initialize" &&
-      process.env.ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED !== "true"
+      runtimeEnvironment().ACCOUNT_CHECKOUT_GOOGLE_PAY_REVIEWED !== "true"
     )
       throw new AccountRequestDenied(503);
     await requireCustomerNetworkAttempt(account, context.network, request.signal);

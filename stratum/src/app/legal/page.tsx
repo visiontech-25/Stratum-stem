@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { LegalPortalControl } from "@/components/legal-portal-control";
@@ -29,7 +30,7 @@ export default async function LegalPage() {
         existing policies referencing it become unavailable until separately reviewed policy work is
         complete. Plan displays tied to retired terms also disappear.
       </p>
-      <LegalPortalControl enabled={readLegalRuntimeConfiguration(process.env) !== null} />
+      <LegalPortalControl enabled={readLegalRuntimeConfiguration(runtimeEnvironment()) !== null} />
     </main>
   );
 }

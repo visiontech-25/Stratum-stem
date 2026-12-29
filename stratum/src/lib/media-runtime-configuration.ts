@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -15,10 +16,12 @@ export type MediaRuntimeConfiguration = StaffRuntimeConfiguration & {
  * @remarks Site/function isolation and Free durable budgets remain external activation prerequisites.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readMediaRuntimeConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ): MediaRuntimeConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (
     [
       "MEDIA_SQL_REVIEWED",

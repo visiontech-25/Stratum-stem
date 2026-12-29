@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { PublicPageShell } from "@/components/public-page-shell";
@@ -14,7 +15,7 @@ export const revalidate = 0;
 
 /** Accompanied-visit preference request using existing inquiries; never grants location access or attendance. */
 export default async function WorkshopVisitPage() {
-  const access = inquiryPresentation(await headers(), process.env, "/workshop-visit");
+  const access = inquiryPresentation(await headers(), runtimeEnvironment(), "/workshop-visit");
   const links = await readPublishedContent("links");
   return (
     <PublicPageShell

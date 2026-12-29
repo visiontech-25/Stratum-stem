@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
@@ -26,7 +27,7 @@ import { verifyStaffIdentity, requireStaffIdentityRequest } from "./staff-live-i
 import { listAdmissionTotpFactors, verifyInvitationAcceptanceStepUp } from "./staff-mfa";
 import { requireStaffAttempt } from "./staff-abuse-control";
 function configuration() {
-  const config = readInvitationAcceptanceConfiguration(process.env);
+  const config = readInvitationAcceptanceConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

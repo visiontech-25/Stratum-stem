@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -32,8 +33,8 @@ type LegalAudience = "customer" | "staff";
 function configuration(audience: LegalAudience) {
   const config =
     audience === "staff"
-      ? readStaffLegalConfiguration(process.env)
-      : readLegalRuntimeConfiguration(process.env);
+      ? readStaffLegalConfiguration(runtimeEnvironment())
+      : readLegalRuntimeConfiguration(runtimeEnvironment());
   if (!config) throw new RequestDenied(503);
   return config;
 }

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -19,8 +20,8 @@ import { boundedBytes, boundedResponseBytes, CustomerDenied, privateJson } from 
 export async function handleInvitationDelivery(request: Request): Promise<Response> {
   let dispatched = false;
   try {
-    const config = readInvitationDeliveryConfiguration(process.env);
-    if (!config || process.env.INVITATION_RECIPIENT_ACCEPTANCE_REVIEWED !== "true")
+    const config = readInvitationDeliveryConfiguration(runtimeEnvironment());
+    if (!config || runtimeEnvironment().INVITATION_RECIPIENT_ACCEPTANCE_REVIEWED !== "true")
       throw new CustomerDenied(503);
     const url = new URL(request.url);
     if (

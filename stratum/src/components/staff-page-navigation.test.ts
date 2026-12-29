@@ -50,7 +50,10 @@ describe("staff entry-page navigation source wiring", () => {
     );
   });
   it.each([
-    ["/login", "<StaffLogin enabled={available} />"],
+    [
+      "/login",
+      "<StaffLogin enabled={available} captcha={siteKey ? { siteKey, nonce } : undefined} />",
+    ],
     ["/mfa", "<StaffMfa />"],
   ])("withholds private navigation on %s while retaining its request gate", (current, control) => {
     const page = source(`../app${current}/page.tsx`);

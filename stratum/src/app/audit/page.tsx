@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -29,7 +30,7 @@ export default async function AuditPage() {
         data is unavailable; these measurements do not establish visits, recent activity or service
         health.
       </p>
-      <AuditPortalControl enabled={readAuditRuntimeConfiguration(process.env) !== null} />
+      <AuditPortalControl enabled={readAuditRuntimeConfiguration(runtimeEnvironment()) !== null} />
     </main>
   );
 }

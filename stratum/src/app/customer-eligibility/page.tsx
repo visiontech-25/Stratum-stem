@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
@@ -24,7 +25,7 @@ export default async function CustomerEligibilityPage() {
         email-only identity, account creation or automatic consent is available.
       </p>
       <CustomerEligibilityControl
-        enabled={readCustomerEligibilityConfiguration(process.env) !== null}
+        enabled={readCustomerEligibilityConfiguration(runtimeEnvironment()) !== null}
       />
       <p>
         Customer sign-in, onboarding and exact current terms/privacy acknowledgement remain

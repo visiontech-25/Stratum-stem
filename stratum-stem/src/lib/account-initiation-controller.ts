@@ -60,6 +60,10 @@ export type AccountInitiationView =
         | "resend_requested"
         | "recovery_requested"
         | "denied"
+        | "session_conflict"
+        | "rate_limited"
+        | "google_unavailable"
+        | "google_denied"
         | "cleanup"
         | "unknown";
     }
@@ -85,6 +89,14 @@ export const accountInitiationMessages: Record<AccountInitiationView["state"], s
   recovery_requested: `${ACCOUNT_RECOVERY_MESSAGE} Do not repeat this request.`,
   provider_redirect:
     "The provider destination was validated. Use the explicit link to continue to Google sign-in. No customer account or terms acceptance has been created.",
+  session_conflict:
+    "This browser may already be signed in. Open the Account page and check your session before starting another Google sign-in.",
+  rate_limited:
+    "Too many sign-in attempts. Wait a few minutes before starting again. Google was not opened.",
+  google_unavailable:
+    "Google sign-in is temporarily unavailable on this site. Google was not opened. Try again later.",
+  google_denied:
+    "This site could not verify the Google sign-in request. Google was not opened. Reload this page for a fresh security check.",
   denied: "This account request was not accepted. It will not be automatically retried.",
   cleanup:
     "The provider acknowledged cleanup of this attempted sign-in. No customer onboarding or terms acceptance was completed. This request will not be retried.",
@@ -284,6 +296,14 @@ export function createAccountInitiationController(
           publish({ state: "resend_requested" });
         else if (reply.state === "recovery_requested" && command === "recover")
           publish({ state: "recovery_requested" });
+        else if (
+          command === "google" &&
+          (reply.state === "session_conflict" ||
+            reply.state === "rate_limited" ||
+            reply.state === "google_unavailable" ||
+            reply.state === "google_denied")
+        )
+          publish({ state: reply.state });
         else if (reply.state === "denied") publish({ state: "denied" });
         else if (reply.state === "cleanup")
           publish({ state: reply.provider === "provider_acknowledged" ? "cleanup" : "unknown" });

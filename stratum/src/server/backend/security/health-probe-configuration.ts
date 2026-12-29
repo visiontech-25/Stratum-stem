@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -18,10 +19,12 @@ export type HealthProbeConfiguration = Readonly<{
  * @returns Narrow configuration, or null for absent reviews, competing secrets or malformed endpoints/credentials.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readHealthProbeConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): HealthProbeConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "HEALTH_INGEST_SQL_REVIEWED",

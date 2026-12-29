@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import { DocumentLink } from "@/components/document-link";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 /** Renders an explicit completion form without reading or exchanging the sealed Auth handoff. */
 export default async function ResetPasswordPage() {
-  const enabled = accountRecoveryPresentation(await headers(), process.env);
+  const enabled = accountRecoveryPresentation(await headers(), runtimeEnvironment());
   return (
     <>
       <a className="skip-link" href="#main">

@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { StaffEnrollmentControl } from "@/components/staff-enrollment-control";
@@ -22,7 +23,9 @@ export default function StaffEnrollmentPage() {
         Auth session and no existing factor/admission history are required. Pending setup creates no
         staff membership or private access.
       </p>
-      <StaffEnrollmentControl enabled={readStaffEnrollmentConfiguration(process.env) !== null} />
+      <StaffEnrollmentControl
+        enabled={readStaffEnrollmentConfiguration(runtimeEnvironment()) !== null}
+      />
       <p>
         <Link className="text-link" href="/staff-policy">
           Separate current staff policy acknowledgement

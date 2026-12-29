@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "../../../lib/supabase-database-configuration";
 import {
   adminReviewComplete,
   adminRuntimeCredentialConflict,
@@ -19,10 +20,12 @@ export type VisitConfiguration = Readonly<{
  * @returns Narrow configuration or null. Actual policy, TLS, quotas and runtime isolation require independent evidence.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readVisitConfiguration(
   env: Readonly<Record<string, string | undefined>>,
 ): VisitConfiguration | null {
+  env = sharedSupabaseDatabaseEnvironment(env);
   if (
     [
       "VISITS_SQL_REVIEWED",

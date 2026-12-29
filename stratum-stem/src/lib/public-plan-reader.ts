@@ -1,3 +1,4 @@
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 import "server-only";
 import { z } from "zod";
 import { readFoundationConfiguration } from "./configuration";
@@ -9,7 +10,7 @@ import { publicPlan, publicPlanEnabled, type PublicPlanResult } from "./public-p
  * 4 MiB byte ceiling and max100 plans bound the response; no cache or visitor-selected feed.
  */
 export async function readPublishedPlans(): Promise<PublicPlanResult> {
-  if (!publicPlanEnabled(process.env)) return { state: "disabled" };
+  if (!publicPlanEnabled(runtimeEnvironment())) return { state: "disabled" };
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined, response: Response | undefined;
   const controller = new AbortController(),
     timer = setTimeout(() => controller.abort(), 6000);
@@ -24,7 +25,7 @@ export async function readPublishedPlans(): Promise<PublicPlanResult> {
   );
   const wait = <T>(work: Promise<T>): Promise<T> => Promise.race([work, cancelled]);
   try {
-    const foundation = readFoundationConfiguration(process.env);
+    const foundation = readFoundationConfiguration(runtimeEnvironment());
     if (foundation.state !== "configured") return { state: "disabled" };
     const pending = fetch(`${foundation.supabaseUrl}/rest/v1/rpc/read_published_plans`, {
       method: "POST",

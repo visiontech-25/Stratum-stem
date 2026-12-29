@@ -1,3 +1,4 @@
+import { sharedSupabaseDatabaseEnvironment } from "./supabase-database-configuration";
 import { adminReviewComplete, adminRuntimeCredentialConflict } from "./admin-runtime-boundary";
 import "server-only";
 import {
@@ -14,10 +15,12 @@ export type ProfileRuntimeConfiguration = StaffRuntimeConfiguration & {
  * @remarks Flags are not evidence; two-site Netlify Free secret isolation and durable budgets remain open.
  * @remarks The explicitly reviewed shared admin boundary is supported through admin-runtime-boundary;
  * capability reviews and native authorization remain independent.
+ * @remarks Shared Supabase endpoint/CA defaults retain capability LOGIN credentials and optional URL overrides.
  */
 export function readProfileRuntimeConfiguration(
   environment: Readonly<Record<string, string | undefined>>,
 ): ProfileRuntimeConfiguration | null {
+  environment = sharedSupabaseDatabaseEnvironment(environment);
   if (
     [
       "PROFILE_SQL_REVIEWED",
