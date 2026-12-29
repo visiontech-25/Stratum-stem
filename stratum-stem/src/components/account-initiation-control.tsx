@@ -301,6 +301,11 @@ export function AccountInitiationControl({
           <GoogleMark /> Continue to Google sign-in
         </a>
       )}
+      {visible && view.state === "session_conflict" && (
+        <a className="button button-primary" href="/account">
+          Check my customer session
+        </a>
+      )}
       {visible && view.state === "identity_verified" && (
         <Link
           className="text-link"

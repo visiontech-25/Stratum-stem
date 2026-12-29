@@ -5,7 +5,17 @@ import type { StaffAuthRequest } from "./staff-auth-request";
 import { validateVerifiedIdentity } from "./staff-identity-validation";
 import type { StaffAuthDispatch } from "./staff-auth-dispatch";
 
-const verifiedTokens = new WeakMap<object, { token: string; auth: StaffAuthRequest }>();
+const verifiedTokens = new WeakMap<
+  object,
+  { token: string; auth: StaffAuthRequest; email: string; displayName: string }
+>();
+
+/** Presentation only, for the admitted user's own page. Editable names never determine privileges. */
+export function staffDisplay(identity: VerifiedStaffIdentity) {
+  requireVerifiedStaffIdentity(identity);
+  const { email, displayName } = verifiedTokens.get(identity)!;
+  return { email, displayName };
+}
 export type VerifiedStaffIdentity = ReturnType<typeof validateVerifiedIdentity>;
 
 export async function verifyStaffIdentity(auth: StaffAuthRequest): Promise<VerifiedStaffIdentity> {
@@ -37,7 +47,12 @@ export async function verifyStaffTokenIdentity(
   const identity = Object.freeze(
     validateVerifiedIdentity(signed.data.claims, live.data.user, auth.configuration.supabaseUrl),
   );
-  verifiedTokens.set(identity, { token, auth });
+  const name: unknown = live.data.user.user_metadata?.full_name;
+  const displayName =
+    typeof name === "string" && name.length <= 100 && !/[\p{Cc}\p{Cf}]/u.test(name)
+      ? name.trim()
+      : "";
+  verifiedTokens.set(identity, { token, auth, email: live.data.user.email!, displayName });
   return identity;
 }
 

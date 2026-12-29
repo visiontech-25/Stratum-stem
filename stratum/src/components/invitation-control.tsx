@@ -292,27 +292,36 @@ export function InvitationControl({ enabled }: { enabled: boolean }) {
     }
     void perform("change", command.data);
   }
+  if (!enabled)
+    return (
+      <section className="portal-paused">
+        <h2>Invitations are not set up</h2>
+        <p role="status">
+          This site isn’t configured to load or send staff invitations. No invitations have been
+          sent from this page.
+        </p>
+        <a className="text-link" href="/setup">
+          View setup status
+        </a>
+      </section>
+    );
   return (
     <section className="staff-form" aria-label="Private invitation lifecycle" aria-busy={busy}>
       <p role="status" aria-live="polite">
         {message}
       </p>
-      {!enabled && (
-        <p>
-          Invitation authoring is disabled pending native owner/identity/MFA/envelope and isolated
-          Free runtime reviews. Provider delivery and recipient activation are separate.
-        </p>
-      )}
-      <button type="button" disabled={!enabled || busy} onClick={() => void perform("list")}>
-        Load first invitation metadata page
-      </button>
-      <button
-        type="button"
-        disabled={!enabled || busy || !next}
-        onClick={() => void perform("list", undefined, next)}
-      >
-        Load next invitation metadata page
-      </button>
+      <div className="staff-actions">
+        <button type="button" disabled={busy} onClick={() => void perform("list")}>
+          Load invitations
+        </button>
+        <button
+          type="button"
+          disabled={busy || !next}
+          onClick={() => void perform("list", undefined, next)}
+        >
+          Next page
+        </button>
+      </div>
       <ul>
         {records.map((item) => (
           <li key={item.id}>

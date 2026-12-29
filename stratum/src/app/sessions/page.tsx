@@ -1,7 +1,6 @@
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import type { Metadata } from "next";
-import { Brand } from "@/components/brand";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
 import Link from "next/link";
 import { StaffSessions } from "@/components/staff-sessions";
@@ -17,7 +16,13 @@ export const metadata: Metadata = {
 
 /** Session controls behind live private admission; session history is never published during render. */
 export default async function SessionsPage() {
-  if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
+  let self = { email: "", displayName: "" };
+  if (
+    !(await requireStaffPageAdmission((user) => {
+      self = user;
+    }))
+  )
+    return <StaffPageUnavailable />;
   const available = staffRuntimeAvailable();
   return (
     <>
@@ -25,25 +30,35 @@ export default async function SessionsPage() {
         Skip to content
       </a>
       <main id="main" tabIndex={-1} className="simple-page page-gutter">
-        <Brand />
         <StaffPageNavigation current="/sessions" />
-        <p className="eyebrow">Private administration · Session controls</p>
-        <h1>
-          Your private <em>sessions.</em>
-        </h1>
-        <p>
-          This page includes no private session records. Each data request and operation is
-          separately authorized on the server; viewing the page does not establish membership.
-        </p>
-        <section className="foundation-notice" aria-labelledby="sessions-title">
+        <h1>My account</h1>
+        <section className="staff-identity">
+          <div>
+            <h2>
+              <bdi>{self.displayName || self.email}</bdi>
+            </h2>
+            <p>
+              {self.displayName && (
+                <>
+                  <bdi>{self.email}</bdi> ·{" "}
+                </>
+              )}
+              Staff access · MFA verified
+            </p>
+          </div>
+          <a className="text-link" href="/profile">
+            My public profile
+          </a>
+        </section>
+        <section aria-labelledby="sessions-title">
           <h2 id="sessions-title">
-            {available ? "Configured session requests" : "Session controls are not enabled"}
+            {available ? "Private sessions" : "Session controls are not enabled"}
           </h2>
           {available ? (
             <>
               <p className="small-note">
-                Configuration is not operational verification. Durable private denial and provider
-                acknowledgement are reported separately; unknown outcomes are not success.
+                Load your sessions to review access or sign out. No session history is loaded
+                automatically.
               </p>
               <StaffSessions />
             </>

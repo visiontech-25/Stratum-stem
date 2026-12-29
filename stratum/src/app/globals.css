@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../../contracts/v0.1.0/tokens.css";
+@import "./workspace.css";
 
 /* Private correspondence remains escaped plain text, preserving user-entered line breaks. */
 .inquiry-plain-text {
@@ -605,72 +606,6 @@ fieldset input::placeholder {
 }
 :where(.login-card, .foundation-notice, .admin-entry-card) .button-primary:hover:not(:disabled) {
   background: #096976;
-}
-.staff-navigation {
-  width: 100%;
-  gap: 0.35rem 0.75rem;
-}
-.staff-navigation .text-link {
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-small);
-  font-size: 0.85rem;
-}
-.staff-navigation .text-link[aria-current="page"] {
-  background: var(--color-surface-soft);
-  color: var(--color-primary-ink);
-  text-decoration-color: currentColor;
-}
-.staff-navigation .text-link:hover {
-  background: var(--color-surface-soft);
-}
-.admin-workspace {
-  max-width: var(--content-width);
-}
-.admin-workspace-hero,
-.admin-entry-section {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.25rem;
-  width: 100%;
-  min-width: 0;
-}
-.admin-workspace-hero {
-  padding-block: 1rem;
-  max-width: 48rem;
-}
-.admin-workspace-hero > p:not(.eyebrow) {
-  color: var(--color-muted);
-  max-width: 43rem;
-}
-.admin-entry-section > h2 {
-  font-size: clamp(1.6rem, 3vw, 2.2rem);
-}
-.admin-entry-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: 1.25rem;
-  width: 100%;
-}
-.admin-entry-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-  min-width: 0;
-  padding: 1.75rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-panel);
-  color: var(--color-panel-muted);
-}
-.admin-entry-card h3 {
-  margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.3;
-}
-.admin-entry-card .text-link {
-  margin-top: auto;
 }
 ul {
   padding-left: 1.3rem;

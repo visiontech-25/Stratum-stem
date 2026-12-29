@@ -9,7 +9,11 @@ import {
   staffCookieName,
   type StaffAuthRequest,
 } from "./staff-auth-request";
-import { requireStaffIdentityRequest, verifyStaffIdentity } from "./staff-live-identity";
+import {
+  requireStaffIdentityRequest,
+  staffDisplay,
+  verifyStaffIdentity,
+} from "./staff-live-identity";
 import { privateHandleDigest, validatePrivateStaffPageAdmission } from "./staff-session-database";
 import { readStaffRuntimeConfiguration } from "./staff-runtime-configuration";
 
@@ -19,8 +23,11 @@ import { readStaffRuntimeConfiguration } from "./staff-runtime-configuration";
  * fail closed without redirect loops. No Auth cookie publication, admission, activity renewal or audit commit.
  * @remarks Call in every protected page, not only a persistent layout. APIs retain independent authorization.
  * @example if (!await requireStaffPageAdmission()) return <StaffPageUnavailable />;
+ * @param onAdmitted Optional server-only recipient for the current user's display fields after admission.
  */
-export async function requireStaffPageAdmission(): Promise<boolean> {
+export async function requireStaffPageAdmission(
+  onAdmitted?: (self: ReturnType<typeof staffDisplay>) => void,
+): Promise<boolean> {
   let destination: "/login" | "/mfa" | undefined;
   let admitted = false;
   let auth: StaffAuthRequest | undefined;
@@ -57,6 +64,7 @@ export async function requireStaffPageAdmission(): Promise<boolean> {
       requireStaffIdentityRequest(auth, identity, true);
       await validatePrivateStaffPageAdmission(configuration, identity, handle);
       requireStaffIdentityRequest(auth, identity, true);
+      onAdmitted?.(staffDisplay(identity));
       admitted = true;
     }
   } catch {

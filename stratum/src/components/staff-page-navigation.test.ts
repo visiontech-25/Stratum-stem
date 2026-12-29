@@ -20,18 +20,15 @@ describe("staff entry-page navigation source wiring", () => {
     ).toBe(true);
     expect(navigation).toContain("IoT projects");
   });
-  it("labels the landmark and uses ordinary links without framework prefetch", () => {
-    const navigation = source("./staff-page-navigation.tsx");
-    expect(navigation).toContain(
-      '<nav className="staff-actions staff-navigation" aria-label="Staff access pages">',
-    );
-    expect(navigation).toContain("destinations.map(({ href, label }) => (");
-    expect(navigation).toMatch(/<a\s+key=\{href\}\s+className="text-link"\s+href=\{href\}/);
-    expect(navigation).toContain("{label}");
+  it("provides a grouped landmark with a keyboard-operable drawer and ordinary links", () => {
+    const markup = renderToStaticMarkup(createElement(StaffPageNavigation));
+    expect(markup).toContain('aria-label="Staff access pages"');
+    expect(markup).toContain('aria-controls="workspace-menu"');
+    expect(markup).toContain('<dialog id="workspace-menu"');
+    expect(markup).toContain("<summary>People</summary>");
+    expect(source("./staff-page-navigation.tsx")).not.toContain("next/link");
   });
-  it("derives the current-page union from fixed hrefs and marks only the matching destination", () => {
-    const navigation = source("./staff-page-navigation.tsx");
-    expect(navigation).toContain('type StaffPage = (typeof destinations)[number]["href"];');
+  it("opens the group containing the current page and marks exactly one link", () => {
     const rendered = renderToStaticMarkup(
       createElement(StaffPageNavigation, { current: "/setup" }),
     );
@@ -40,7 +37,9 @@ describe("staff entry-page navigation source wiring", () => {
   });
   it("keeps navigation server-rendered without authority, configuration or request/storage work", () => {
     const navigation = source("./staff-page-navigation.tsx");
-    expect(navigation.match(/^import .+$/gm)).toBeNull();
+    expect(navigation.match(/^import .+$/gm)).toEqual([
+      'import { StaffDrawer } from "./staff-drawer";',
+    ]);
     expect(navigation).not.toMatch(/["']use client["']/);
     expect(navigation).not.toMatch(
       /\b(?:useEffect|useState|useStaffRequest|navigateStaff|staffRuntimeAvailable|fetch|XMLHttpRequest|localStorage|sessionStorage|document|window|process|cookies|headers|StaffLogin|StaffMfa|StaffSessions)\b/,
@@ -70,19 +69,15 @@ describe("staff entry-page navigation source wiring", () => {
   it.each(["", "/setup", "/sessions"])("guards %s before rendering private navigation", (path) => {
     const page = source(`../app${path}/page.tsx`);
     const guard =
-      /if\s*\(!\s*\(?await requireStaffPageAdmission\(\)\)?\)\s*return <StaffPageUnavailable\s*\/>;/;
+      /if\s*\(\s*!\s*\(?await requireStaffPageAdmission\([\s\S]*?\)\)?\s*\)\s*return <StaffPageUnavailable\s*\/>;/;
     expect(page).toMatch(guard);
     expect(page.match(/<StaffPageNavigation\b/g)).toHaveLength(1);
     expect(page.search(guard)).toBeLessThan(page.indexOf("<StaffPageNavigation"));
     expect(page).toContain('export const dynamic = "force-dynamic";');
   });
-  it("reuses existing wrapping action links rather than adding another layout or asset", () => {
-    const css = source("../app/globals.css");
-    expect(css).toMatch(
-      /\.staff-actions\s*\{\s*display: flex;\s*flex-wrap: wrap;\s*gap: 0\.75rem;/,
-    );
-    expect(source("./staff-page-navigation.tsx")).toContain(
-      'className="staff-actions staff-navigation"',
-    );
+  it("reserves sidebar space only on wide screens", () => {
+    const css = source("../app/workspace.css");
+    expect(css).toMatch(/min-width:\s*64rem/);
+    expect(css).toContain("#workspace-menu:modal");
   });
 });

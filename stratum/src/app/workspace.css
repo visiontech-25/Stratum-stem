@@ -1,0 +1,364 @@
+/* Only pages that have passed private admission render this chrome. */
+body:has(.staff-chrome) {
+  background: color-mix(in srgb, var(--color-surface-soft) 55%, var(--color-bg));
+  --rail: 16rem;
+  --offset: 0rem;
+}
+body:has(.staff-chrome)::before {
+  display: none;
+}
+main.page-gutter:has(.staff-chrome) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: stretch;
+  margin-inline: auto;
+  padding: 6.1rem clamp(1rem, 3vw, 3rem) 4rem;
+  gap: 1.15rem;
+  max-width: 90rem;
+  min-width: 0;
+  line-height: 1.55;
+  font-size: 0.96rem;
+}
+main:has(.staff-chrome) > * {
+  min-width: 0;
+}
+main:has(.staff-chrome) :is(h1, h2, h3, legend) {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+main:has(.staff-chrome) h1 {
+  font-size: clamp(1.55rem, 2.3vw, 2.05rem);
+}
+main:has(.staff-chrome) h2 {
+  font-size: 1.2rem;
+}
+main:has(.staff-chrome) > p {
+  max-width: 82ch;
+  color: var(--color-muted);
+}
+main:has(.staff-chrome)
+  > :is(section, form, article, details, .staff-panel):not(.foundation-notice),
+.workspace-links section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  box-shadow: 0 3px 10px #11354306;
+}
+main:has(.staff-chrome)
+  :where(section, form, article, details):not(.staff-identity, .staff-navigation details)
+  > *
+  + * {
+  margin-block-start: 0.85rem;
+}
+main:has(.staff-chrome) :where(.staff-form, .staff-session-panel) {
+  gap: 0.45rem;
+}
+main:has(.staff-chrome) :is(fieldset, form) {
+  min-inline-size: 0;
+}
+main:has(.staff-chrome) fieldset {
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-border);
+  gap: 0.8rem;
+}
+main:has(.staff-chrome) legend {
+  padding-inline-end: 0.8rem;
+  font-size: 1rem;
+}
+main:has(.staff-chrome) label {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 550;
+}
+main:has(.staff-chrome)
+  :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  display: block;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  width: min(100%, 36rem);
+  min-height: 2.75rem;
+  max-width: 100%;
+  font-size: 1rem;
+  margin: 0.32rem 0;
+}
+main:has(.staff-chrome) :is(input[type="checkbox"], input[type="radio"]) {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+  margin: 0 0.55rem 0 0;
+  accent-color: var(--color-primary-action);
+}
+main:has(.staff-chrome) button:not(.staff-close, .staff-toggle, .password-toggle),
+.staff-identity a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  justify-self: start;
+  cursor: pointer;
+  min-height: 2.75rem;
+  max-width: 100%;
+  width: fit-content;
+  white-space: normal;
+  line-height: 1.35;
+  padding: 0.65rem 1rem;
+  border-radius: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+main:has(.staff-chrome) button:not([class]),
+.staff-identity a {
+  background: var(--color-primary-action);
+  color: var(--color-on-primary);
+  border: 1px solid transparent;
+}
+main:has(.staff-chrome) button:not([class]):enabled:hover,
+.staff-identity a:hover {
+  background: var(--color-primary-hover);
+}
+main:has(.staff-chrome) button:disabled {
+  background: var(--color-disabled-bg);
+  border-color: var(--color-border);
+  color: var(--color-disabled-text);
+  opacity: 1;
+  cursor: not-allowed;
+}
+main:has(.staff-chrome) .table-scroll {
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+}
+main:has(.staff-chrome) table {
+  width: 100%;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+main:has(.staff-chrome) :is(th, td) {
+  text-align: start;
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  vertical-align: top;
+}
+main:has(.staff-chrome) th {
+  background: var(--color-surface-soft);
+  font-weight: 650;
+}
+main:has(.staff-chrome) tbody tr:nth-child(even) {
+  background: var(--color-bg);
+}
+.staff-chrome {
+  position: fixed;
+  inset: 0 0 auto var(--offset);
+  z-index: 20;
+}
+.staff-toolbar,
+.staff-mast,
+.staff-toggle,
+.staff-close {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.staff-toolbar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 clamp(0.75rem, 3vw, 3rem);
+  height: 4.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.staff-toolbar a {
+  margin-left: auto;
+  color: var(--color-primary-ink);
+  padding-block: 0.65rem;
+}
+.staff-toggle,
+.staff-close {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+.staff-toggle:hover {
+  background: var(--color-surface-soft);
+}
+#workspace-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  max-width: min(90vw, 21rem);
+  width: var(--rail);
+  max-height: none;
+  height: 100dvh;
+  margin: 0;
+  padding: 0 1rem 2rem;
+  border: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #112e38;
+  color: #e5f1f4;
+}
+#workspace-menu:not([open]) {
+  display: none;
+}
+#workspace-menu:modal {
+  width: 20rem;
+}
+#workspace-menu::backdrop {
+  background: #061f2bb3;
+}
+html:has(#workspace-menu:modal) {
+  overflow: hidden;
+}
+.staff-mast {
+  height: 4.25rem;
+  justify-content: space-between;
+  padding-left: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #112e38;
+}
+.staff-mast strong {
+  font-size: 1.18rem;
+  letter-spacing: -0.035em;
+}
+.staff-close {
+  font-size: 1.5rem;
+  color: #d0eaee;
+  border-color: #345561;
+  line-height: 1;
+}
+.staff-navigation details {
+  border-top: 1px solid #2e4a54;
+  padding: 0.35rem 0;
+}
+.staff-navigation summary,
+.staff-navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 0.6rem 0.75rem;
+  min-height: 2.75rem;
+  border-radius: 0.45rem;
+  scroll-margin-top: 5rem;
+}
+.staff-navigation summary {
+  font-weight: 650;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+  font-size: 0.73rem;
+  color: #abcbcf;
+}
+.staff-navigation summary::after {
+  content: "+";
+  font-size: 1rem;
+}
+.staff-navigation details[open] summary::after {
+  content: "−";
+}
+.staff-navigation a {
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.staff-navigation :is(a, summary):hover,
+.staff-close:hover {
+  background: #234854;
+}
+.staff-navigation [aria-current="page"] {
+  background: #b7eee6;
+  color: #103940;
+  font-weight: 650;
+}
+#workspace-menu :focus-visible {
+  outline: 2px solid #8ce4db;
+  outline-offset: 1px;
+}
+.staff-identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.staff-identity > span {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-surface-soft);
+  color: var(--color-primary-ink);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+.staff-identity > div:first-of-type {
+  min-width: 0;
+  flex: 1 1 13rem;
+}
+.staff-identity p,
+.workspace-links small {
+  font-size: 0.89rem;
+  color: var(--color-muted);
+}
+.workspace-links {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+}
+.workspace-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+}
+.workspace-links a:hover strong {
+  text-decoration: underline;
+  color: var(--color-primary-ink);
+}
+.workspace-links small {
+  display: block;
+  margin-top: 0.16rem;
+}
+.workspace-links a > span:last-child {
+  font-size: 1.3rem;
+  color: var(--color-primary-ink);
+}
+@media screen and (min-width: 64rem) {
+  body:has(#workspace-menu[open]) {
+    --offset: var(--rail);
+    padding-left: var(--offset);
+  }
+}
+@media (max-width: 40rem) {
+  .staff-toolbar > span {
+    display: none;
+  }
+  main:has(.staff-chrome) .staff-actions > button {
+    flex: 1 1 100%;
+  }
+  .staff-identity a {
+    flex: 1 1 auto;
+  }
+}
+@media print {
+  .staff-chrome {
+    display: none;
+  }
+  main.page-gutter:has(.staff-chrome) {
+    display: block;
+    padding: 0;
+  }
+}

@@ -295,10 +295,18 @@ export function ProfilePortalControl({
   }
   if (!enabled)
     return (
-      <p role="status">
-        This profile portal is unavailable. Reviewed SQL, native MFA, public projections, credential
-        isolation and durable budgets are required. No profiles are loaded.
-      </p>
+      <section className="portal-paused">
+        <h2>
+          {scope === "own" ? "Profile editing is not set up" : "Team publication is not set up"}
+        </h2>
+        <p role="status">
+          This site isn’t configured to read or publish team profiles. No records were loaded or
+          changed.
+        </p>
+        <a className="text-link" href="/sessions">
+          Open my private account
+        </a>
+      </section>
     );
   return (
     <section aria-label={scope === "own" ? "Own public details" : "Team publication review"}>

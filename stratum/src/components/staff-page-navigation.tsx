@@ -1,53 +1,97 @@
-const destinations = [
-  { href: "/", label: "Workspace" },
-  { href: "/sessions", label: "Private sessions" },
-  { href: "/media", label: "Media portals" },
-  { href: "/profile", label: "My public profile" },
-  { href: "/members", label: "Private member access" },
-  { href: "/invitations", label: "Staff invitations" },
-  { href: "/team", label: "Team publication" },
-  { href: "/billing", label: "Payments and billing" },
-  { href: "/billing/settings", label: "Reviewed billing policy" },
-  { href: "/calendar", label: "Shared calendar" },
-  { href: "/plans", label: "Plans and pricing" },
-  { href: "/legal", label: "Customer legal documents" },
-  { href: "/staff-legal", label: "Staff legal documents" },
-  { href: "/policies", label: "Customer onboarding policy" },
-  { href: "/customer-eligibility", label: "Customer eligibility review" },
-  { href: "/inquiries", label: "Inquiry inbox" },
-  { href: "/support", label: "Customer support" },
-  { href: "/rights", label: "Customer rights review" },
-  { href: "/audit", label: "Redacted audit" },
-  { href: "/notices", label: "System notices" },
-  { href: "/demonstrations/acceptance", label: "Demonstration record template" },
-  { href: "/demonstrations/live", label: "IoT projects" },
-  { href: "/faqs", label: "FAQ publication" },
-  { href: "/content/copy", label: "Site copy" },
-  { href: "/content/links", label: "Public links and booking" },
-  { href: "/content/services", label: "Services" },
-  { href: "/content/courses", label: "Courses" },
-  { href: "/content/portfolio", label: "Case studies" },
-  { href: "/content/testimonials", label: "Testimonials" },
-  { href: "/settings/contact", label: "Contact settings" },
-  { href: "/setup", label: "Implementation status" },
+import { StaffDrawer } from "./staff-drawer";
+
+const groups = [
+  [
+    "Daily work",
+    [
+      ["/", "Workspace"],
+      ["/inquiries", "Inquiry inbox"],
+      ["/support", "Customer support"],
+      ["/calendar", "Calendar"],
+      ["/notices", "System notices"],
+    ],
+  ],
+  [
+    "Finance",
+    [
+      ["/billing", "Payments and billing"],
+      ["/billing/settings", "Billing policy"],
+      ["/plans", "Plans and pricing"],
+    ],
+  ],
+  [
+    "People",
+    [
+      ["/members", "Member access"],
+      ["/invitations", "Staff invitations"],
+      ["/team", "Team publication"],
+      ["/customer-eligibility", "Customer eligibility"],
+      ["/rights", "Customer rights"],
+    ],
+  ],
+  [
+    "Website",
+    [
+      ["/content/copy", "Site copy"],
+      ["/content/links", "Links and booking"],
+      ["/content/services", "Services"],
+      ["/content/courses", "Courses"],
+      ["/content/portfolio", "Case studies"],
+      ["/content/testimonials", "Testimonials"],
+      ["/faqs", "FAQs"],
+      ["/media", "Media"],
+      ["/settings/contact", "Contact settings"],
+    ],
+  ],
+  [
+    "Projects",
+    [
+      ["/demonstrations/live", "IoT projects"],
+      ["/demonstrations/acceptance", "Demonstration record"],
+    ],
+  ],
+  [
+    "Policies and system",
+    [
+      ["/legal", "Customer documents"],
+      ["/staff-legal", "Staff documents"],
+      ["/policies", "Onboarding policy"],
+      ["/audit", "Audit log"],
+      ["/setup", "Setup status"],
+    ],
+  ],
+  [
+    "Personal",
+    [
+      ["/profile", "My public profile"],
+      ["/staff-policy", "My acknowledgements"],
+      ["/staff-enrollment", "Authenticator setup"],
+      ["/staff-reconciliation", "Session recovery"],
+    ],
+  ],
 ] as const;
 
-type StaffPage = (typeof destinations)[number]["href"];
+type StaffPage = (typeof groups)[number][1][number][0] | "/sessions";
 
-/** Internal navigation rendered only after the page's server admission guard; never an authority grant. */
+/** Fixed links only, after live page admission. The selected group starts expanded; links confer no permissions. */
 export function StaffPageNavigation({ current }: { current?: StaffPage }) {
   return (
-    <nav className="staff-actions staff-navigation" aria-label="Staff access pages">
-      {destinations.map(({ href, label }) => (
-        <a
-          key={href}
-          className="text-link"
-          href={href}
-          aria-current={href === current ? "page" : undefined}
-        >
-          {label}
-        </a>
-      ))}
-    </nav>
+    <StaffDrawer accountCurrent={current === "/sessions"}>
+      <nav className="staff-navigation" aria-label="Staff access pages">
+        {groups.map(([name, links]) => (
+          <details
+            key={name}
+            open={name === "Daily work" || links.some(([href]) => href === current)}
+          >
+            <summary>{name}</summary>
+            {links.map(([href, label]) => (
+              <a key={href} href={href} aria-current={href === current ? "page" : undefined}>
+                {label}
+              </a>
+            ))}
+          </details>
+        ))}
+      </nav>
+    </StaffDrawer>
   );
 }
