@@ -160,6 +160,12 @@ export function PublicPageShell({
                     Privacy notice
                   </DocumentLink>
                 </li>
+                <li>
+                  <DocumentLink href="/account">Customer account</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/account/settings">Settings &amp; policies</DocumentLink>
+                </li>
               </ul>
               <PublishedContactLinks />
             </div>

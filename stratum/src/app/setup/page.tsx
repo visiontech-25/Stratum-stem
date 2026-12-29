@@ -1,15 +1,73 @@
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import Link from "next/link";
-import { Brand } from "@/components/brand";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata = { title: "Implementation status", robots: { index: false, follow: false } };
+export const metadata = {
+  title: "Readiness checklist — Stratum admin",
+  robots: { index: false, follow: false },
+};
 
-/** Internal source-status page behind live private admission; not public launch or health evidence. */
+const builtAreas = [
+  {
+    title: "Authentication & staff access",
+    detail:
+      "Password and Google sign-in flows, browser-bound callbacks, TOTP MFA admission, session lists, revocation, invitations, and recovery procedures are built in source.",
+  },
+  {
+    title: "Content, Academy & showcase",
+    detail:
+      "Services, courses, case studies, testimonials, FAQs, media links, contact details, and public team profiles have dedicated review-and-publish workflows.",
+  },
+  {
+    title: "Billing, plans & policy records",
+    detail:
+      "Published pricing plans, transaction sheets, CSV exports, receipt notices, Paystack checkout wiring, customer terms, privacy notices, and onboarding policies are implemented.",
+  },
+  {
+    title: "Live IoT dashboards & demonstrations",
+    detail:
+      "Multi-project MQTT connection settings, configurable telemetry buckets, and verification-before-publish controls keep broker credentials isolated on the backend.",
+  },
+] as const;
+
+const launchChecks = [
+  {
+    label: "Live sign-in, MFA & callback review",
+    href: "/staff-enrollment",
+    detail:
+      "Verify real email/Google login, TOTP authenticator checks, and session revocation on your live domain before flipping runtime review flags to true.",
+  },
+  {
+    label: "Domain & search visibility",
+    href: "/settings/contact",
+    detail:
+      "Set your production HTTPS origin in environment settings and enable SITE_INDEXABLE=true on the public site once legal notices and copy are approved.",
+  },
+  {
+    label: "Customer terms & privacy publication",
+    href: "/legal",
+    detail:
+      "Publish approved versioned terms and privacy notices so visitors and customers see finalized legal wording.",
+  },
+  {
+    label: "Billing & checkout verification",
+    href: "/billing/settings",
+    detail:
+      "Confirm Paystack merchant activation, currency rules, and receipt email delivery before enabling live customer checkout.",
+  },
+  {
+    label: "Team roles & permissions",
+    href: "/members",
+    detail:
+      "Audit cofounder ownership and least-privilege staff permissions before inviting additional team members.",
+  },
+] as const;
+
+/** Internal readiness checklist behind live private admission; links confer no extra permissions. */
 export default async function SetupPage() {
   if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
   return (
@@ -17,110 +75,71 @@ export default async function SetupPage() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <main id="main" tabIndex={-1} className="simple-page page-gutter">
-        <Brand />
+      <main id="main" tabIndex={-1} className="page-gutter">
         <StaffPageNavigation current="/setup" />
-        <p className="eyebrow">Private administration · Foundation status</p>
-        <h1>
-          Not an operational
-          <br />
-          <em>admin system yet.</em>
-        </h1>
-        <p>
-          The public customer application and this private admin application are intended to
-          install, build and deploy independently. Hosted Supabase Postgres/Auth is the intended
-          identity and storage service. This page checks current private admission but does not
-          prove the hosted service is configured correctly or verified. The local Supabase folder is
-          only for account-setup Markdown and reviewed PostgreSQL SQL, never application code or
-          dependencies. Removing that local folder must not affect either app; changing the hosted
-          service can. Separate origins do not establish authorization.
-        </p>
-        <section className="foundation-notice" aria-labelledby="authored-title">
-          <h2 id="authored-title">Authored locally, not verified</h2>
-          <p>
-            Password and Google sign-in requests, a browser-bound callback, TOTP admission and
-            explicit session list/logout/revocation controls now have application source. These
-            workflows have not been exercised against hosted Auth, shared abuse controls or the
-            restricted database. Configuration prerequisites do not prove access or readiness.
+        <div className="workspace-header">
+          <div>
+            <p className="eyebrow">Private administration · Launch checklist</p>
+            <h1>System readiness</h1>
+            <p className="workspace-lead">
+              The public website and this private admin portal deploy independently. Use this
+              checklist to verify live services before opening public traffic and payments.
+            </p>
+          </div>
+          <div className="staff-actions">
+            <Link className="button button-primary" href="/settings">
+              Open settings hub
+            </Link>
+            <Link className="button button-outline" href="/">
+              Back to workspace
+            </Link>
+          </div>
+        </div>
+
+        <section className="settings-card" aria-labelledby="built-title">
+          <h2 id="built-title">Built in application source</h2>
+          <p className="settings-card-desc">
+            These workflows are authored locally and remain fail-closed until their live checks and
+            review switches are completed.
           </p>
-          <p>
-            Login and MFA expose only pre-admission assistance. Internal pages check signed/live
-            Auth and native private admission, then roll back render-time activity and audit writes;
-            session history is never published on render. Unconfigured requests remain disabled.
-            Intended-existing-identity invitations, initial own-factor enrollment and stale-handle
-            reconciliation now have source. Staff credential/factor recovery follows the selected
-            operator-only procedure while preserving the existing user identity. That procedure
-            remains unexercised; new Auth identity provisioning remains unfinished.
+          <div className="readiness-grid">
+            {builtAreas.map((item) => (
+              <article className="readiness-item" key={item.title}>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="settings-card" aria-labelledby="pending-title">
+          <h2 id="pending-title">Required before live production launch</h2>
+          <p className="settings-card-desc">
+            Complete each verification step on your deployed HTTPS origins before enabling customer
+            sign-in, payments, or search indexing.
           </p>
+          <div className="settings-link-list">
+            {launchChecks.map((check) => (
+              <Link href={check.href} key={check.href}>
+                <span>
+                  <strong>{check.label}</strong>
+                  <small>{check.detail}</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="foundation-notice" aria-labelledby="boundary-title">
+          <h2 id="boundary-title">Security boundary note</h2>
           <p>
-            Reviewed content/catalogue, redacted audit, inquiries, customer support/rights triage,
-            owned subscription agreements, exact payment reconciliation and cofounder billing-policy
-            controls also have separately authorized source. The explicit billing receipt command
-            invokes one retained, previously authorized notice; provider acceptance is not inbox
-            delivery. None of these workflows has current runtime verification. Original-policy late
-            activation, still-open overdue manual code reporting, unactivated manual transfer
-            resolution and reviewed full-refund evidence now have source. Refund evidence does not
-            send money or reverse a confirmed subscription. Exact reviewed rights pages can be
-            released to the native owner&apos;s account; forward0056 adds stored-contact and
-            customer-safe agreement pages with separate default-off SQL/privacy reviews. Contacts
-            are not fresh verification or email-delivery authority; private billing reviews and
-            provider codes stay excluded. This is not complete financial/external data-rights
-            fulfillment. Booking uses the existing inquiry request-and-reply workflow. The private
-            calendar entry opens the selected shared Google Calendar workspace; staff edit events
-            and notes in Google and explicitly reply to inquiries. Google sharing and staff access
-            still need review. Explicit renewal and separate account-only/email period reminder
-            choices are authored. Notice-only scheduled reminder source exists with default-off
-            reviews; email delivery and platform behavior remain unverified and unavailable. The
-            additional payment sheet/full-filter totals and append-only cofounder costs have local
-            source in the existing billing workflow and forward0054–0055, with a separate
-            default-off review. Private current account names, actual transaction references and
-            timestamps, plus a complete-filter Excel-compatible CSV are authored. Downloads cannot
-            be revoked by signing out. These are retained-evidence cash calculations, not audited
-            profit or money-moving/refund execution. Provider/confirmed-payment completed-refund
-            evidence ingestion and direct Safaricom Buy Goods/Till automation remain unimplemented
-            pending verified provider prerequisites. Calendar embedding and synchronization are
-            outside the selected workflow. Paystack is selected for Google Pay and card checkout
-            without a monthly subscription; transaction fees apply. Hosted checkout source is
-            authored with separate default-off wallet reviews. Merchant activation and real Google
-            Pay/card payment behavior remain unverified.
-          </p>
-          <p>
-            Multiple project dashboards now have private MQTT connection controls, configurable
-            topics and bucket/widget layouts. Each exact layout requires a verified fresh device
-            upload before approval and publication. Visitors see approved readings or a waiting,
-            offline or unavailable state. Broker credentials stay on the private backend. Native
-            installation, isolated runtime credentials, broker permissions and real devices still
-            require verification before live use.
+            This status page validates private admission without changing stored records or
+            publishing customer data. Broker credentials, database secrets, and admin controls stay
+            isolated from the public website, and unverified runtime switches stay disabled by
+            default.
           </p>
         </section>
-        <section className="foundation-notice" aria-labelledby="pending-title">
-          <h2 id="pending-title">Still required before protected access</h2>
-          <ul>
-            <li>
-              Verified Auth, intended-identity invitations, all-staff MFA and bounded private
-              sessions.
-            </li>
-            <li>Tested restricted database operations and current membership/permission checks.</li>
-            <li>
-              Exactly one permanent owner, established only through the reviewed M1 operator
-              procedure after a verified Auth UUID is supplied; none has been supplied or invented
-              here.
-            </li>
-            <li>
-              Approved legal/privacy policy, real operational evidence and independently authorized
-              hosting.
-            </li>
-          </ul>
-          <p>
-            This status page validates private admission without persisting activity or audit
-            changes, and publishes no customer data, session records, analytics or payments. No real
-            owner has been established by this local work. Configurable request handlers on other
-            pages are not evidence of an active or verified service.
-          </p>
-        </section>
-        <Link className="button button-primary" href="/login">
-          Back to team sign-in
-        </Link>
       </main>
     </>
   );

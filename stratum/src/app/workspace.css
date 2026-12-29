@@ -439,3 +439,122 @@ html:has(#workspace-menu:modal) {
   display: none;
 }
 
+/* Enterprise workspace header, settings hub & readiness checklist */
+.workspace-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-bottom: 0.5rem;
+}
+
+.workspace-lead {
+  max-width: 62ch;
+  color: var(--color-muted);
+  margin-top: 0.35rem;
+  font-size: 0.96rem;
+}
+
+.workspace-links-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.settings-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  padding: clamp(1.1rem, 2.2vw, 1.65rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.settings-card-desc {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.settings-link-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.35rem;
+}
+
+.settings-link-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--color-border);
+  min-height: 2.75rem;
+}
+
+.settings-link-list a:hover strong {
+  color: var(--color-primary-ink);
+  text-decoration: underline;
+}
+
+.settings-link-list strong {
+  display: block;
+  font-size: 0.94rem;
+}
+
+.settings-link-list small {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+  margin-top: 0.14rem;
+}
+
+.settings-link-list a > span:last-child {
+  font-size: 1.15rem;
+  color: var(--color-primary-ink);
+}
+
+.readiness-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-top: 0.4rem;
+}
+
+.readiness-item {
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface-soft);
+  padding: 1rem 1.1rem;
+}
+
+.readiness-item h3 {
+  font-size: 0.98rem;
+  margin: 0 0 0.35rem;
+}
+
+.readiness-item p {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+@media (max-width: 72rem) {
+  .workspace-links-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .workspace-links-3,
+  .settings-grid,
+  .readiness-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

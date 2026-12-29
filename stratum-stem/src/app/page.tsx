@@ -44,6 +44,8 @@ import {
   studioCapabilities,
   techMarquee,
 } from "@/lib/landing-content";
+import { StructuredData } from "@/components/structured-data";
+import { buildFaqJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -119,6 +121,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <StructuredData data={buildFaqJsonLd()} />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -674,6 +677,9 @@ export default async function HomePage() {
                 </li>
                 <li>
                   <DocumentLink href="/account">Customer account</DocumentLink>
+                </li>
+                <li>
+                  <DocumentLink href="/account/settings">Settings &amp; policies</DocumentLink>
                 </li>
               </ul>
             </div>

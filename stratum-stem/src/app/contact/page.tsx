@@ -9,8 +9,15 @@ import { readPublishedContactSettings } from "@/lib/public-contact-settings-read
 import { presentedContact } from "@/lib/public-contact-settings-contract";
 import { PublishedOrganisationLinks } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Contact — Stratum Stem" };
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact — Start a Project or STEM Inquiry",
+  description:
+    "Reach Stratum Stem for custom hardware prototyping, IoT engineering briefs, Academy classes, or workshop visits—no account required.",
+  path: "/contact",
+  keywords: ["contact Stratum Stem", "hardware project quote", "STEM workshop inquiry"],
+});
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

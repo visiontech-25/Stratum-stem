@@ -53,6 +53,7 @@ const groups = [
   [
     "Policies and system",
     [
+      ["/settings", "Settings hub"],
       ["/legal", "Customer documents"],
       ["/staff-legal", "Staff documents"],
       ["/policies", "Onboarding policy"],

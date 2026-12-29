@@ -65,55 +65,64 @@ export default function AccountPage() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <main id="main" className="login-shell page-gutter" tabIndex={-1}>
-        <section className="login-intro" aria-labelledby="account-title">
-          <DocumentLink href="/" aria-label="Stratum Stem home">
-            <Brand />
-          </DocumentLink>
-          <AccountSetupNavigation current="/account" />
-          <div className="intro-copy">
-            <p className="eyebrow">Customer account</p>
-            <h1 id="account-title">Your account dashboard.</h1>
-            <p>
-              Manage your session, profile, billing, support requests, and privacy preferences in
-              one place. Nothing loads automatically until you ask.
-            </p>
+      <main id="main" className="account-portal-shell page-gutter" tabIndex={-1}>
+        <section className="account-portal-top" aria-labelledby="account-title">
+          <div className="account-portal-bar">
+            <DocumentLink href="/" aria-label="Stratum Stem home">
+              <Brand />
+            </DocumentLink>
+            <AccountSetupNavigation current="/account" />
           </div>
-          <DocumentLink className="text-link" href="/">
-            ← Back to Stratum Stem
-          </DocumentLink>
-        </section>
-        <section className="login-card account-dashboard-card" aria-labelledby="account-status-heading">
-          <div className="login-card-heading">
-            <span className="status-label">
-              {sessionOperationsEnabled ? "Connected" : "Paused pending review"}
-            </span>
-            <h2 id="account-status-heading">Account &amp; controls</h2>
-            <p>
-              Choose a section below to check your active session, update details, review payments,
-              or manage privacy permissions.
-            </p>
+          <div className="account-portal-hero">
+            <div>
+              <p className="eyebrow">Customer account</p>
+              <h1 id="account-title">Your account dashboard.</h1>
+              <p className="account-portal-lead">
+                Manage your session, profile, settings, billing, support requests, and privacy
+                preferences in one clear workspace.
+              </p>
+            </div>
+            <div className="account-portal-status">
+              <span className="status-label">
+                {sessionOperationsEnabled ? "Connected" : "Paused pending review"}
+              </span>
+              <DocumentLink className="button button-small button-outline" href="/account/settings">
+                Settings &amp; policies
+              </DocumentLink>
+            </div>
           </div>
-          <div className="account-quick-grid" aria-label="Account quick links">
+          <nav className="account-quick-grid account-quick-grid-4" aria-label="Account quick links">
             <a className="account-quick-tile" href="#customer-operations">
               <strong>Profile &amp; support</strong>
               <span>Onboarding, permissions, and data-rights requests</span>
             </a>
+            <DocumentLink className="account-quick-tile" href="/account/settings">
+              <strong>Settings &amp; policies</strong>
+              <span>Display theme, security links, terms, and privacy controls</span>
+            </DocumentLink>
             <DocumentLink className="account-quick-tile" href="/academy/plans">
               <strong>Plans &amp; billing</strong>
-              <span>Browse published Academy plans and fees</span>
+              <span>Browse published Academy plans and fee details</span>
             </DocumentLink>
             <DocumentLink className="account-quick-tile" href="/contact#contact-inquiry">
               <strong>Direct inquiry</strong>
               <span>Send a question without needing an account</span>
             </DocumentLink>
-          </div>
-          <div className="login-policy">
-            <p>
-              Optional marketing, analytics, and youth media permissions remain separate, off by
-              default, and revocable at any time. Signing in never grants staff access or
-              automatically enrolls you in a course.
-            </p>
+          </nav>
+        </section>
+
+        <section
+          className="login-card account-dashboard-card account-portal-body"
+          aria-labelledby="account-status-heading"
+        >
+          <div className="account-body-header">
+            <div>
+              <h2 id="account-status-heading">Account &amp; controls</h2>
+              <p className="small-note">
+                Opening or restoring this page does not check your identity or load customer
+                records. Privacy notice acknowledgment and contractual acceptance are distinct.
+              </p>
+            </div>
             <div className="button-row public-actions">
               <DocumentLink className="text-link" href="/login">
                 Sign in
@@ -126,6 +135,11 @@ export default function AccountPage() {
               </DocumentLink>
             </div>
           </div>
+          <p className="small-note">
+            Optional marketing, analytics, and youth media permissions remain separate, off by
+            default, and revocable at any time. Signing in never grants staff access or
+            automatically enrolls you in a course.
+          </p>
           <OwnedPaymentControl
             enabled={paymentOperationsEnabled}
             checkoutEnabled={checkoutOperationsEnabled}

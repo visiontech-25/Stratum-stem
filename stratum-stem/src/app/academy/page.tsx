@@ -17,11 +17,18 @@ import {
   PublishedTestimonials,
 } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = { title: "Academy — Stratum Stem" };
+export const metadata: Metadata = buildPageMetadata({
+  title: "STEM Academy — Electronics, Coding & Robotics Courses",
+  description:
+    "Learn electronics, ESP32 & Arduino coding, robotics, and connected IoT systems on real hardware with Stratum Stem Academy workshops for learners, schools, and universities.",
+  path: "/academy",
+  keywords: ["STEM classes", "robotics workshops", "Arduino and ESP32 courses", "school STEM program"],
+});
 
 export default async function AcademyPage() {
   const [media, plans, faqs, copy, courses, testimonials] = await Promise.all([

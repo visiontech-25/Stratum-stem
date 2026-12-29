@@ -6,8 +6,15 @@ import { LandingSection } from "@/components/landing-section";
 import { PublishedTeam, PublishedTeamSkills } from "@/components/published-team";
 import { readPublishedTeam } from "@/lib/public-team-reader";
 import { publicTeamConfiguration } from "@/lib/public-team-contract";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Team — Stratum Stem" };
+export const metadata: Metadata = buildPageMetadata({
+  title: "Team — Engineers & STEM Educators",
+  description:
+    "Meet the multidisciplinary Stratum Stem team covering embedded systems, PCB layout, industrial automation, software engineering, and hands-on STEM education.",
+  path: "/team",
+  keywords: ["Stratum Stem team", "embedded systems engineers", "STEM educators"],
+});
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

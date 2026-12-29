@@ -5,15 +5,60 @@ import { readPublishedContactSettings } from "@/lib/public-contact-settings-read
 import { presentedContact } from "@/lib/public-contact-settings-contract";
 import { VisitPreferences } from "@/components/visit-preferences";
 import { readVisitPresentation } from "@/lib/visit-configuration";
+import { StructuredData } from "@/components/structured-data";
+import {
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_NAME,
+  SITE_TITLE,
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+  isSiteIndexable,
+  resolveSiteOrigin,
+} from "@/lib/seo";
+
+const origin = resolveSiteOrigin();
+const indexable = isSiteIndexable();
 
 export const metadata: Metadata = {
+  metadataBase: new URL(origin),
+  applicationName: SITE_NAME,
   title: {
-    default: "Stratum Stem — Engineering Studio & Academy preview",
+    default: SITE_TITLE,
     template: "%s | Stratum Stem",
   },
-  description:
-    "Explore Stratum Stem’s Engineering Studio and Academy direction. Ask a question when inquiry intake is enabled; browsing does not book a visit, accept terms or enroll you in a course.",
-  robots: { index: false, follow: false, nocache: true },
+  description: SITE_DESCRIPTION,
+  keywords: [...SITE_KEYWORDS],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "Engineering & STEM Education",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_US",
+    images: [
+      {
+        url: "/showcase/pcb-hardware.jpg",
+        width: 1280,
+        height: 800,
+        alt: "Stratum Stem custom STM32 circuit board and hardware engineering bench",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/showcase/pcb-hardware.jpg"],
+  },
+  robots: indexable
+    ? { index: true, follow: true }
+    : { index: false, follow: false, nocache: true },
 };
 
 // M0 nonce-bearing preview responses are request-rendered and never share-cached.
@@ -26,9 +71,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     readVisitPresentation(),
   ]);
   const contact = presentedContact(contactResult);
+  const currentOrigin = resolveSiteOrigin();
   return (
     <html lang="en" data-theme="light">
       <body>
+        <StructuredData data={buildOrganizationJsonLd(currentOrigin)} />
+        <StructuredData data={buildWebsiteJsonLd(currentOrigin)} />
         {children}
         {visits && <VisitPreferences privacyDigest={visits.privacyDigest} />}
         <WhatsAppWidget url={contact.whatsappUrl} enabled={contact.whatsappEnabled} />

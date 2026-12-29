@@ -4,11 +4,18 @@ import { LandingSection } from "@/components/landing-section";
 import { PublishedSimulationCatalogue } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
 import { LiveProjects, type PublicLiveProject } from "@/components/live-projects";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: "Simulations and demonstrations" };
+export const metadata: Metadata = buildPageMetadata({
+  title: "Live IoT Demos & Circuit Simulations",
+  description:
+    "Explore verified live IoT telemetry dashboards, Wokwi circuit simulations, and supervised workshop demonstrations from Stratum Stem.",
+  path: "/demo",
+  keywords: ["live IoT demo", "Wokwi circuit simulations", "hardware demonstration"],
+});
 
 /** Account-free demonstrations page using published catalogue feeds and multiple admin-managed project dashboards.
  * @returns Read-only published widgets, bounded simulation links or explicit empty/unavailable states and demonstration requests.

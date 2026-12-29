@@ -102,6 +102,13 @@ export function SiteMobileNav({
             >
               Get started
             </a>
+            <a
+              className="text-link"
+              href="/account/settings"
+              onClick={() => setOpen(false)}
+            >
+              Account &amp; settings
+            </a>
           </div>
         </div>
       )}

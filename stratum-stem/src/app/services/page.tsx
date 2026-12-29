@@ -4,11 +4,18 @@ import { PublicPageShell } from "@/components/public-page-shell";
 import { LandingSection } from "@/components/landing-section";
 import { PublishedContentCatalogue } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-export const metadata: Metadata = { title: "Services — Stratum Stem" };
+export const metadata: Metadata = buildPageMetadata({
+  title: "Services — Hardware Engineering & STEM Training",
+  description:
+    "Explore Stratum Stem services spanning custom electronics, embedded firmware, IoT telemetry, industrial automation, and hands-on STEM academy cohorts.",
+  path: "/services",
+  keywords: ["hardware engineering services", "IoT consulting", "STEM training programs"],
+});
 
 /** Published services catalogue overview. */
 export default async function ServicesPage() {

@@ -13,11 +13,18 @@ import {
   PublishedTestimonials,
 } from "@/components/published-content";
 import { readPublishedContent } from "@/lib/public-content-reader";
+import { buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-export const metadata: Metadata = { title: "Engineering Studio — Stratum Stem" };
+export const metadata: Metadata = buildPageMetadata({
+  title: "Engineering Studio — Custom PCB, Firmware & IoT",
+  description:
+    "Partner with Stratum Stem Engineering Studio for custom PCB design, ESP32 & STM32 firmware, secure MQTT IoT telemetry, PLC automation, and full handover documentation.",
+  path: "/studio",
+  keywords: ["PCB layout services", "STM32 firmware development", "ESP32 IoT prototyping", "industrial automation studio"],
+});
 
 export default async function StudioPage() {
   const [media, copy, services, portfolio, testimonials] = await Promise.all([
