@@ -312,20 +312,30 @@ export function PolicyPortalControl({ enabled }: { enabled: boolean }) {
     }
     void perform("change", { kind: operation, id: selected.id, version: selected.version });
   }
-  const disabled = !enabled || busy || locked;
+  if (!enabled)
+    return (
+      <aside className="setup-note" role="status">
+        <strong>Customer policy setup</strong>
+        <p>
+          <a className="text-link" href="/setup#policy">
+            Check the policy connection
+          </a>{" "}
+          and publish the current terms and privacy notice before creating an onboarding policy.
+        </p>
+      </aside>
+    );
+  const disabled = busy || locked;
   return (
-    <section aria-label="Customer policy controls">
+    <section className="staff-form" aria-label="Customer policy controls">
       <p role="status" aria-live="polite">
-        {enabled
-          ? message
-          : "Policy operations are disabled pending SQL, MFA, safeguarding, retirement, publication and isolated-runtime review."}
+        {message}
       </p>
       <div className="staff-actions">
-        <button type="button" disabled={!enabled || busy} onClick={() => void perform("list")}>
-          Load policy catalogue
+        <button type="button" disabled={busy} onClick={() => void perform("list")}>
+          Load policies
         </button>
-        <button type="button" disabled={!enabled || busy} onClick={() => void perform("factors")}>
-          Load my verified TOTP factors
+        <button type="button" disabled={busy} onClick={() => void perform("factors")}>
+          Find my authenticator
         </button>
         <button type="button" disabled={disabled} onClick={() => edit(null)}>
           New customer policy

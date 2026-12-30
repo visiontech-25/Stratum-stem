@@ -289,7 +289,11 @@ export async function staffPost(request: NextRequest, action: StaffPostAction) {
       await requireStaffAttempt(config, "mfa", identity.userId);
       identity = await verifyAdmissionTotp(auth, identity, code, factorId);
       protectedMutationAttempted = true;
-      const admission = await admitPrivateStaffSession(config, identity);
+      const admission = await admitPrivateStaffSession(config, identity).catch((error: unknown) => {
+        if (error instanceof RequestDenied && error.status === 409) return null;
+        throw error;
+      });
+      if (!admission) return auth.finish(json({ ok: false, state: "sign_in_used" }, 409));
       // Admission resolves after COMMIT and the close attempt. Recheck at issuance,
       // not at the earlier SQL reply, and never publish a zero/negative lifetime.
       requireStaffIdentityRequest(auth, identity, true);

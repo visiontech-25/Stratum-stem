@@ -1,5 +1,6 @@
 "use client";
 
+import { DocumentLink } from "./document-link";
 import Link from "next/link";
 import { useCallback, useRef, useState, type FormEvent } from "react";
 import { navigateStaff, staffNavigationFailureMessage, useStaffRequest } from "./staff-request";
@@ -168,10 +169,15 @@ export function StaffLogin({
       <noscript>
         <p>Please enable JavaScript to sign in.</p>
       </noscript>
+      {request.sessionConflict && (
+        <DocumentLink className="button button-primary" href="/">
+          Check my workspace
+        </DocumentLink>
+      )}
       <p className="small-note">
         Already signed in?{" "}
         <Link className="text-link" href="/mfa">
-          Continue to MFA
+          Continue or sign out
         </Link>
         .
       </p>

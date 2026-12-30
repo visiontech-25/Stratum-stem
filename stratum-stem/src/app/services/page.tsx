@@ -36,7 +36,10 @@ export default async function ServicesPage() {
         <PublishedContentCatalogue result={result} portal="services" />
         <div className="button-row public-actions">
           <Link className="button button-primary" href="/studio/brief" prefetch={false}>
-            Discuss a project <span className="btn-arrow" aria-hidden="true">↗</span>
+            Discuss a project{" "}
+            <span className="btn-arrow" aria-hidden="true">
+              ↗
+            </span>
           </Link>
           <Link className="button button-outline" href="/academy/classes" prefetch={false}>
             Browse Academy classes

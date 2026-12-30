@@ -17,14 +17,8 @@ export default async function PlansPage() {
       <h1>Plans and pricing</h1>
       <StaffPageNavigation current="/plans" />
       <p>
-        Save, approve, publish and withdraw exact Academy monthly plan versions. Fixed destination:
-        home pricing, Academy and /academy/plans with public-ID detail pages. Payment settings and
-        private subscription/payment ledgers are separate workflows.
-      </p>
-      <p>
-        All active cofounders share ordinary pricing authority; other staff require exact billing
-        permission. Existing customer agreements retain their own immutable terms and prices. No
-        provider account, recurrence or checkout is activated here.
+        Manage monthly Academy prices in KES. Publish approved versions to Home and Academy.
+        Existing agreements keep their original price.
       </p>
       <PlanPortalControl enabled={readPlanRuntimeConfiguration(runtimeEnvironment()) !== null} />
     </main>

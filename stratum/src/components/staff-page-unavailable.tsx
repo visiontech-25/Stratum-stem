@@ -11,18 +11,17 @@ export function StaffPageUnavailable() {
           Current private admission could not be confirmed. No workspace or editor has been opened.
         </p>
         <p>
-          Access may have expired or been revoked, or a required service may be unavailable. Do not
-          repeat an uncertain sign-in or MFA operation. An existing private handle is not proof of
-          access; it cannot be replaced by clearing a cookie.
+          Your sign-in may have expired, or a service may be down. If you just entered a code, don’t
+          send it again. Check your sign-in first.
         </p>
-        <a className="text-link" href="/login">
-          Return to sign-in assistance
+        <a className="button button-primary" href="/mfa">
+          Check sign-in or sign out
         </a>
         <a className="text-link" href="/staff-reconciliation">
-          Reconcile your own stale session without renewing its handle
+          Get help with an expired session
         </a>
         <a className="text-link" href="/staff-policy">
-          Review current own staff policy through separate verified requests
+          Review staff policies
         </a>
       </main>
     </>

@@ -27,7 +27,12 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Learn electronics, ESP32 & Arduino coding, robotics, and connected IoT systems on real hardware with Stratum Stem Academy workshops for learners, schools, and universities.",
   path: "/academy",
-  keywords: ["STEM classes", "robotics workshops", "Arduino and ESP32 courses", "school STEM program"],
+  keywords: [
+    "STEM classes",
+    "robotics workshops",
+    "Arduino and ESP32 courses",
+    "school STEM program",
+  ],
 });
 
 export default async function AcademyPage() {
@@ -101,7 +106,10 @@ export default async function AcademyPage() {
         <PublishedContentCatalogue result={courses} portal="courses" />
         <div className="button-row public-actions">
           <DocumentLink className="button button-primary" href="/academy/classes">
-            Browse class catalogue <span className="btn-arrow" aria-hidden="true">↗</span>
+            Browse class catalogue{" "}
+            <span className="btn-arrow" aria-hidden="true">
+              ↗
+            </span>
           </DocumentLink>
           <DocumentLink className="button button-outline" href="/academy/book">
             Request a session
@@ -117,7 +125,10 @@ export default async function AcademyPage() {
       >
         <PublishedPlans result={plans} />
         <DocumentLink className="text-link" href="/academy/plans">
-          View plan details <span className="btn-arrow" aria-hidden="true">↗</span>
+          View plan details{" "}
+          <span className="btn-arrow" aria-hidden="true">
+            ↗
+          </span>
         </DocumentLink>
       </LandingSection>
       <LandingSection

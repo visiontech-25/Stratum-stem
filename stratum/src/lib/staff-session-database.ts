@@ -121,6 +121,11 @@ async function close(client: Client) {
   await client.end().catch(() => undefined);
 }
 
+class SignInAlreadyUsed extends RequestDenied {}
+
+/** Issues a handle only after commit. A confirmed duplicate sign-in returns a 409
+ * denial; all other database failures have an unknown outcome for the caller.
+ */
 export async function admitPrivateStaffSession(
   configuration: StaffRuntimeConfiguration,
   identity: VerifiedStaffIdentity,
@@ -131,10 +136,24 @@ export async function admitPrivateStaffSession(
   try {
     // Connection, role and catalog waits cannot extend the verified identity.
     requireVerifiedStaffIdentity(identity);
-    const result = await client.query<{ session_id: string; absolute_expires_at: Date }>(
-      "SELECT * FROM app_private.admit_staff_session($1::text,$2::uuid,$3::uuid)",
-      [privateHandleDigest(handle), identity.userId, identity.authSessionId],
-    );
+    const result = await client
+      .query<{ session_id: string; absolute_expires_at: Date }>(
+        "SELECT * FROM app_private.admit_staff_session($1::text,$2::uuid,$3::uuid)",
+        [privateHandleDigest(handle), identity.userId, identity.authSessionId],
+      )
+      .catch((error: unknown) => {
+        // This Auth session already issued a handle. Never mint a replacement or
+        // classify an unrelated SQL/COMMIT failure as a safe restart.
+        if (
+          error instanceof Error &&
+          "code" in error &&
+          error.code === "23505" &&
+          "constraint" in error &&
+          error.constraint === "one_private_handle_per_auth_session"
+        )
+          throw new SignInAlreadyUsed(409);
+        throw error;
+      });
     const admission = result.rows[0];
     if (
       result.rows.length !== 1 ||
@@ -148,7 +167,8 @@ export async function admitPrivateStaffSession(
     requireVerifiedStaffIdentity(identity);
     await client.query("COMMIT");
     return { handle, sessionId: admission.session_id, expiresAt: admission.absolute_expires_at };
-  } catch {
+  } catch (error) {
+    if (error instanceof SignInAlreadyUsed) throw error;
     throw new StaffDatabaseUnavailable();
   } finally {
     await close(client);

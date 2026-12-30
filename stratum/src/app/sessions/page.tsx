@@ -16,13 +16,8 @@ export const metadata: Metadata = {
 
 /** Session controls behind live private admission; session history is never published during render. */
 export default async function SessionsPage() {
-  let self = { email: "", displayName: "" };
-  if (
-    !(await requireStaffPageAdmission((user) => {
-      self = user;
-    }))
-  )
-    return <StaffPageUnavailable />;
+  const self = await requireStaffPageAdmission();
+  if (!self) return <StaffPageUnavailable />;
   const available = staffRuntimeAvailable();
   return (
     <>

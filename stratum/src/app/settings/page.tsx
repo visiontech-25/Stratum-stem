@@ -1,6 +1,8 @@
 import { requireStaffPageAdmission } from "@/lib/staff-page-admission";
 import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
+import { DocumentLink } from "@/components/document-link";
+import { StaffSignOut } from "@/components/staff-sign-out";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +14,8 @@ export const metadata = {
 const settingCategories = [
   {
     title: "Organization & contact",
-    description: "Public contact details, WhatsApp button, booking links, and published team profiles.",
+    description:
+      "Public contact details, WhatsApp button, booking links, and published team profiles.",
     items: [
       ["/settings/contact", "Contact settings", "Email, phone, location, and WhatsApp link"],
       ["/content/links", "Links & booking", "External organization links and booking URLs"],
@@ -23,14 +26,19 @@ const settingCategories = [
     title: "Billing & pricing policy",
     description: "Configure published Academy plans, payment policies, and transaction records.",
     items: [
-      ["/billing/settings", "Billing policy", "Cofounder rules, currencies, and reminder settings"],
+      [
+        "/billing/settings",
+        "M-Pesa Buy Goods & billing",
+        "Till number, payment instructions and approval history",
+      ],
       ["/plans", "Plans & pricing", "Create and publish customer plan options"],
       ["/billing", "Payments & billing", "Inspect receipts, reconciliation, and CSV exports"],
     ],
   },
   {
     title: "Policies, terms & legal",
-    description: "Maintain versioned customer terms, privacy notices, staff policies, and onboarding rules.",
+    description:
+      "Maintain versioned customer terms, privacy notices, staff policies, and onboarding rules.",
     items: [
       ["/legal", "Customer documents", "Publish terms of service and privacy notices"],
       ["/staff-legal", "Staff documents", "Internal legal notices and acknowledgements"],
@@ -40,7 +48,8 @@ const settingCategories = [
   },
   {
     title: "Access, security & MFA",
-    description: "Control staff roles, invitations, authenticator setup, and active sign-in sessions.",
+    description:
+      "Control staff roles, invitations, authenticator setup, and active sign-in sessions.",
     items: [
       ["/members", "Member access", "Review team roles and least-privilege permissions"],
       ["/invitations", "Staff invitations", "Invite verified identities to the admin workspace"],
@@ -51,12 +60,17 @@ const settingCategories = [
   },
   {
     title: "Website & academy content",
-    description: "Edit homepage copy, services, courses, case studies, FAQs, media links, and live demos.",
+    description:
+      "Edit homepage copy, services, courses, case studies, FAQs, media links, and live demos.",
     items: [
       ["/content/copy", "Site copy", "Headlines and introductions for public pages"],
       ["/content/services", "Services catalogue", "Manage published Engineering Studio offerings"],
       ["/content/courses", "Courses catalogue", "Edit Academy courses, schedules, and kit rules"],
-      ["/content/portfolio", "Case studies & demos", "Publish project stories and IoT dashboard links"],
+      [
+        "/content/portfolio",
+        "Case studies & demos",
+        "Publish project stories and IoT dashboard links",
+      ],
       ["/content/testimonials", "Testimonials", "Manage permissioned client feedback"],
       ["/faqs", "FAQs", "Edit public questions and answers"],
       ["/media", "Media library", "Curate approved image and video showcase links"],
@@ -66,7 +80,13 @@ const settingCategories = [
     title: "System & readiness",
     description: "Check implementation status, audit history, notices, and customer data requests.",
     items: [
-      ["/setup", "Setup & readiness", "Review launch checklist and remaining live checks"],
+      [
+        "/demonstrations/live#mqtt-setup",
+        "MQTT connections",
+        "Set up broker credentials for a saved IoT project",
+      ],
+      ["/calendar", "Shared calendar", "Team tasks and plans in Google Calendar"],
+      ["/setup", "Setup & readiness", "Check service configuration and remaining launch steps"],
       ["/audit", "Audit log", "Inspect redacted administrative activity history"],
       ["/notices", "System notices", "Monitor items requiring staff follow-up"],
       ["/customer-eligibility", "Customer eligibility", "Review account eligibility status"],
@@ -95,15 +115,23 @@ export default async function SettingsHubPage() {
             </p>
           </div>
           <div className="staff-actions">
-            <a className="button button-outline" href="/">
+            <DocumentLink className="button button-outline" href="/">
               Back to workspace
-            </a>
+            </DocumentLink>
             <a className="button button-primary" href="/setup">
               View readiness checklist
             </a>
           </div>
         </div>
         <div className="settings-grid">
+          <section className="settings-card" aria-labelledby="staff-sign-out">
+            <h2 id="staff-sign-out">This browser</h2>
+            <p>You’re signed out after 15 minutes of inactivity.</p>
+            <StaffSignOut />
+            <a className="text-link" href="/sessions">
+              Manage other sessions
+            </a>
+          </section>
           {settingCategories.map((category) => (
             <section className="settings-card" key={category.title}>
               <h2>{category.title}</h2>

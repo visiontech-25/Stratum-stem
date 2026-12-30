@@ -115,10 +115,11 @@ export async function submitAccountInitiation(
       30_000,
     );
     const result = validateAccountReply(command, reply.status, reply.body, origins);
-    // Google initiation runs before the provider identifies anyone. Surface only
-    // validated request-level failures, never provider text or account existence.
+    // Existing browser cookies can block email, registration and Google alike.
+    // Only a validated denial may direct the user to check their current session.
+    if (result.state === "denied" && reply.status === 409)
+      return { state: "session_conflict" } as const;
     if (command === "google" && result.state === "denied") {
-      if (reply.status === 409) return { state: "session_conflict" } as const;
       if (reply.status === 429) return { state: "rate_limited" } as const;
       if (reply.status === 503) return { state: "google_unavailable" } as const;
       return { state: "google_denied" } as const;

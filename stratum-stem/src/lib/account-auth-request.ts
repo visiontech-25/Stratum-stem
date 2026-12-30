@@ -4,6 +4,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import { AccountRequestDenied, requireAccountHost } from "./account-request-security";
 import type { AccountRuntimeConfiguration } from "./account-runtime-configuration";
+import { publishIdle } from "./session-idle";
 import { createAccountCredentialDispatchGuard } from "./account-credential-dispatch";
 
 export function accountCookieName(
@@ -124,9 +125,12 @@ export function createAccountAuthRequest(
       dispatch.close();
       if (request.signal.aborted) publishAuthCookies = false;
       for (const [header, value] of cacheHeaders) response.headers.set(header, value);
-      if (publishAuthCookies)
+      if (publishAuthCookies) {
         for (const [cookieName, cookie] of pending)
           response.cookies.set(cookieName, cookie.value, cookie.options);
+        if ([...pending.keys()].some((key) => key === name || key.startsWith(`${name}.`)))
+          publishIdle(response, name, jar, configuration.csrfSecret);
+      }
       return accountNoStore(response);
     },
   };

@@ -23,23 +23,8 @@ const port = admin ? 3001 : 3000;
 const host = `${hostname}:${port}`;
 const origin = `http://${host}`;
 const originField = admin ? "APP_ORIGIN" : "NEXT_PUBLIC_APP_ORIGIN";
-const fields = admin
-  ? ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_DATABASE_URL",
-     "SUPABASE_DATABASE_CA_PEM", "STAFF_DATABASE_USER", "STAFF_DATABASE_PASSWORD",
-     "STAFF_CSRF_SECRET", "STAFF_TURNSTILE_SITE_KEY", "STAFF_RATE_LIMIT_REST_URL",
-     "STAFF_RATE_LIMIT_REST_TOKEN"]
-  : ["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "ACCOUNT_CSRF_SECRET",
-     "NEXT_PUBLIC_ACCOUNT_TURNSTILE_SITE_KEY", "ACCOUNT_TURNSTILE_SECRET", "ACCOUNT_ABUSE_NAMESPACE",
-     "ACCOUNT_RATE_LIMIT_REST_URL", "ACCOUNT_RATE_LIMIT_REST_TOKEN", "ACCOUNT_TRUSTED_NETWORK_HEADER"];
-
-// Explicit acceptance fixture, like tests/captcha/start-server.mjs. Never apply to the release tree.
-const underTest = admin
-  ? ["STAFF_AUTH_SCHEMA", "STAFF_AUTH_ISSUANCE", "STAFF_SIGNED_MFA_PROVENANCE",
-     "STAFF_AUTH_DISPATCH", "STAFF_OAUTH_COMPLETION", "STAFF_TLS_ISOLATION",
-     "STAFF_ABUSE_CONTROLS", "STAFF_AUTH_REVOCATION", "STAFF_PAGE_ADMISSION"]
-  : ["ACCOUNT_AUTH_CONFIGURATION", "ACCOUNT_SIGNED_IDENTITY", "ACCOUNT_PKCE_REDIRECTS",
-     "ACCOUNT_TURNSTILE", "ACCOUNT_ABUSE_CONTROLS", "ACCOUNT_NETWORK_INGRESS",
-     "ACCOUNT_AUTH_REVOCATION", "ACCOUNT_SESSION_FENCES", "ACCOUNT_INITIATION_PRESENTATION"];
+// The dev servers and isolated builds exercise the same authentication-only scope.
+const { fields, underTest } = JSON.parse(await readFile(join(app, "src/lib/local-auth-scope.json"), "utf8"));
 
 async function serve() {
   if (process.env[originField] !== origin || (!admin && process.env.ACCOUNT_TRUSTED_NETWORK_HEADER !== "x-real-ip"))

@@ -107,7 +107,10 @@ export default async function ContactPage() {
         <InquiryForm access={access} source="contact" />
         <div className="button-row public-actions">
           <a className="button button-primary" href="/studio/brief">
-            Discuss a project <span className="btn-arrow" aria-hidden="true">↗</span>
+            Discuss a project{" "}
+            <span className="btn-arrow" aria-hidden="true">
+              ↗
+            </span>
           </a>
           <a className="button button-outline" href="/academy/book">
             Request an Academy session

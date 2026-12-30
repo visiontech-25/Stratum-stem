@@ -646,6 +646,11 @@ describe("explicit account initiation (mocked fetch; execution deferred)", () =>
 
   it("preserves exact denials and cleanup distinctions without converting them to identity success", async () => {
     for (const [body, status, expected] of [
+      [
+        { error: "This account request could not be accepted." },
+        409,
+        { state: "session_conflict" },
+      ],
       [{ error: "This account request could not be accepted." }, 429, { state: "denied" }],
       [{ error: "Account access is unavailable." }, 503, { state: "denied" }],
       [

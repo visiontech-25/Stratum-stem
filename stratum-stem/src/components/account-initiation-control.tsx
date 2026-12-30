@@ -323,9 +323,14 @@ export function AccountInitiationControl({
         </a>
       )}
       {visible && view.state === "session_conflict" && (
-        <a className="button button-primary" href="/account">
-          Check my customer session
-        </a>
+        <>
+          <a className="button button-primary" href="/account">
+            Check my customer session
+          </a>
+          <a className="text-link" href="/account/settings#sign-out">
+            Sign out in Settings
+          </a>
+        </>
       )}
       {visible && view.state === "identity_verified" && (
         <Link

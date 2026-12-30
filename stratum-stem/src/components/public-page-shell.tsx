@@ -146,17 +146,26 @@ export function PublicPageShell({
                   <DocumentLink href="/team">Team</DocumentLink>
                 </li>
                 <li>
-                  <DocumentLink href="/contact" aria-current={current === "/contact" ? "page" : undefined}>
+                  <DocumentLink
+                    href="/contact"
+                    aria-current={current === "/contact" ? "page" : undefined}
+                  >
                     Contact
                   </DocumentLink>
                 </li>
                 <li>
-                  <DocumentLink href="/terms" aria-current={current === "/terms" ? "page" : undefined}>
+                  <DocumentLink
+                    href="/terms"
+                    aria-current={current === "/terms" ? "page" : undefined}
+                  >
                     Customer terms
                   </DocumentLink>
                 </li>
                 <li>
-                  <DocumentLink href="/privacy" aria-current={current === "/privacy" ? "page" : undefined}>
+                  <DocumentLink
+                    href="/privacy"
+                    aria-current={current === "/privacy" ? "page" : undefined}
+                  >
                     Privacy notice
                   </DocumentLink>
                 </li>

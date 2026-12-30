@@ -699,19 +699,22 @@ export function BillingPortalControl({
   function readCost(id: string) {
     void perform("read", { kind: "cost_record", id });
   }
+  if (!enabled)
+    return (
+      <section className="settings-card">
+        <h2>{receiptsOnly ? "Receipt history" : "Payment records"}</h2>
+        <p>Connect the billing database before loading receipts or recording a payment.</p>
+        <a className="text-link" href="/setup">
+          Check billing setup
+        </a>
+      </section>
+    );
   return (
     <section
       aria-label={
         receiptsOnly ? "Private subscription receipt inspection" : "Private payments and billing"
       }
     >
-      <p>Source is not runtime verified. No live-money activation is authorized by this page.</p>
-      {!enabled && (
-        <p>
-          Required billing configuration and genuine policy reviews are unavailable; no request can
-          be made.
-        </p>
-      )}
       <div className="button-row">
         <button
           type="button"

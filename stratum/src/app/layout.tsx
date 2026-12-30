@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { BackButton } from "@/components/back-button";
+import { SessionIdle } from "@/components/session-idle";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,10 +18,15 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const remaining = Number((await headers()).get("x-app-idle-remaining"));
   return (
     <html lang="en" data-theme="light">
-      <body>{children}</body>
+      <body>
+        <SessionIdle remaining={remaining} />
+        <BackButton />
+        {children}
+      </body>
     </html>
   );
 }

@@ -433,6 +433,37 @@ describe("private database orchestration (synthetic driver/TLS/SDK; NOT RUN)", (
     expect(d.end).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["one_private_handle_per_auth_session", "unrelated_unique_index"])(
+    "only identifies a previous admission on the matching constraint: %s",
+    async (constraint) => {
+      const d = driver();
+      d.query.mockImplementation(async (text, values) => {
+        if (text === sql.admission)
+          throw Object.assign(new Error("private driver detail"), { code: "23505", constraint });
+        return d.reply(text, values);
+      });
+      const pending = admitPrivateStaffSession(configuration, (await identityFixture()).identity);
+      if (constraint === "one_private_handle_per_auth_session") await denied(pending, 409);
+      else await unavailable(pending);
+      expect(d.query).not.toHaveBeenCalledWith("COMMIT");
+      expect(d.end).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("does not infer a previous admission from a failed commit", async () => {
+    const d = driver();
+    d.query.mockImplementation(async (text, values) => {
+      if (text === "COMMIT")
+        throw Object.assign(new Error("unknown outcome"), {
+          code: "23505",
+          constraint: "one_private_handle_per_auth_session",
+        });
+      return d.reply(text, values);
+    });
+    await unavailable(admitPrivateStaffSession(configuration, (await identityFixture()).identity));
+    expect(d.end).toHaveBeenCalledTimes(1);
+  });
+
   it("returns a fresh opaque handle while sending only its digest and associated IDs to admission", async () => {
     const d = driver();
     const { identity } = await identityFixture();

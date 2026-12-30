@@ -4,6 +4,7 @@ import { StaffPageUnavailable } from "@/components/staff-page-unavailable";
 import { StaffPageNavigation } from "@/components/staff-page-navigation";
 import { InquiryPortalControl } from "@/components/inquiry-portal-control";
 import { inquiryStaffConfiguration } from "@/server/backend/security/inquiry-configuration";
+import { BillingSettingsControl } from "@/components/billing-settings-control";
 import { BillingPortalControl } from "@/components/billing-portal-control";
 import { readBillingRuntimeConfiguration } from "@/lib/billing-runtime-configuration";
 export const runtime = "nodejs";
@@ -18,10 +19,12 @@ export default async function NoticesPage() {
     <main id="main" className="page-gutter">
       <h1>System notices</h1>
       <StaffPageNavigation current="/notices" />
-      <p>
-        New/unhandled inquiries and recorded uncertain deliveries need explicit attention. No staff
-        email, desktop or phone push is sent. Other system-event producers are not yet implemented.
-      </p>
+      <h2>Payment security</h2>
+      <BillingSettingsControl
+        noticesOnly
+        enabled={readBillingRuntimeConfiguration(runtimeEnvironment()) !== null}
+      />
+      <h2>Inbox</h2>
       <InquiryPortalControl
         enabled={inquiryStaffConfiguration(runtimeEnvironment()) !== null}
         noticesOnly

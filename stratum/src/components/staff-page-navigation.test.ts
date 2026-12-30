@@ -57,19 +57,32 @@ describe("staff entry-page navigation source wiring", () => {
   ])("withholds private navigation on %s while retaining its request gate", (current, control) => {
     const page = source(`../app${current}/page.tsx`);
     expect(page).not.toContain("StaffPageNavigation");
-    expect(page).toContain("const available = staffRuntimeAvailable();");
+    if (current === "/mfa") {
+      expect(page).toContain("let available = false;");
+      expect(page).toMatch(
+        /if \(config\.state === "enabled"\) \{[^}]*hasWorkspace = \(await cookies\(\)\)\.has\(staffCookieName\(config, "session"\)\);\s*available = true;/,
+      );
+      expect(page).toMatch(
+        /\{hasWorkspace \? \([\s\S]*<StaffSignOut \/>[\s\S]*: available \? \(\s*<StaffMfa \/>/,
+      );
+    } else {
+      expect(page).toContain("const available = staffRuntimeAvailable();");
+      expect(page).toContain("{available ?");
+    }
     expect(page).toContain(control);
-    expect(page).toContain("{available ?");
     expect(page).toMatch(/<main\s+id="main"\s+tabIndex=\{-1\}/);
     expect(page).toMatch(/<a\s+className="skip-link"\s+href="#main">/);
     expect(page).toContain('export const runtime = "nodejs";');
     expect(page).toContain('export const dynamic = "force-dynamic";');
-    if (current === "/mfa") expect(page).toContain("No Auth, MFA or sign-out request is available");
+    if (current === "/mfa")
+      expect(page).toContain("Verification is unavailable in this unconfigured preview.");
   });
   it.each(["", "/setup", "/sessions"])("guards %s before rendering private navigation", (path) => {
     const page = source(`../app${path}/page.tsx`);
     const guard =
-      /if\s*\(\s*!\s*\(?await requireStaffPageAdmission\([\s\S]*?\)\)?\s*\)\s*return <StaffPageUnavailable\s*\/>;/;
+      path === "/setup"
+        ? /if\s*\(!\(await requireStaffPageAdmission\(\)\)\)\s*return <StaffPageUnavailable\s*\/>;/
+        : /const self = await requireStaffPageAdmission\(\);\s*if \(!self\) return <StaffPageUnavailable\s*\/>;/;
     expect(page).toMatch(guard);
     expect(page.match(/<StaffPageNavigation\b/g)).toHaveLength(1);
     expect(page.search(guard)).toBeLessThan(page.indexOf("<StaffPageNavigation"));

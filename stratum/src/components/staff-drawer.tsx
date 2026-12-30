@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { BackButton } from "./back-button";
 
 /** Holds admitted navigation. Wide screens reserve space; narrow screens use native modal focus and Escape. */
 export function StaffDrawer({
@@ -73,6 +74,7 @@ export function StaffDrawer({
           </svg>
           Menu
         </button>
+        {!expanded && <BackButton />}
         <span>Stratum Stem</span>
         <a href="/sessions" aria-current={accountCurrent ? "page" : undefined}>
           My account

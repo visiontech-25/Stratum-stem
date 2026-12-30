@@ -20,7 +20,10 @@ it("supplies capability connections from shared settings while preserving indepe
   expect(result.PAYSTACK_CHECKOUT_SUPABASE_PUBLISHABLE_KEY).toBe(source.SUPABASE_PUBLISHABLE_KEY);
   expect(result.CUSTOMER_DATABASE_PASSWORD).toBe(source.CUSTOMER_DATABASE_PASSWORD);
   expect(source.CUSTOMER_APP_ORIGIN).toBe("https://stale.example.invalid");
-  expect(projectRuntimeEnvironment({CUSTOMER_APP_ORIGIN: source.CUSTOMER_APP_ORIGIN}, {}).CUSTOMER_APP_ORIGIN).toBeUndefined();
+  expect(
+    projectRuntimeEnvironment({ CUSTOMER_APP_ORIGIN: source.CUSTOMER_APP_ORIGIN }, {})
+      .CUSTOMER_APP_ORIGIN,
+  ).toBeUndefined();
 });
 
 it("declares every operator script review in the versioned configuration", async () => {
@@ -53,6 +56,38 @@ it("rejects malformed policy names or nonboolean decisions", () => {
   expect(() =>
     projectRuntimeEnvironment({}, { STAFF_AUTH_SCHEMA_REVIEWED: "true" as unknown as boolean }),
   ).toThrow("Invalid versioned");
+});
+
+it("limits staff acceptance to the opted-in dev listener and staff credentials", () => {
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("NETLIFY", undefined);
+  vi.stubEnv("CI", undefined);
+  vi.stubEnv("STRATUM_LOCAL_AUTH", "staff");
+  vi.stubEnv("ADMIN_RUNTIME_MODEL", "isolated");
+  vi.stubEnv("APP_ORIGIN", "http://127.0.0.1:3001");
+  vi.stubEnv("PORT", "3001");
+  vi.stubEnv("__NEXT_PRIVATE_ORIGIN", "http://127.0.0.1:3001");
+  vi.stubEnv("BILLING_BREVO_API_KEY", "synthetic");
+  const preview = runtimeEnvironment();
+  expect(preview.STAFF_PAGE_ADMISSION_REVIEWED).toBe("true");
+  expect(preview.BILLING_BREVO_API_KEY).toBeUndefined();
+  expect(
+    Object.keys(preview).filter((k) => k.endsWith("_REVIEWED") && preview[k] === "true"),
+  ).toHaveLength(9);
+  for (const [key, value] of [
+    ["CI", "true"],
+    ["NETLIFY", "true"],
+    ["NODE_ENV", "production"],
+    ["__NEXT_PRIVATE_ORIGIN", "http://localhost:3001"],
+    ["STRATUM_LOCAL_AUTH", "customer"],
+  ]) {
+    const previous = process.env[key];
+    vi.stubEnv(key, value);
+    expect(runtimeEnvironment().STAFF_PAGE_ADMISSION_REVIEWED).toBe(
+      String(reviews.STAFF_PAGE_ADMISSION_REVIEWED),
+    );
+    vi.stubEnv(key, previous);
+  }
 });
 
 it("uses the versioned policy in normal application runtimes rather than environment review switches", () => {

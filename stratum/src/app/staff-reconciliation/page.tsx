@@ -16,28 +16,29 @@ export default function StaffReconciliationPage() {
   return (
     <main id="main" className="simple-page page-gutter">
       <Brand />
-      <h1>Reconcile your own session</h1>
+      <h1>Help with a previous sign-in</h1>
+      {readStaffReconciliationConfiguration(runtimeEnvironment()) ? (
+        <>
+          <p>
+            Check your current admin sign-in before ending it. You’ll need to sign in again
+            afterwards.
+          </p>
+          <StaffReconciliationControl enabled />
+        </>
+      ) : (
+        <p role="status">
+          Session recovery is unavailable here. Try signing out on the verification page first. If
+          sign-out can’t be confirmed, use a new private window to sign in, then review My sessions.
+          A private window won’t sign you out of the original browser.
+        </p>
+      )}
       <p>
-        A lost, expired, inactive or revoked private handle is not renewable. Explicitly inspect the
-        minimal current own native boundary, then revoke that session and request supported local
-        Auth sign-out before a genuinely new sign-in.
-      </p>
-      <StaffReconciliationControl
-        enabled={readStaffReconciliationConfiguration(runtimeEnvironment()) !== null}
-      />
-      <p>
-        If you have lost your password, verified email access or authenticator, do not use initial
-        enrollment as recovery. Supported recovery must preserve the established Auth UUID and
-        permanent membership, revoke old sessions and use genuine operator verification. This page
-        exposes no credential/factor reset endpoint.
-      </p>
-      <p>
-        <Link className="text-link" href="/mfa">
-          Separate MFA and pre-admission sign-out
-        </Link>
+        <a className="text-link" href="/mfa">
+          Check sign-in or sign out
+        </a>
       </p>
       <Link className="text-link" href="/login">
-        Same-identity sign-in
+        Back to sign-in
       </Link>
     </main>
   );

@@ -32,7 +32,7 @@ export function StaffPolicyControl({ enabled }: { enabled: boolean }) {
   const [termsAccepted, setTermsAccepted] = useState(false),
     [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
   const [message, setMessage] = useState(
-    "No staff policy requested. Load own factors, then explicitly verify TOTP to read current documents.",
+    "Start with the authenticator linked to your staff account.",
   );
   const code = useRef<HTMLInputElement>(null),
     factor = useRef<HTMLSelectElement>(null);
@@ -180,8 +180,8 @@ export function StaffPolicyControl({ enabled }: { enabled: boolean }) {
         setPrivacyAcknowledged(false);
         setMessage(
           reply.documents.every((item) => item.accepted)
-            ? "Current native staff acknowledgements already exist. Admission remains a separate MFA request."
-            : "Current reviewed staff documents loaded. Read both, select explicit acknowledgements and use a new TOTP to record acceptance.",
+            ? "Both policies are already confirmed. Return to verification."
+            : "Read both policies, tick the boxes and enter a new code to confirm.",
         );
       } else if (
         reply.state === "accepted" &&
@@ -229,48 +229,56 @@ export function StaffPolicyControl({ enabled }: { enabled: boolean }) {
       }
     }
   }
+  if (!enabled)
+    return (
+      <aside className="setup-note" role="status">
+        <strong>Policy review isn’t connected yet</strong>
+        <p>
+          Ask the workspace owner to check staff policy access in Settings. No code is needed here
+          yet.
+        </p>
+      </aside>
+    );
   return (
-    <section className="staff-form" aria-label="Own staff policy acknowledgement" aria-busy={busy}>
+    <section className="staff-form" aria-label="Staff policies" aria-busy={busy}>
       <p role="status" aria-live="polite">
         {message}
       </p>
-      {!enabled && (
-        <p>
-          Own-policy requests disabled pending genuine legal, native SQL/MFA and isolated Free
-          runtime reviews. Do not enter credentials in this preview.
-        </p>
+      <button type="button" disabled={busy} onClick={() => void perform("factors")}>
+        {busy
+          ? "Please wait…"
+          : factors.length
+            ? "Refresh authenticators"
+            : "Find my authenticator"}
+      </button>
+      {factors.length > 0 && (
+        <>
+          <label>
+            Authenticator
+            <select ref={factor} disabled={busy}>
+              <option value="">Select your authenticator</option>
+              {factors.map((item, i) => (
+                <option key={item.id} value={item.id}>
+                  Authenticator {i + 1} · {item.id.slice(-6)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Six-digit code
+            <input
+              ref={code}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              disabled={busy}
+            />
+          </label>
+          <button type="button" disabled={busy} onClick={() => void perform("documents")}>
+            Verify and view policies
+          </button>
+        </>
       )}
-      <button type="button" disabled={!enabled || busy} onClick={() => void perform("factors")}>
-        Load own verified TOTP factors
-      </button>
-      <label>
-        Own authenticator
-        <select ref={factor} disabled={!enabled || busy}>
-          <option value="">Select a factor</option>
-          {factors.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.id}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Fresh six-digit TOTP
-        <input
-          ref={code}
-          inputMode="numeric"
-          autoComplete="off"
-          maxLength={6}
-          disabled={!enabled || busy}
-        />
-      </label>
-      <button
-        type="button"
-        disabled={!enabled || busy || !factors.length}
-        onClick={() => void perform("documents")}
-      >
-        Verify TOTP and read current staff documents
-      </button>
       {documents.map((item) => (
         <article key={item.id}>
           <h2>{item.title}</h2>
@@ -306,14 +314,11 @@ export function StaffPolicyControl({ enabled }: { enabled: boolean }) {
             disabled={!termsAccepted || !privacyAcknowledged}
             onClick={() => void perform("accept")}
           >
-            Record exact acknowledgements — fresh own TOTP
+            Confirm both with a new code
           </button>
         </fieldset>
       )}
-      <p>
-        No optional marketing/analytics consent, membership, account linking or private handle is
-        created. Read and acceptance requests never replace stale admission.
-      </p>
+      <p className="small-note">After confirming, return to verification to open your workspace.</p>
     </section>
   );
 }

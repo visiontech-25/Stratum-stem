@@ -5,7 +5,7 @@ import {
   type AccountRuntimeConfiguration,
 } from "./account-runtime-configuration";
 import { requireAccountHost } from "./account-request-security";
-import { foundationHeaders } from "./security-headers";
+import { publicDocumentHeaders } from "./security-headers";
 import type { AccountInitiationAccess } from "./account-initiation-controller";
 import { accountRecoveryConfiguration } from "./account-recovery-configuration";
 
@@ -85,7 +85,7 @@ export function accountInitiationPresentation(
     headers.get("host") !== new URL(configuration.appOrigin).host
   )
     return disabled;
-  const expected = foundationHeaders(nonce, environment.NODE_ENV === "development", true)[
+  const expected = publicDocumentHeaders(nonce, environment.NODE_ENV === "development", true)[
     "Content-Security-Policy"
   ];
   if (headers.get("Content-Security-Policy") !== expected) return disabled;

@@ -36,7 +36,9 @@ export const SITE_KEYWORDS = [
   "electronics engineering studio",
 ] as const;
 
-export function resolveSiteOrigin(env: Readonly<Record<string, string | undefined>> = process.env): string {
+export function resolveSiteOrigin(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string {
   const candidate = env.NEXT_PUBLIC_APP_ORIGIN ?? env.APP_URL ?? "";
   try {
     const parsed = new URL(candidate);
@@ -49,7 +51,9 @@ export function resolveSiteOrigin(env: Readonly<Record<string, string | undefine
   return "http://127.0.0.1:3000";
 }
 
-export function isSiteIndexable(env: Readonly<Record<string, string | undefined>> = process.env): boolean {
+export function isSiteIndexable(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
   return env.SITE_INDEXABLE === "true";
 }
 
@@ -64,7 +68,9 @@ export function isPublicIndexablePath(pathname: string): boolean {
     "/pay",
     "/api",
   ];
-  return !blockedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return !blockedPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 }
 
 export function buildPageMetadata({

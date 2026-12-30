@@ -14,30 +14,28 @@ export const metadata = {
 /** Pre-admission shell only; initial membership/factor eligibility and setup are never fetched during rendering. */
 export default function StaffEnrollmentPage() {
   return (
-    <main id="main" className="simple-page page-gutter">
+    <main id="main" className="simple-page page-gutter policy-page">
       <Brand />
-      <h1>Set up your first own authenticator</h1>
-      <p>
-        Only an active protected staff identity or the exact confirmed intended identity of a
-        current authorized pending invitation may request initial setup. A freshly issued native
-        Auth session and no existing factor/admission history are required. Pending setup creates no
-        staff membership or private access.
-      </p>
-      <StaffEnrollmentControl
-        enabled={readStaffEnrollmentConfiguration(runtimeEnvironment()) !== null}
-      />
-      <p>
+      <section className="login-card">
+        <p className="eyebrow">Staff access</p>
+        <h1>Set up your authenticator</h1>
+        <p>
+          Use this page for first-time setup only. Sign in with the account that received your staff
+          invitation.
+        </p>
+        <StaffEnrollmentControl
+          enabled={readStaffEnrollmentConfiguration(runtimeEnvironment()) !== null}
+        />
+        <p className="small-note">
+          If you were invited, reopen the link in your invitation email after setup.
+        </p>
         <Link className="text-link" href="/staff-policy">
-          Separate current staff policy acknowledgement
+          Review staff policies
         </Link>
-      </p>
-      <p>
-        Invited recipients must reopen their mailed acceptance link after setup. Setup never
-        consumes that invitation or records staff terms/privacy.
-      </p>
-      <Link className="text-link" href="/mfa">
-        Return to separate MFA admission
-      </Link>
+        <Link className="text-link" href="/mfa">
+          Back to verification
+        </Link>
+      </section>
     </main>
   );
 }

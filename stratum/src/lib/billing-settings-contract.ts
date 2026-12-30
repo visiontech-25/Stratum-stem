@@ -40,7 +40,29 @@ export const billingSettingsCommand = z.discriminatedUnion("kind", [
 ]);
 /** Read/COMMIT evidence; no credential/provider/account activation or public draft is implied. */
 export const billingSettingsReply = z.discriminatedUnion("state", [
-  z.strictObject({ state: z.literal("policy"), record: billingSettingsRecord.nullable() }),
+  z.strictObject({
+    state: z.literal("policy"),
+    record: billingSettingsRecord.nullable(),
+    security: z.strictObject({
+      owner: z.boolean(),
+      ownDraft: z.boolean(),
+      activeTill: z
+        .string()
+        .regex(/^\d{5,10}$/)
+        .nullable(),
+      history: z
+        .array(
+          z.strictObject({
+            version: z.number().int().positive(),
+            actor: z.string().uuid(),
+            at: z.iso.datetime({ offset: true }),
+            till: z.string().regex(/^\d{5,10}$/),
+            action: z.enum(["policy_save", "policy_approve", "policy_publish", "policy_withdraw"]),
+          }),
+        )
+        .max(20),
+    }),
+  }),
   z.strictObject({
     state: z.literal("committed"),
     operation: z.enum(["policy_save", "policy_approve", "policy_publish", "policy_withdraw"]),

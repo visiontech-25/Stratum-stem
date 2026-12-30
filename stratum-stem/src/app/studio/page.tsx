@@ -23,7 +23,12 @@ export const metadata: Metadata = buildPageMetadata({
   description:
     "Partner with Stratum Stem Engineering Studio for custom PCB design, ESP32 & STM32 firmware, secure MQTT IoT telemetry, PLC automation, and full handover documentation.",
   path: "/studio",
-  keywords: ["PCB layout services", "STM32 firmware development", "ESP32 IoT prototyping", "industrial automation studio"],
+  keywords: [
+    "PCB layout services",
+    "STM32 firmware development",
+    "ESP32 IoT prototyping",
+    "industrial automation studio",
+  ],
 });
 
 export default async function StudioPage() {
@@ -138,7 +143,10 @@ export default async function StudioPage() {
         </PublicationNotice>
         <div className="button-row public-actions">
           <DocumentLink className="button button-primary" href="/studio/brief">
-            Discuss a project <span className="btn-arrow" aria-hidden="true">↗</span>
+            Discuss a project{" "}
+            <span className="btn-arrow" aria-hidden="true">
+              ↗
+            </span>
           </DocumentLink>
           <DocumentLink className="button button-outline" href="/workshop-visit">
             Request a visit

@@ -24,7 +24,11 @@ const shortcuts = [
     "Website & Academy",
     [
       ["/content/copy", "Site copy", "Edit home, Studio, and Academy text"],
-      ["/content/services", "Services & catalogue", "Manage published Engineering Studio offerings"],
+      [
+        "/content/services",
+        "Services & catalogue",
+        "Manage published Engineering Studio offerings",
+      ],
       ["/content/courses", "Courses", "Update classes, schedules, and kit guidance"],
       ["/demonstrations/live", "IoT live projects", "Configure telemetry dashboards and approvals"],
       ["/faqs", "FAQs & media", "Maintain questions and showcase links"],
@@ -44,13 +48,8 @@ const shortcuts = [
 
 /** Only show the signed-in user's display details after native admission. No business records load here. */
 export default async function HomePage() {
-  let self = { email: "", displayName: "" };
-  if (
-    !(await requireStaffPageAdmission((user) => {
-      self = user;
-    }))
-  )
-    return <StaffPageUnavailable />;
+  const self = await requireStaffPageAdmission();
+  if (!self) return <StaffPageUnavailable />;
   return (
     <>
       <a className="skip-link" href="#main">

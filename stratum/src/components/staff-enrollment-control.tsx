@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invalidateGeneration } from "@/lib/invalidate-generation";
 import { z } from "zod";
+import { QRCodeSVG } from "qrcode.react";
 import { staffEnrollmentReply, staffEnrollmentSetup } from "@/lib/staff-enrollment-contract";
 import { staffBoundedJson } from "@/lib/staff-browser-http";
 
@@ -208,43 +209,43 @@ export function StaffEnrollmentControl({ enabled }: { enabled: boolean }) {
       }
     }
   }
+  if (!enabled)
+    return (
+      <aside className="setup-note" role="status">
+        <strong>Authenticator setup isn’t connected yet</strong>
+        <p>Ask the workspace owner to check staff enrollment in Settings.</p>
+      </aside>
+    );
   return (
-    <section className="staff-form" aria-label="Initial own TOTP enrollment" aria-busy={busy}>
+    <section className="staff-form" aria-label="Authenticator setup" aria-busy={busy}>
       <p role="status" aria-live="polite">
         {message}
       </p>
-      {!enabled && (
-        <p>
-          Initial enrollment is disabled until native SQL, exact Auth semantics, isolated Free
-          runtime and first-factor reviews are complete. Do not enter real codes here.
-        </p>
-      )}
-      <button type="button" disabled={!enabled || busy} onClick={() => void perform("read")}>
-        Read initial own enrollment evidence
+      <button type="button" disabled={busy} onClick={() => void perform("read")}>
+        Check setup status
       </button>
       {evidence?.state === "eligible" && (
-        <button
-          type="button"
-          disabled={!enabled || busy || locked}
-          onClick={() => void perform("start")}
-        >
-          Reserve and create first own TOTP factor once
+        <button type="button" disabled={busy || locked} onClick={() => void perform("start")}>
+          Create setup QR code
         </button>
       )}
       {setup && (
-        <div>
-          <h2>Private manual authenticator setup</h2>
+        <div className="authenticator-setup">
+          <h2>Scan with your authenticator</h2>
           <p>
-            Use your authenticator’s manual time-based setup. Keep this secret private; do not send
-            it to support, add it to source or store it in browser storage.
+            Choose “Add account” in your app. Scan this code before leaving the page. Keep it
+            private.
           </p>
-          <p>
+          <QRCodeSVG
+            title="Private authenticator setup"
+            size={216}
+            marginSize={4}
+            value={`otpauth://totp/Stratum:Staff-${setup.factorId.slice(-8)}?secret=${setup.secret}&issuer=Stratum&algorithm=SHA1&digits=6&period=30`}
+          />
+          <details>
+            <summary>Can’t scan? Enter the setup key manually</summary>
             <code>{setup.secret}</code>
-          </p>
-          <p>
-            Own factor: {setup.factorId}. Hiding or leaving this page clears the display; it cannot
-            be fetched again.
-          </p>
+          </details>
         </div>
       )}
       {evidence?.state === "enrollment" && (

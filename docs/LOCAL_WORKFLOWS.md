@@ -71,7 +71,22 @@ Empty rows mean no retained consented measurements; they do not mean zero visito
 | Real refunds and external erasure | UI/evidence validation can run locally | Actual merchant/provider/operator actions and verified receipts |
 | Netlify/public and private runtime deployment | Production builds and local browser checks | Hosting, domains/TLS, private/public separation and operational configuration review |
 
-Live authentication remains unavailable until its full configuration and reviews are valid. Hosting alone does not complete authentication.
+Production authentication remains unavailable until its full configuration and reviews are valid. Hosting alone does not complete authentication.
+
+### Local browser sign-in with hot reload
+
+For real provider testing on a trusted workstation only, add `STRATUM_LOCAL_AUTH=staff` to `stratum/.env.development.local` and `STRATUM_LOCAL_AUTH=customer` to `stratum-stem/.env.development.local`. Both files are ignored. Keep normal provider settings in each site's own `.env.local`. Start in separate terminals at the repository root:
+
+```sh
+pnpm --dir stratum run dev
+pnpm --dir stratum-stem run dev --hostname 127.0.0.1
+```
+
+Use `http://127.0.0.1:3001/login` for existing staff and `http://127.0.0.1:3000/login` or `/register` for customers. Do not forward or tunnel these ports. The fixture requires the exact loopback listener reported by Next, the matching application origin, and development mode outside CI/Netlify. If Next no longer supplies `__NEXT_PRIVATE_ORIGIN`, the fixture stays off. Remove the opt-in lines to disable it.
+
+Each `src/lib/local-auth-scope.json` lists the inputs and authentication checks exercised by both local runners. The opted-in customer dev server also reads published plans, contact details, content, FAQs, legal documents and history, media and team profiles using the publishable key and existing host allowlists. Empty results mean there is nothing published; local mode does not create example records. The admin `/setup` page lists which settings reach each tool, not whether the database has granted access.
+
+The dev fixture limits what runtime validators receive, not what Next loads into the process. It does not edit production decisions, issue identities, or enable billing, invitations, profile publishing or recovery. Customer signup sends real confirmation mail. Staff access still requires membership and MFA; customer registration never grants it.
 
 ## Guide reconciliation
 

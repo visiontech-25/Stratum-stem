@@ -143,6 +143,11 @@ export async function billingSettingsPost(request: NextRequest): Promise<NextRes
     if (
       !command ||
       !billingSettingsCanChange(before.record, command) ||
+      (command.kind === "policy_save" &&
+        command.fields.paystackEnabled !== (before.record?.fields.paystackEnabled ?? false)) ||
+      (command.kind === "policy_approve" && (before.security.owner || before.security.ownDraft)) ||
+      ((command.kind === "policy_publish" || command.kind === "policy_withdraw") &&
+        !before.security.owner) ||
       !/^\d{6}$/.test(form.code ?? "")
     )
       throw new RequestDenied(409);

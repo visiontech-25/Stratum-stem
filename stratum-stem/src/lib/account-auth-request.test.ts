@@ -275,6 +275,15 @@ describe("public request-local SSR adapter (authored, NOT RUN)", () => {
       const response = auth.finish(NextResponse.json({ ok: false }));
       expect(response.cookies.getAll()).toEqual([
         expect.objectContaining({ name: `${authName}.0`, value: "synthetic-earlier" }),
+        expect.objectContaining({
+          name: accountCookieName(configuration, "idle"),
+          value: expect.stringMatching(/^\d{13}\.[\w-]{43}$/),
+          httpOnly: true,
+          secure: true,
+          path: "/",
+          sameSite: "lax",
+          maxAge: 900,
+        }),
       ]);
       expect(response.headers.get("X-Synthetic-Prior")).toBe("retained");
       expect(response.headers.get("X-Synthetic-Rejected")).toBeNull();

@@ -6,7 +6,16 @@ import {
   createAccountLogoutController,
   type AccountLogoutView,
 } from "@/lib/account-logout-controller";
-import type { AccountPresentationBoundary } from "@/lib/account-presentation-boundary";
+import {
+  createAccountPresentationBoundary,
+  type AccountPresentationBoundary,
+} from "@/lib/account-presentation-boundary";
+
+/** Standalone Settings action. Only an explicit click starts a current-session sign-out. */
+export function AccountSettingsLogout({ enabled }: { enabled: boolean }) {
+  const [boundary] = useState(createAccountPresentationBoundary);
+  return <AccountLogoutControl enabled={enabled} boundary={boundary} />;
+}
 
 /** No mount-time preparation, session lookup, automatic navigation or retry. */
 export function AccountLogoutControl({
@@ -90,13 +99,8 @@ export function AccountLogoutControl({
           void controller.start();
         }}
       >
-        {view === "working" ? "Requesting account sign-out…" : "Sign out this account session"}
+        {view === "working" ? "Signing out…" : "Sign out of customer account"}
       </button>
-      <p className="notice-footnote">
-        This is an explicit identity-session operation, not an account dashboard. It does not delete
-        customer data, consent history or permanent staff membership. No logout is requested merely
-        by opening this page.
-      </p>
     </div>
   );
 }

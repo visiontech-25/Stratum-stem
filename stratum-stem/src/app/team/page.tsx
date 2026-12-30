@@ -51,7 +51,10 @@ export default async function TeamPage() {
         <PublishedTeamSkills result={team} />
         <div className="button-row public-actions">
           <DocumentLink className="button button-primary" href="/services">
-            Explore services <span className="btn-arrow" aria-hidden="true">↗</span>
+            Explore services{" "}
+            <span className="btn-arrow" aria-hidden="true">
+              ↗
+            </span>
           </DocumentLink>
           <DocumentLink className="text-link" href="/contact">
             Contact us

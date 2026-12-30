@@ -10,22 +10,17 @@ export type AccountLogoutView =
   | "denied"
   | "unknown";
 export const accountLogoutMessages: Record<AccountLogoutView, string> = {
-  ready:
-    "No session or customer data is loaded here. You may explicitly request sign-out of the current account session.",
-  working:
-    "Requesting server-side session denial and provider sign-out. Do not submit another request.",
-  prepare_failed:
-    "Sign-out could not be prepared. No logout POST was attempted. You may explicitly try preparation again.",
-  interrupted:
-    "Sign-out preparation was interrupted before a logout POST was attempted. No sign-out is confirmed. This control remains disabled; returning to the page does not retry preparation.",
-  signed_out:
-    "The server reported shared account-session denial and provider acknowledgement of sign-out. Cookie expiry and acknowledgement are not an independent revocation test.",
+  ready: "Sign out of your customer account in this browser. Other devices stay signed in.",
+  working: "Signing out…",
+  prepare_failed: "We couldn't start sign-out. Reload this page to try again.",
+  interrupted: "Sign-out was interrupted before it started. Reload this page to start again.",
+  signed_out: "You’re signed out of your customer account in this browser.",
   provider_unconfirmed:
-    "The server reported shared account-session denial, but provider sign-out was not acknowledged. This submitted request will not be repeated. Access tokens outside participating account routes may remain valid until expiry.",
+    "Access to this account is blocked here, but the sign-in provider hasn't confirmed sign-out. Close this browser on shared devices.",
   denied:
-    "Sign-out was not accepted. No successful session denial or provider sign-out is confirmed. Do not repeat this submitted request.",
+    "We couldn't confirm an active sign-in to end. Check your account before leaving this device.",
   unknown:
-    "Sign-out outcome is unknown. The server may have completed part or all of it. Closing or aborting this request does not revoke a session. Do not repeat this submitted request.",
+    "We couldn't confirm sign-out. Check your account before leaving this device. We won't repeat the request.",
 };
 
 /** Captured presentation decision only; authorization remains in the server handler. */

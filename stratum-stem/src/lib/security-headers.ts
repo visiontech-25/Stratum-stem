@@ -1,5 +1,20 @@
 const NONCE = /^[A-Za-z0-9+/]{32}$/;
 
+/** Apply the site's preview framing policy to the base headers. Both the proxy and
+ * document validator must use the same final CSP, including its request nonce.
+ * @param args Same arguments and validation as {@link foundationHeaders}.
+ * @returns A fresh header map with framing controlled by CSP alone.
+ */
+export function publicDocumentHeaders(...args: Parameters<typeof foundationHeaders>) {
+  const headers = foundationHeaders(...args);
+  headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(
+    "frame-ancestors 'none'",
+    "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
+  );
+  delete headers["X-Frame-Options"];
+  return headers;
+}
+
 /** Builds a nonce-bound policy with CAPTCHA or exact reviewed media sources on eligible documents.
  * @param mediaHosts Exact reviewed raster hosts for pages with video players; null denies media frames.
  * @param profileHosts Independent reviewed profile-photo hosts; these never enable video frames.

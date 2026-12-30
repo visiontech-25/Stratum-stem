@@ -5,6 +5,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { RequestDenied, requireHost } from "./request-security";
 import type { StaffRuntimeConfiguration } from "./staff-runtime-configuration";
 import { createStaffAuthDispatchGuard } from "./staff-auth-dispatch";
+import { publishIdle } from "./session-idle";
 import { staffPkceCookieDigest } from "./staff-oauth-pkce";
 
 /** No browser Supabase client: tokens and PKCE verifiers stay in host-only cookies. */
@@ -120,9 +121,29 @@ export function createStaffAuthRequest(
       response.headers.set("Pragma", "no-cache");
       response.headers.set("Referrer-Policy", "no-referrer");
       response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      if (publishAuthCookies)
-        for (const [name, { value, options: cookieOptions }] of pending)
-          response.cookies.set(name, value, cookieOptions);
+      // On admission, the SDK's long-lived identity must not outlast the workspace
+      // it just opened. Preserve shorter lifetimes, deletions and separate PKCE cookies.
+      const lifetime = response.cookies.get(staffCookieName(configuration, "session"))?.maxAge;
+      if (publishAuthCookies) {
+        for (const [name, { value, options: cookieOptions }] of pending) {
+          const cap =
+            lifetime &&
+            lifetime > 0 &&
+            value &&
+            (name === authCookie || name.startsWith(`${authCookie}.`)) &&
+            (cookieOptions.maxAge ?? Infinity) > lifetime;
+          response.cookies.set(
+            name,
+            value,
+            cap ? { ...cookieOptions, maxAge: lifetime } : cookieOptions,
+          );
+        }
+        if (
+          lifetime ||
+          [...pending.keys()].some((key) => key === authCookie || key.startsWith(`${authCookie}.`))
+        )
+          publishIdle(response, authCookie, jar, configuration.csrfSecret);
+      }
       return response;
     },
   };

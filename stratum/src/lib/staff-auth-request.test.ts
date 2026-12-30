@@ -178,6 +178,21 @@ describe("private request-local SSR adapter (authored, NOT RUN)", () => {
     expect(response.cookies.get(`${authName}.0`)).not.toHaveProperty("domain");
   });
 
+  it("caps identity chunks to the admitted workspace without renewing shorter or deleted cookies", () => {
+    const auth = createStaffAuthRequest(request(), configuration);
+    const response = NextResponse.json({ ok: true });
+    response.cookies.set(staffCookieName(configuration, "session"), "synthetic", { maxAge: 300 });
+    write(options(), `${authName}.0`, "first", { maxAge: 600 });
+    write(options(), `${authName}.1`, "second", { maxAge: 120 });
+    write(options(), `${authName}.2`, "", { maxAge: 0 });
+    write(options(), `${authName}-code-verifier`, "other", { maxAge: 600 });
+    auth.finish(response);
+    expect(response.cookies.get(`${authName}.0`)?.maxAge).toBe(300);
+    expect(response.cookies.get(`${authName}.1`)?.maxAge).toBe(120);
+    expect(response.cookies.get(`${authName}.2`)?.maxAge).toBe(0);
+    expect(response.cookies.get(`${authName}-code-verifier`)?.maxAge).toBe(600);
+  });
+
   it("rejects foreign SDK cookie writes rather than publishing sibling cookies", () => {
     const auth = createStaffAuthRequest(request(), configuration);
     expect(() => write(options(), "__Host-stratum-account-auth", "synthetic-foreign")).toThrow(
@@ -209,6 +224,15 @@ describe("private request-local SSR adapter (authored, NOT RUN)", () => {
     const response = auth.finish(NextResponse.json({ ok: false }));
     expect(response.cookies.getAll()).toEqual([
       expect.objectContaining({ name: `${authName}.0`, value: "synthetic-earlier" }),
+      expect.objectContaining({
+        name: staffCookieName(configuration, "idle"),
+        value: expect.stringMatching(/^\d{13}\.[\w-]{43}$/),
+        httpOnly: true,
+        secure: true,
+        path: "/",
+        sameSite: "lax",
+        maxAge: 900,
+      }),
     ]);
     expect(response.headers.get("X-Synthetic-Rejected")).toBeNull();
   });

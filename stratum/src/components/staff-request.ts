@@ -33,6 +33,7 @@ async function formToken(signal: AbortSignal): Promise<string> {
 export function useStaffRequest(enabled = true) {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sessionConflict, setSessionConflict] = useState(false);
   const [message, setMessage] = useState(
     enabled ? "Preparing sign-in…" : "Sign-in is not available yet.",
   );
@@ -158,7 +159,48 @@ export function useStaffRequest(enabled = true) {
       if (status < 200 || status >= 300) {
         // Accept fetch evidence only on its fixed unavailable status and for this command.
         // This is still terminal: neither attempted nor not-dispatched permits resubmission.
+        if (status === 409 && body.ok === false && Object.keys(body).length === 2) {
+          if (command === "admit" && body.state === "sign_in_used") {
+            setSessionConflict(true);
+            setMessage(
+              "This sign-in already opened a workspace. Sign out and start again with a new sign-in.",
+            );
+            return null;
+          }
+          if (
+            typeof body.message === "string" &&
+            (command === "google" ||
+              command === "password" ||
+              command === "admit" ||
+              command === "cancel")
+          ) {
+            setSessionConflict(true);
+            setMessage(
+              "There’s already a staff sign-in in this browser. Check your workspace before starting again.",
+            );
+            return null;
+          }
+        }
+        if (
+          status === 401 &&
+          (command === "factors" || command === "admit" || command === "cancel")
+        ) {
+          setMessage("We couldn’t verify your sign-in. Return to sign-in to continue.");
+          return null;
+        }
         const mfaFailure = status === 503 ? parseStaffMfaFailure(command, body) : null;
+        if (command === "admit" || command === "factors") {
+          setMessage(
+            status === 429
+              ? "Too many attempts. Please wait before starting a new sign-in."
+              : command === "factors"
+                ? "We couldn’t load your authenticator. Check your sign-in before continuing."
+                : mfaFailure
+                  ? "Verification wasn’t confirmed. No workspace was opened by this request. Don’t reuse the code."
+                  : "We couldn’t confirm whether your workspace opened. Check it first. Don’t submit the code again.",
+          );
+          return null;
+        }
         setMessage(
           mfaFailure
             ? staffMfaFailureMessage(mfaFailure)
@@ -192,7 +234,7 @@ export function useStaffRequest(enabled = true) {
       }
     }
   }
-  return { ready, busy, message, setMessage, canSubmit, submit, suspend, resume };
+  return { ready, busy, message, sessionConflict, setMessage, canSubmit, submit, suspend, resume };
 }
 
 export const staffNavigationFailureMessage =

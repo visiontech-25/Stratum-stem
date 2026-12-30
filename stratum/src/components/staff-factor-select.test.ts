@@ -15,9 +15,11 @@ describe("private factor selector source wiring", () => {
   });
   it("keeps selectors in the shared font, visible-focus and disabled-cursor rules", () => {
     const css = source("../app/globals.css");
-    expect(css).toMatch(/button,\s*input,\s*select\s*\{\s*font: inherit;/);
-    expect(css).toMatch(/select:focus-visible\s*\{\s*outline: 3px solid var\(--color-focus\);/);
-    expect(css).toMatch(/select:disabled\s*\{\s*cursor: not-allowed;/);
+    expect(css).toMatch(/button,\s*input,\s*select,\s*textarea\s*\{\s*font: inherit;/);
+    expect(css).toMatch(
+      /select:focus-visible,\s*textarea:focus-visible\s*\{\s*outline: 3px solid var\(--color-focus\);/,
+    );
+    expect(css).toMatch(/select:disabled,\s*textarea:disabled\s*\{\s*cursor: not-allowed;/);
     expect(css).toContain("fieldset:disabled select,");
     expect(css).toContain("fieldset select:disabled");
     // CSS source assertions are not computed-style, keyboard or assistive-technology evidence.

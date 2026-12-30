@@ -90,7 +90,7 @@ export const accountInitiationMessages: Record<AccountInitiationView["state"], s
   provider_redirect:
     "The provider destination was validated. Use the explicit link to continue to Google sign-in. No customer account or terms acceptance has been created.",
   session_conflict:
-    "This browser may already be signed in. Open the Account page and check your session before starting another Google sign-in.",
+    "You may already be signed in here. Check your customer account, or sign out in Settings to start again.",
   rate_limited:
     "Too many sign-in attempts. Wait a few minutes before starting again. Google was not opened.",
   google_unavailable:
@@ -296,10 +296,10 @@ export function createAccountInitiationController(
           publish({ state: "resend_requested" });
         else if (reply.state === "recovery_requested" && command === "recover")
           publish({ state: "recovery_requested" });
+        else if (reply.state === "session_conflict") publish({ state: reply.state });
         else if (
           command === "google" &&
-          (reply.state === "session_conflict" ||
-            reply.state === "rate_limited" ||
+          (reply.state === "rate_limited" ||
             reply.state === "google_unavailable" ||
             reply.state === "google_denied")
         )

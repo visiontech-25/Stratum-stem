@@ -323,20 +323,30 @@ export function LegalPortalControl({
     }
     void perform("change", { kind: operation, id: selected.id, version: selected.version });
   }
-  const disabled = !enabled || busy || locked;
+  if (!enabled)
+    return (
+      <section className="settings-card" role="status">
+        <h2>{label} document editor</h2>
+        <p>
+          Connect the {audience} legal database and complete publication checks to edit documents.
+        </p>
+        <a className="text-link" href="/setup">
+          Check legal setup
+        </a>
+      </section>
+    );
+  const disabled = busy || locked;
   return (
-    <section aria-label={`${label} legal controls`}>
+    <section className="staff-form" aria-label={`${label} legal controls`}>
       <p role="status" aria-live="polite">
-        {enabled
-          ? message
-          : "Legal publication is disabled pending SQL, MFA, retirement, publication and isolated-runtime review."}
+        {message}
       </p>
       <div className="staff-actions">
-        <button type="button" disabled={!enabled || busy} onClick={() => void perform("list")}>
-          Load legal catalogue
+        <button type="button" disabled={busy} onClick={() => void perform("list")}>
+          Load documents
         </button>
-        <button type="button" disabled={!enabled || busy} onClick={() => void perform("factors")}>
-          Load my verified TOTP factors
+        <button type="button" disabled={busy} onClick={() => void perform("factors")}>
+          Find my authenticator
         </button>
         <button type="button" disabled={disabled} onClick={() => edit(null)}>
           New {audience} document

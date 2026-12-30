@@ -20,15 +20,15 @@ export default async function PoliciesPage() {
       <h1>Customer onboarding policy</h1>
       <StaffPageNavigation current="/policies" />
       <p>
-        Save, approve and publish exact customer-policy versions referencing current customer terms
-        and privacy documents. Legal document authoring stays on /legal. Individual eligibility,
-        acceptance and optional consent are separate operations, not editable policy fields.
+        Choose the current{" "}
+        <a className="text-link" href="/legal">
+          terms and privacy notice
+        </a>
+        , then save, approve and publish your onboarding policy.
       </p>
       <p>
-        This interface supports only the existing reviewed adult-self account flow; choosing parent,
-        student or client never bypasses eligibility. A real organisation safeguarding review is
-        required, and policy publication neither verifies age nor grants any identity an account.
-        New policies do not transfer existing identity eligibility.
+        Complete the safeguarding review first. Publishing does not verify a customer’s age or grant
+        account access.
       </p>
       <PolicyPortalControl
         enabled={readPolicyRuntimeConfiguration(runtimeEnvironment()) !== null}

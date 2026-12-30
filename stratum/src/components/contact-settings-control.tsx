@@ -359,25 +359,26 @@ export function ContactSettingsControl({ enabled }: { enabled: boolean }) {
     }
     void perform("change", contactCommand.parse({ kind, version: record.version }));
   }
-  const disabled = !enabled || busy || locked;
-  return (
-    <section aria-labelledby="contact-settings-title">
-      <h2 id="contact-settings-title">Fixed organization contact settings</h2>
-      <p>
-        No arbitrary settings keys, passwords, provider credentials, personal customer contacts,
-        booking activation or outgoing messages. Stored links remain inert text here.
-      </p>
-      {!enabled && (
-        <p role="note">
-          Reviewed isolated settings runtime is unavailable. Do not enter private review evidence or
-          authenticator codes.
+  if (!enabled)
+    return (
+      <aside className="setup-note" role="status">
+        <strong>Contact editing needs a settings connection</strong>
+        <p>
+          <a className="text-link" href="/setup#settings">
+            Check contact setup
+          </a>
         </p>
-      )}
+      </aside>
+    );
+  const disabled = busy || locked;
+  return (
+    <section className="staff-form" aria-labelledby="contact-settings-title">
+      <h2 id="contact-settings-title">Public contact details</h2>
       <p role="status" aria-live="polite">
         {message}
       </p>
-      <button type="button" disabled={!enabled || busy} onClick={() => void perform("read")}>
-        Read current contact settings
+      <button type="button" disabled={busy} onClick={() => void perform("read")}>
+        Load contact details
       </button>
       <div ref={region} hidden={!loaded}>
         {record && (

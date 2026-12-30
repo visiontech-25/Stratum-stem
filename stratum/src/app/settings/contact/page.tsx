@@ -17,21 +17,8 @@ export default async function ContactSettingsPage() {
       <h1>Contact settings</h1>
       <StaffPageNavigation current="/settings/contact" />
       <p>
-        Fixed organization contact fields only. Current cofounders or site-content members can read;
-        writes require current cofounder or site-content editor authority, exact version and fresh
-        own TOTP.
-      </p>
-      <p>
-        Each save needs a new genuine review reference. Approval, publication and withdrawal are
-        separate explicit operations. Published-only public readers do not import environment
-        contacts, expose private review evidence or alter inquiry-confirmation identity
-        configuration.
-      </p>
-      <p>
-        Header/footer brand settings, other site sections, settings history/revert and cross-site
-        preview remain separate source work. Publication/withdrawal durably enqueue fixed cache
-        invalidation; delivery evidence does not prove a visitor refresh, channel ownership or
-        response availability.
+        Manage the email, phone, location and WhatsApp link shown on the customer site. Save a
+        draft, then approve and publish it.
       </p>
       <ContactSettingsControl
         enabled={readContactRuntimeConfiguration(runtimeEnvironment()) !== null}

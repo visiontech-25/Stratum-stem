@@ -16,37 +16,36 @@ export const metadata = { title: "IoT projects", robots: { index: false, follow:
  */
 export default async function LiveShowcasePage() {
   if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
+  const content = readContentRuntimeConfiguration(runtimeEnvironment()) !== null;
+  const iot = readIotConfiguration(runtimeEnvironment(), "admin") !== null;
   return (
     <main id="main" className="page-gutter">
       <h1>IoT projects</h1>
       <StaffPageNavigation current="/demonstrations/live" />
-      <p>
-        Create a separate project record and unique slug for each dashboard. Read an existing record
-        before editing it.
-      </p>
-      <p>
-        Set its title, description, evidence limitations, buckets and widgets. Preview, approve and
-        publish through the existing controls. Configure its private MQTT connection after saving
-        the layout. Verify a real upload, then approve and publish. Visitors see only verified,
-        approved live dashboards. Existing member permissions apply.
-      </p>
-      <section aria-labelledby="mqtt-setup">
+      <section className="settings-card" aria-labelledby="mqtt-setup">
         <h2 id="mqtt-setup">MQTT connection</h2>
-        <p>
-          Each saved dashboard has its own private broker URL, telemetry topic and read-only account
-          settings below. Credentials stay on the admin backend; public pages receive only approved
-          measurements.
-        </p>
-        <p>
-          Without hardware or a verified upload, the public view says “Waiting for upload”. No
-          project, sensor or reading is invented.
-        </p>
+        <ol>
+          <li>Save a project with a dashboard, then select its saved version.</li>
+          <li>
+            Open Private broker settings. Enter the TLS broker URL, exact topic, read-only username
+            and password.
+          </li>
+          <li>
+            Verify an upload from the device before publishing. Stored passwords can be replaced,
+            not displayed.
+          </li>
+        </ol>
+        {(!content || !iot) && (
+          <p className="setup-note" role="status">
+            {!content ? "Project editing needs a content connection. " : ""}
+            {!iot ? "MQTT needs a private connection and encryption keys. " : ""}
+            <a className="text-link" href="/setup">
+              Check setup
+            </a>
+          </p>
+        )}
       </section>
-      <ContentPortalControl
-        portal="portfolio"
-        enabled={readContentRuntimeConfiguration(runtimeEnvironment()) !== null}
-        iotEnabled={readIotConfiguration(runtimeEnvironment(), "admin") !== null}
-      />
+      {content && <ContentPortalControl portal="portfolio" enabled={content} iotEnabled={iot} />}
     </main>
   );
 }

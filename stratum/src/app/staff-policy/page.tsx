@@ -14,18 +14,20 @@ export const metadata = {
 /** Pre-admission shell only; no staff document, membership, factor or acknowledgement data renders before explicit authorized requests. */
 export default function StaffPolicyPage() {
   return (
-    <main id="main" className="simple-page page-gutter">
+    <main id="main" className="simple-page page-gutter policy-page">
       <Brand />
-      <h1>Review current staff policy</h1>
-      <p>
-        Sign-in is identity only. This separate own-identity workflow requires current protected
-        membership, native verified TOTP and revocation checks, but does not require the private
-        admission it helps unlock.
-      </p>
-      <StaffPolicyControl enabled={readStaffPolicyConfiguration(runtimeEnvironment()) !== null} />
-      <Link className="text-link" href="/mfa">
-        Return to separate MFA admission
-      </Link>
+      <section className="login-card" aria-labelledby="policy-title">
+        <p className="eyebrow">Staff access</p>
+        <h1 id="policy-title">Review staff policies</h1>
+        <p>
+          Verify your identity to read the current terms and privacy notice. You’ll need a new code
+          to confirm your choices.
+        </p>
+        <StaffPolicyControl enabled={readStaffPolicyConfiguration(runtimeEnvironment()) !== null} />
+        <Link className="text-link" href="/mfa">
+          Back to verification
+        </Link>
+      </section>
     </main>
   );
 }

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { BackButton } from "@/components/back-button";
+import { SessionIdle } from "@/components/session-idle";
 import "./globals.css";
 import { WhatsAppWidget } from "@/components/whatsapp-widget";
 import { readPublishedContactSettings } from "@/lib/public-contact-settings-reader";
@@ -75,8 +78,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" data-theme="light">
       <body>
+        <SessionIdle remaining={Number((await headers()).get("x-app-idle-remaining"))} />
         <StructuredData data={buildOrganizationJsonLd(currentOrigin)} />
         <StructuredData data={buildWebsiteJsonLd(currentOrigin)} />
+        <BackButton />
         {children}
         {visits && <VisitPreferences privacyDigest={visits.privacyDigest} />}
         <WhatsAppWidget url={contact.whatsappUrl} enabled={contact.whatsappEnabled} />

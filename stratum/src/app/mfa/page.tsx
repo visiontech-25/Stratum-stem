@@ -1,72 +1,90 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DocumentLink } from "@/components/document-link";
 import { Brand } from "@/components/brand";
 import { StaffMfa } from "@/components/staff-mfa";
-import { staffRuntimeAvailable } from "@/lib/staff-http";
+import { cookies } from "next/headers";
+import { StaffSignOut } from "@/components/staff-sign-out";
+import { staffCookieName } from "@/lib/staff-auth-request";
+import { readStaffRuntimeConfiguration } from "@/lib/staff-runtime-configuration";
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Verify MFA — Stratum admin",
-  description:
-    "Private staff MFA admission. Configuration does not establish verified access or operational readiness.",
+  title: "Verify your sign-in — Stratum admin",
+  description: "Use your authenticator app to finish signing in to your staff workspace.",
 };
 
-/** Shows private MFA admission availability and explains the permanent owner's staff-policy exemption. */
-export default function MfaPage() {
-  const available = staffRuntimeAvailable();
+/** Offers staff verification only when configured. The admission endpoint checks access. */
+export default async function MfaPage() {
+  let available = false;
+  let hasWorkspace = false;
+  try {
+    const config = readStaffRuntimeConfiguration(runtimeEnvironment());
+    if (config.state === "enabled") {
+      // Presence only changes the prompt. Neither access nor logout trusts the cookie alone.
+      hasWorkspace = (await cookies()).has(staffCookieName(config, "session"));
+      available = true;
+    }
+  } catch {
+    // Do not offer any operation when configuration cannot be established.
+  }
   return (
     <>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <main id="main" tabIndex={-1} className="simple-page page-gutter">
+      <main id="main" tabIndex={-1} className="simple-page page-gutter mfa-page">
         <Brand />
-        <p className="eyebrow">Private administration · MFA admission</p>
-        <h1>
-          Verify your <em>authenticator.</em>
-        </h1>
-        <p>
-          Sign-in establishes identity, not staff authority. Private admission additionally requires
-          current protected membership, verified TOTP and the server’s policy checks.
-        </p>
-        <section className="foundation-notice" aria-labelledby="mfa-form-title">
-          <h2 id="mfa-form-title">{available ? "Configured MFA request" : "MFA is not enabled"}</h2>
-          {available ? (
+        <section className="login-card" aria-labelledby="mfa-form-title">
+          <div className="login-card-heading">
+            <span className="status-label">
+              {hasWorkspace ? "Staff sign-in" : "Staff sign-in · Step 2 of 2"}
+            </span>
+            <h1 id="mfa-form-title">
+              {hasWorkspace ? "Check your workspace" : "Verify your sign-in"}
+            </h1>
+          </div>
+          {hasWorkspace ? (
             <>
-              <p className="small-note">
-                Configuration prerequisites were accepted. This is not evidence that hosted
-                identity, database isolation or revocation has been verified.
+              <p>
+                This browser has a previous admin sign-in. Check it before entering another code.
               </p>
-              <StaffMfa />
+              <DocumentLink className="button button-primary" href="/">
+                Open workspace
+              </DocumentLink>
+              <StaffSignOut />
             </>
+          ) : available ? (
+            <StaffMfa />
           ) : (
             <>
-              <p role="status">
-                No Auth, MFA or sign-out request is available in this unconfigured preview. Do not
-                enter real credentials.
-              </p>
+              <p role="status">Verification is unavailable in this unconfigured preview.</p>
               <Link className="text-link" href="/login">
                 Back to sign-in
               </Link>
             </>
           )}
+          <details className="login-policy">
+            <summary>Need help signing in?</summary>
+            <div className="login-policy">
+              <p>
+                Use the entry for your staff account in your authenticator app. If a code is about
+                to expire, wait for the next one.
+              </p>
+              <a className="text-link" href="/staff-reconciliation">
+                Resolve a previous session
+              </a>
+              <a className="text-link" href="/staff-enrollment">
+                Set up an authenticator
+              </a>
+              <a className="text-link" href="/staff-policy">
+                Review staff policies
+              </a>
+            </div>
+          </details>
         </section>
-        <p className="small-note">
-          Choose a currently verified own TOTP authenticator through the explicit protected request.
-          Staff other than the permanent owner must acknowledge current terms/privacy separately;
-          this screen never creates acceptance. Initial own-factor setup is a separate protected
-          workflow; same-identity recovery remains separate. No owner is established by sign-in.
-        </p>
-        <Link className="text-link" href="/staff-reconciliation">
-          Reconcile a lost or stale private handle
-        </Link>
-        <Link className="text-link" href="/staff-enrollment">
-          Initial own authenticator setup
-        </Link>
-        <Link className="text-link" href="/staff-policy">
-          Review and acknowledge current staff policy
-        </Link>
       </main>
     </>
   );

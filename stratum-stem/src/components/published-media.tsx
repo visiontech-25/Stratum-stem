@@ -39,7 +39,9 @@ function PublicMediaCard({
       {!loaded && !failed && (item.portal === "images" || source.embed) && (
         <>
           <div className="slot-frame media-slot-placeholder" aria-hidden="true">
-            <span className="mono">{item.portal === "images" ? "IMAGE PREVIEW" : "VIDEO PLAYER"}</span>
+            <span className="mono">
+              {item.portal === "images" ? "IMAGE PREVIEW" : "VIDEO PLAYER"}
+            </span>
           </div>
           <p>
             Loading contacts {item.portal === "images" ? "the external image host" : item.portal};

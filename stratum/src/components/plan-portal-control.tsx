@@ -395,8 +395,7 @@ export function PlanPortalControl({ enabled }: { enabled: boolean }) {
   if (!enabled)
     return (
       <p role="status">
-        Plans are unavailable until SQL/MFA/publication/credential-isolation/durable-budget
-        prerequisites are reviewed. No catalogue or provider is contacted.
+        Pricing edits are off. <a href="/setup#plan">Check the pricing connection</a>.
       </p>
     );
   return (

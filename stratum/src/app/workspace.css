@@ -96,7 +96,11 @@ main:has(.staff-chrome)
   border-color: var(--color-primary-ink);
 }
 main:has(.staff-chrome)
-  :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea)[aria-invalid="true"] {
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+    select,
+    textarea
+  )[aria-invalid="true"] {
   border-color: var(--color-danger-ink);
 }
 main:has(.staff-chrome) textarea {
@@ -206,6 +210,17 @@ main:has(.staff-chrome) tbody tr:hover {
   height: 4.25rem;
   font-size: 0.9rem;
   font-weight: 600;
+}
+/* The fixed workspace toolbar owns navigation; standalone pages use the layout button. */
+body:has(.staff-chrome) > .return-navigation {
+  display: none;
+}
+.staff-toolbar .return-navigation {
+  padding: 0;
+}
+.staff-toolbar .return-navigation button {
+  white-space: nowrap;
+  padding-inline: 0.65rem;
 }
 .staff-toolbar a {
   margin-left: auto;
@@ -527,6 +542,9 @@ html:has(#workspace-menu:modal) {
 }
 
 .readiness-item {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 5rem;
   border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   background: var(--color-surface-soft);
@@ -557,4 +575,3 @@ html:has(#workspace-menu:modal) {
     grid-template-columns: 1fr;
   }
 }
-

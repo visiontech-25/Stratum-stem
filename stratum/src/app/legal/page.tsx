@@ -19,17 +19,14 @@ export default async function LegalPage() {
     <main id="main" className="page-gutter">
       <h1>Customer legal documents</h1>
       <StaffPageNavigation current="/legal" />
-      <p>
-        All active cofounders can author bounded headings, paragraphs and lists, approve an exact
-        version, then publish to /terms or /privacy. No arbitrary HTML, staff-document change,
-        legal-history revert or acceptance is permitted here.
-      </p>
-      <p>
-        Publication requires genuine organisation review. A reference entered here is not legal
-        advice or proof of compliance. Replacement retires the exact current document atomically;
-        existing policies referencing it become unavailable until separately reviewed policy work is
-        complete. Plan displays tied to retired terms also disappear.
-      </p>
+      <p>Draft, approve and publish customer terms and privacy notices.</p>
+      <aside className="setup-note">
+        <strong>Before replacing a document</strong>
+        <p>
+          Confirm your organisation’s review. Publishing retires the previous version. Update linked
+          policies and plans or they may disappear from the customer site.
+        </p>
+      </aside>
       <LegalPortalControl enabled={readLegalRuntimeConfiguration(runtimeEnvironment()) !== null} />
     </main>
   );

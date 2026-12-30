@@ -16,13 +16,15 @@ export default async function BillingSettingsPage() {
   if (!(await requireStaffPageAdmission())) return <StaffPageUnavailable />;
   return (
     <main id="main" className="page-gutter">
-      <h1>Reviewed billing policy</h1>
+      <h1>M-Pesa Buy Goods &amp; billing</h1>
       <StaffPageNavigation current="/billing/settings" />
-      <p>
-        Fixed policy/method publication affects new agreements only. Current genuine timezone, Till,
-        period, refund, late-transfer, preferences and account reviews are required. No provider
-        secrets, arbitrary destinations, automatic charge or existing agreement rewrite.
-      </p>
+      <aside className="setup-note">
+        <strong>Verify the Till against your merchant account before approval.</strong>
+        <p>
+          One cofounder saves the draft, a different non-owner cofounder approves it, and only the
+          owner can publish or withdraw it. Existing agreements keep their original details.
+        </p>
+      </aside>
       <BillingSettingsControl
         enabled={readBillingRuntimeConfiguration(runtimeEnvironment()) !== null}
       />

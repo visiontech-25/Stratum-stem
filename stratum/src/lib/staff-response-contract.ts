@@ -154,11 +154,11 @@ export function staffSuccessMessage(
     case "complete":
       return "Sign-in completion response accepted. Continue to MFA; no private membership or admission is granted by this response.";
     case "admit":
-      return "Private admission response accepted. Each protected operation checks current access.";
+      return "Verified. Opening your workspace…";
     case "cancel":
-      return "Auth acknowledged local sign-out before private admission.";
+      return "Signed out. Returning to sign-in…";
     case "factors":
-      return "Verified authenticator choices loaded. Selection does not grant private access.";
+      return "Select your authenticator and enter the six-digit code from the app.";
     case "list":
       return "Authorized session projection accepted. Refresh to check current state.";
     default:

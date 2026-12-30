@@ -18,18 +18,18 @@ import { privateHandleDigest, validatePrivateStaffPageAdmission } from "./staff-
 import { readStaffRuntimeConfiguration } from "./staff-runtime-configuration";
 
 /** Requires live private admission before a page renders internal navigation or an editor.
- * @returns True after signed/live AAL2 and acknowledged native rollback; false means generic unavailable content only.
- * Missing admission redirects to fixed sign-in/MFA paths. Stale handles and upstream/configuration failures
- * fail closed without redirect loops. No Auth cookie publication, admission, activity renewal or audit commit.
+ * @returns Staff display fields only after signed/live AAL2 and acknowledged native rollback;
+ * false means generic unavailable content only. Missing admission redirects to fixed sign-in/MFA paths.
+ * Stale handles and upstream/configuration failures fail closed without redirect loops.
+ * No Auth cookie publication, admission, activity renewal or audit commit.
  * @remarks Call in every protected page, not only a persistent layout. APIs retain independent authorization.
  * @example if (!await requireStaffPageAdmission()) return <StaffPageUnavailable />;
- * @param onAdmitted Optional server-only recipient for the current user's display fields after admission.
  */
-export async function requireStaffPageAdmission(
-  onAdmitted?: (self: ReturnType<typeof staffDisplay>) => void,
-): Promise<boolean> {
+export async function requireStaffPageAdmission(): Promise<
+  ReturnType<typeof staffDisplay> | false
+> {
   let destination: "/login" | "/mfa" | undefined;
-  let admitted = false;
+  let admitted: ReturnType<typeof staffDisplay> | false = false;
   let auth: StaffAuthRequest | undefined;
   try {
     if (runtimeEnvironment().STAFF_PAGE_ADMISSION_REVIEWED !== "true") return false;
@@ -64,8 +64,7 @@ export async function requireStaffPageAdmission(
       requireStaffIdentityRequest(auth, identity, true);
       await validatePrivateStaffPageAdmission(configuration, identity, handle);
       requireStaffIdentityRequest(auth, identity, true);
-      onAdmitted?.(staffDisplay(identity));
-      admitted = true;
+      admitted = staffDisplay(identity);
     }
   } catch {
     // Neither stale cookies nor a lost upstream result authorize page content or a new session.

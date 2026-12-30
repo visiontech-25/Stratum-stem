@@ -542,6 +542,23 @@ describe("private client request lifecycle (mocked hooks/transport; execution de
     },
   );
 
+  it.each([
+    { status: 409, body: { ok: false, state: "sign_in_used" }, conflict: true },
+    { status: 503, body: { ok: false, state: "sign_in_used" }, conflict: false },
+    { status: 409, body: { ok: false, state: "sign_in_used", extra: true }, conflict: false },
+  ])(
+    "keeps admission terminal and recognizes only a confirmed conflict: $status $conflict",
+    async ({ status, body, conflict }) => {
+      const f = await fixture();
+      f.fetch.mockResolvedValueOnce(token()).mockResolvedValueOnce(json(body, status));
+      expect(await f.render().submit("admit", {})).toBeNull();
+      expect(f.render()).toMatchObject({ ready: false, sessionConflict: conflict });
+      if (conflict) expect(f.render().message).toContain("Sign out and start again");
+      expect(await f.render().submit("admit", {})).toBeNull();
+      expect(f.fetch).toHaveBeenCalledTimes(3);
+    },
+  );
+
   it.each([401, 403, 409, 429, 503])(
     "does not unlock an attempted mutation after HTTP %i",
     async (status) => {
@@ -604,7 +621,7 @@ describe("private client request lifecycle (mocked hooks/transport; execution de
       .mockResolvedValueOnce(json({ ok: true, factors: [{ id }] }));
     expect(await f.render().submit("factors", {})).toEqual({ ok: true, factors: [{ id }] });
     expect(f.render()).toMatchObject({ ready: true, busy: false });
-    expect(f.render().message).toContain("does not grant private access");
+    expect(f.render().message).toContain("enter the six-digit code");
     f.fetch.mockResolvedValueOnce(token()).mockResolvedValueOnce(json({ ok: true, next: "/" }));
     expect(await f.render().submit("admit", { code: "012345", factor_id: id })).toEqual({
       ok: true,

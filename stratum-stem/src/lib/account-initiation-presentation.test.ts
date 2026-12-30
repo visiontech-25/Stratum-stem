@@ -9,7 +9,7 @@ import {
   ACCOUNT_INITIATION_DOCUMENT_HEADER,
   ACCOUNT_INITIATION_PATH_HEADER,
 } from "./account-initiation-presentation";
-import { foundationHeaders } from "./security-headers";
+import { publicDocumentHeaders } from "./security-headers";
 import type { AccountRuntimeConfiguration } from "./account-runtime-configuration";
 
 const origin = "https://public.example";
@@ -23,7 +23,7 @@ function navigation(path = "/register") {
     "x-nonce": nonce,
     [ACCOUNT_INITIATION_DOCUMENT_HEADER]: nonce,
     [ACCOUNT_INITIATION_PATH_HEADER]: path,
-    "Content-Security-Policy": foundationHeaders(nonce, false, true)["Content-Security-Policy"],
+    "Content-Security-Policy": publicDocumentHeaders(nonce, false, true)["Content-Security-Policy"],
   });
 }
 beforeEach(() => {
@@ -61,6 +61,16 @@ describe("registration document security (synthetic configuration)", () => {
       });
     },
   );
+  it("requires the exact preview policy, including the nonce and CAPTCHA origin", () => {
+    const headers = navigation();
+    const policy = headers.get("Content-Security-Policy")!;
+    expect(policy).toContain(
+      "frame-ancestors 'self' https://aistudio.google.com https://*.google.com",
+    );
+    expect(policy).toContain("frame-src https://challenges.cloudflare.com");
+    headers.set("Content-Security-Policy", policy.replace(nonce, "x".repeat(32)));
+    expect(accountInitiationPresentation(headers, environment, "/register").state).toBe("disabled");
+  });
   it("does not make missing setup ready", () => {
     expect(accountInitiationPresentation(navigation(), {}, "/register")).toEqual({
       state: "disabled",

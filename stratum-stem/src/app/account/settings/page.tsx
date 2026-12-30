@@ -3,6 +3,9 @@ import { DocumentLink } from "@/components/document-link";
 import { PublicPageShell } from "@/components/public-page-shell";
 import { LandingSection } from "@/components/landing-section";
 import { AccountDisplayPreferences } from "@/components/account-display-preferences";
+import { AccountSettingsLogout } from "@/components/account-logout-control";
+import { readAccountRuntimeConfiguration } from "@/lib/account-runtime-configuration";
+import { runtimeEnvironment } from "@/lib/runtime-environment";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +75,8 @@ const settingsGroups = [
   },
   {
     title: "Billing, plans & support",
-    description: "Review published fees, payment references, or contact the team without signing in.",
+    description:
+      "Review published fees, payment references, or contact the team without signing in.",
     links: [
       {
         href: "/academy/plans",
@@ -90,6 +94,12 @@ const settingsGroups = [
 
 /** Unified customer Settings & Policies hub linking every account, privacy, billing, and local display option. */
 export default function AccountSettingsPage() {
+  let sessionEnabled = false;
+  try {
+    sessionEnabled = readAccountRuntimeConfiguration(runtimeEnvironment()).state === "enabled";
+  } catch {
+    // Display and policy settings remain available without account services.
+  }
   return (
     <PublicPageShell
       current="/account"
@@ -97,6 +107,14 @@ export default function AccountSettingsPage() {
       title="Account settings & policies."
       description="Find every account option, security action, privacy control, legal policy, and display preference in one clear place."
     >
+      <LandingSection
+        id="sign-out"
+        eyebrow="Security"
+        title="This browser"
+        description="You’re signed out after 15 minutes of inactivity. On a shared device, sign out when you finish."
+      >
+        <AccountSettingsLogout enabled={sessionEnabled} />
+      </LandingSection>
       <LandingSection
         id="display-preferences"
         eyebrow="Reading comfort"

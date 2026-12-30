@@ -87,13 +87,13 @@ describe("customer setup navigation source wiring", () => {
   it("connects the landing page to login and the separate registration document", () => {
     const landing = source("../app/page.tsx");
     expect(landing).toMatch(
-      /<DocumentLink[^>]*href="\/account">\s*Account setup status\s*<\/DocumentLink>/,
+      /<DocumentLink[^>]*href="\/account">\s*Customer account\s*<\/DocumentLink>/,
     );
     expect(landing).toMatch(
       /<AccountDocumentLink[^>]*href="\/login">\s*Login\s*<\/AccountDocumentLink>/,
     );
     expect(landing).toMatch(
-      /<AccountDocumentLink[^>]*href="\/register">\s*Sign up\s*<\/AccountDocumentLink>/,
+      /<AccountDocumentLink[^>]*href="\/register">\s*Get started\s*<\/AccountDocumentLink>/,
     );
   });
   it("uses wrapping navigation and the existing visible-focus outline", () => {
@@ -102,7 +102,7 @@ describe("customer setup navigation source wiring", () => {
       /\.account-setup-navigation\s*\{\s*display: flex;\s*flex-wrap: wrap;\s*gap: 0\.75rem 1rem;/,
     );
     expect(css).toMatch(
-      /a:focus-visible,\s*button:focus-visible,\s*input:focus-visible\s*\{\s*outline: 3px solid var\(--color-focus\);\s*outline-offset: 5px;/,
+      /a:focus-visible,\s*button:focus-visible,\s*input:focus-visible,\s*select:focus-visible,\s*textarea:focus-visible\s*\{\s*outline: 3px solid var\(--color-focus\);\s*outline-offset: 4px;/,
     );
   });
 });

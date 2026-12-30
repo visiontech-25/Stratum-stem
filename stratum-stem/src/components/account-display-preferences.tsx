@@ -64,9 +64,7 @@ export function AccountDisplayPreferences() {
       /* Ignore storage errors. */
     }
     document.documentElement.dataset.textSize = next;
-    setNotice(
-      `Reading size set to ${next === "large" ? "Larger" : "Standard"} for this browser.`,
-    );
+    setNotice(`Reading size set to ${next === "large" ? "Larger" : "Standard"} for this browser.`);
   }
 
   function resetPreferences() {
@@ -126,7 +124,11 @@ export function AccountDisplayPreferences() {
         </div>
       </div>
       <div className="settings-pref-footer">
-        <button type="button" className="button button-small button-outline" onClick={resetPreferences}>
+        <button
+          type="button"
+          className="button button-small button-outline"
+          onClick={resetPreferences}
+        >
           Reset defaults
         </button>
         {notice && (

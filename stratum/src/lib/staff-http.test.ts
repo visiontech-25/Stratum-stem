@@ -2482,6 +2482,17 @@ describe("private HTTP orchestration (synthetic external seams; execution deferr
     },
   );
 
+  it("reports a reused sign-in without issuing another handle or signing out automatically", async () => {
+    seams.admit.mockRejectedValueOnce(new RequestDenied(409));
+    const response = await post("admit", { code: "012345", factor_id: proof.factorId }).result;
+    expect(response.status).toBe(409);
+    responseHeaders(response);
+    expect(await response.json()).toEqual({ ok: false, state: "sign_in_used" });
+    expect(response.cookies.has(staffCookieName(config, "session"))).toBe(false);
+    expect(seams.cancel).not.toHaveBeenCalled();
+    expect(seams.revoke).not.toHaveBeenCalled();
+  });
+
   it.each(["admit", "cancel"] as const)("refuses %s on an admitted browser", async (action) => {
     await denied(
       post(action, action === "admit" ? { code: "012345", factor_id: proof.factorId } : {}, {
